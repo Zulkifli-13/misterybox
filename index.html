@@ -838,6 +838,35 @@
             </div>
 
             <div class="flex gap-2">
+                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4"></i> Salin Link
+                </button>
+                <button type="button" onclick="closeQrModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL KONFIRMASI RESET ROOM ================= -->
+    <div id="reset-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/50 p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center">
+                <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-1">Reset Room & Peserta?</h3>
+            <p class="text-xs text-slate-400 mb-5">Semua kotak akan ditutup kembali, riwayat dikosongkan, dan seluruh peserta online akan dihapus dari room ini.</p>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+                    Batal
+                </button>
+                <button type="button" onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold shadow-lg shadow-rose-600/30 transition">
+                    Ya, Reset!
+                </button>
+            </div>
+        </div>
+    </div>
+
     <!-- ================= MODAL TUKAR NASIB / KOTAK (ADMIN) ================= -->
     <div id="swap-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="w-full max-w-md rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
@@ -2377,6 +2406,58 @@
             };
             reader.readAsArrayBuffer(file);
             event.target.value = '';
+        };
+
+        window.adminDownloadTemplate = function (format = 'xlsx') {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat.', 'warn');
+                return;
+            }
+            const rows = DEFAULT_BOX_TEMPLATES.map(tpl => ({
+                kategori: tpl.category,
+                judul: tpl.title,
+                deskripsi: tpl.desc
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'TemplateKotak');
+            if (format === 'csv') {
+                XLSX.writeFile(wb, `template_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
+            } else {
+                XLSX.writeFile(wb, `template_misteri_box_${roomCode}.xlsx`);
+            }
+            showToast(`Template ${format.toUpperCase()} berhasil diunduh!`, 'success');
+        };
+
+        window.adminExportResults = function (format = 'xlsx') {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat.', 'warn');
+                return;
+            }
+            const opened = boxes
+                .filter(b => b.opened)
+                .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
+            if (opened.length === 0) {
+                showToast('Belum ada hasil kotak yang dibuka untuk di-export.', 'warn');
+                return;
+            }
+            const rows = opened.map(b => ({
+                kotak: b.id,
+                peserta: b.openedBy || '-',
+                kategori: (CATEGORIES[b.category]?.label || b.category),
+                judul: b.title,
+                deskripsi: b.desc,
+                waktu: b.openedAt ? new Date(b.openedAt).toLocaleString('id-ID') : '-'
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'HasilMisteriBox');
+            if (format === 'csv') {
+                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
+            } else {
+                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.xlsx`);
+            }
+            showToast(`Hasil berhasil di-export ke ${format.toUpperCase()}!`, 'success');
         };
 
         // ==========================================
