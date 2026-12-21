@@ -727,11 +727,12 @@
                                     <th class="px-5 py-3">Status</th>
                                     <th class="px-5 py-3">Kotak Dipilih</th>
                                     <th class="px-5 py-3">Hasil / Isi</th>
+                                    <th class="px-5 py-3 text-right">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-monitor-tbody" class="divide-y divide-purple-500/10">
                                 <tr>
-                                    <td colspan="4" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
+                                    <td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -900,7 +901,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // ==========================================
         // KONFIGURASI & STATE UTAMA
@@ -1026,8 +1027,18 @@
                 let config = null;
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                     config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                } else {
+                    // Tempelkan Firebase Config milikmu di sini agar bisa Live Online di GitHub Pages / Cloudflare Workers
+                    config = {
+                        apiKey: "GANTI_DENGAN_API_KEY",
+                        authDomain: "GANTI_DENGAN_AUTH_DOMAIN",
+                        projectId: "GANTI_DENGAN_PROJECT_ID",
+                        storageBucket: "GANTI_DENGAN_STORAGE_BUCKET",
+                        messagingSenderId: "GANTI_DENGAN_MESSAGING_SENDER_ID",
+                        appId: "GANTI_DENGAN_APP_ID"
+                    };
                 }
-                if (!config) {
+                if (!config || !config.apiKey || config.apiKey === "GANTI_DENGAN_API_KEY") {
                     setConnStatus('offline');
                     renderAll();
                     return;
@@ -1691,7 +1702,7 @@
             if (!tbody) return;
 
             if (onlinePlayers.length === 0 && openedBoxes.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
                 return;
             }
 
@@ -1743,36 +1754,60 @@
                         <td class="px-5 py-3 whitespace-nowrap">${statusBadge}</td>
                         <td class="px-5 py-3 text-amber-300 font-bold whitespace-nowrap">${boxesText}</td>
                         <td class="px-5 py-3 text-slate-200">${resultsText}</td>
+                        <td class="px-5 py-3 text-right whitespace-nowrap">
+                            <button type="button" data-player-name="${escapeHtml(name)}" onclick="adminKickPlayer(this.getAttribute('data-player-name'))"
+                                class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-xs font-bold transition inline-flex items-center gap-1" title="Hapus Peserta">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                <span>Hapus</span>
+                            </button>
+                        </td>
                     </tr>
                 `;
             }).join('');
             lucide.createIcons();
         }
 
-        // ==========================================
-        // DOWNLOAD TEMPLATE & UPLOAD EXCEL / CSV
-        // ==========================================
-        window.adminDownloadTemplate = function (format = 'xlsx') {
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum termuat, coba refresh halaman.', 'warn');
-                return;
-            }
-            const rows = boxes.map(b => ({
-                kategori: b.category,
-                judul: b.title,
-                deskripsi: b.desc
-            }));
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Isi_Kotak');
+        window.adminKickPlayer = async function (targetName) {
+            if (!targetName) return;
+            const key = targetName.trim().toLowerCase();
 
-            if (format === 'csv') {
-                XLSX.writeFile(wb, `template_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
-                showToast('Template CSV berhasil didownload!', 'success');
-            } else {
-                XLSX.writeFile(wb, `template_misteri_box_${roomCode}.xlsx`);
-                showToast('Template Excel berhasil didownload!', 'success');
+            // Cari dokumen peserta yang cocok di onlinePlayers
+            const matches = onlinePlayers.filter(p => (p.name || '').trim().toLowerCase() === key);
+            onlinePlayers = onlinePlayers.filter(p => (p.name || '').trim().toLowerCase() !== key);
+
+            // Hapus juga dari urutan giliran agar permainan tidak macet
+            let turnChanged = false;
+            const newTurnOrder = turnOrder.filter(n => (n || '').trim().toLowerCase() !== key);
+            if (newTurnOrder.length !== turnOrder.length) {
+                turnOrder = newTurnOrder;
+                currentTurnIndex = turnOrder.length > 0 ? currentTurnIndex % turnOrder.length : 0;
+                turnChanged = true;
             }
+
+            if (db && currentUser) {
+                try {
+                    for (const p of matches) {
+                        if (p.id && !String(p.id).startsWith('local-')) {
+                            const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', p.id);
+                            await deleteDoc(pRef);
+                        }
+                    }
+                    if (turnChanged) {
+                        await updateDoc(getRoomDocRef(roomCode), {
+                            turnOrder: newTurnOrder,
+                            currentTurnIndex,
+                            updatedAt: Date.now()
+                        });
+                    }
+                } catch (err) {
+                    console.warn('Gagal menghapus peserta:', err);
+                }
+            }
+
+            updateOnlinePlayersUI();
+            renderAll();
+            renderAdminMonitor();
+            showToast(`Peserta "${targetName}" telah dihapus dari room.`, 'info');
         };
 
         window.adminExportResults = function (format = 'xlsx') {
