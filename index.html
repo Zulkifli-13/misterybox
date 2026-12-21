@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Game Misteri Box - Edisi Seru</title>
+    <title>Game Misteri Box - Multiplayer Live</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Plus Jakarta Sans & Fredoka -->
@@ -72,13 +72,13 @@
             pointer-events: none;
         }
 
-        /* Animasi Goyang saat Hover (hanya untuk kotak yang belum dibuka) */
-        .mystery-box:not(.opened):hover {
+        /* Animasi Goyang saat Hover (hanya untuk kotak yang belum dibuka & tidak terkunci) */
+        .mystery-box:not(.opened):not(.locked):hover {
             transform: translateY(-8px) scale(1.03);
             z-index: 10;
         }
 
-        .mystery-box:not(.opened):hover .mystery-box-inner {
+        .mystery-box:not(.opened):not(.locked):hover .mystery-box-inner {
             border-color: #fbbf24;
             box-shadow: 
                 0 14px 0 #100829,
@@ -88,9 +88,15 @@
             animation: wobble 0.6s ease-in-out infinite alternate;
         }
 
-        .mystery-box:not(.opened):active .mystery-box-inner {
+        .mystery-box:not(.opened):not(.locked):active .mystery-box-inner {
             transform: translateY(6px);
             box-shadow: 0 4px 0 #100829, 0 8px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .mystery-box.locked:not(.opened) {
+            cursor: not-allowed;
+            filter: grayscale(0.35);
+            opacity: 0.78;
         }
 
         /* Status Kotak Sudah Dibuka */
@@ -98,7 +104,7 @@
             background: linear-gradient(145deg, #161829 0%, #0f101d 100%);
             border-color: rgba(148, 163, 184, 0.25);
             box-shadow: 0 4px 0 #07070e, inset 0 2px 8px rgba(0,0,0,0.6);
-            opacity: 0.78;
+            opacity: 0.82;
         }
         .mystery-box.opened .mystery-box-inner::before,
         .mystery-box.opened .mystery-box-inner::after {
@@ -161,62 +167,124 @@
     <canvas id="confetti-canvas"></canvas>
 
     <!-- Notifikasi Toast (Pengganti alert) -->
-    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- ================= OVERLAY LOBBY / GABUNG RUANGAN ================= -->
+    <div id="lobby-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090615]/95 backdrop-blur-md">
+        <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#100926] border-2 border-purple-500/40 shadow-[0_0_60px_rgba(139,92,246,0.3)] p-6 sm:p-8 text-center animate-pop-in">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50">
+                <i data-lucide="gift" class="w-9 h-9 text-slate-950"></i>
+            </div>
+            <h1 class="font-game text-3xl text-gold-gradient tracking-wide mb-1">MISTERI BOX</h1>
+            <p class="text-xs sm:text-sm text-cyan-300 font-semibold uppercase tracking-widest mb-6">
+                Multiplayer Live • 17+ Peserta
+            </p>
+
+            <form id="join-form" class="space-y-4 text-left">
+                <div>
+                    <label for="join-name" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Nama Kamu
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="join-name" type="text" required maxlength="24" placeholder="Contoh: Budi, Siti, Andi..."
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-purple-500/40 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="join-room" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Kode Ruangan (Room Code)
+                    </label>
+                    <div class="relative">
+                        <i data-lucide="hash" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="join-room" type="text" required maxlength="16" value="SERU17" placeholder="SERU17"
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-purple-500/40 text-amber-300 font-bold uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
+                    </div>
+                </div>
+
+                <button type="submit" id="btn-join-submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-5 h-5"></i>
+                    <span>Gabung Permainan</span>
+                </button>
+            </form>
+
+            <div class="mt-5 pt-4 border-t border-purple-500/20 flex items-center justify-between text-xs">
+                <span class="text-slate-400">Kamu adalah Host / Panitia?</span>
+                <button type="button" onclick="openPinModal()" class="text-purple-300 hover:text-amber-300 font-bold flex items-center gap-1 transition">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Masuk Admin
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- Header Game Show -->
-    <header class="w-full border-b border-purple-500/20 bg-[#0d0821]/80 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+    <header class="w-full border-b border-purple-500/20 bg-[#0d0821]/85 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
             <!-- Judul -->
             <div class="flex items-center gap-3 text-center md:text-left">
-                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50 shrink-0">
-                    <i data-lucide="gift" class="w-7 h-7 text-slate-950"></i>
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50 shrink-0">
+                    <i data-lucide="gift" class="w-6 h-6 text-slate-950"></i>
                 </div>
                 <div>
-                    <h1 class="font-game text-2xl sm:text-3xl tracking-wide text-gold-gradient leading-tight">
+                    <h1 class="font-game text-xl sm:text-2xl tracking-wide text-gold-gradient leading-tight">
                         MISTERI BOX
                     </h1>
-                    <p class="text-xs sm:text-sm text-cyan-300 font-medium tracking-wider uppercase">
-                        Game Show Edition • <span id="header-box-count">20</span> Kotak
+                    <p class="text-[11px] sm:text-xs text-cyan-300 font-semibold tracking-wider uppercase flex items-center justify-center md:justify-start gap-1.5">
+                        <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Room: <strong id="header-room-code" class="text-amber-300">SERU17</strong></span>
+                        <span class="text-slate-500">•</span>
+                        <span><span id="header-box-count">20</span> Kotak</span>
                     </p>
                 </div>
             </div>
 
-            <!-- Kontrol Utama & Statistik -->
-            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 text-xs sm:text-sm">
+            <!-- Kontrol Utama & Statistik (Mode Pemain Bersih) -->
+            <div class="flex flex-wrap items-center justify-center gap-2">
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 text-xs sm:text-sm" title="Nama Kamu">
+                    <i data-lucide="user-circle" class="w-4 h-4 text-cyan-300"></i>
+                    <span id="header-player-name" class="font-bold text-white max-w-[110px] truncate">-</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-emerald-500/30 text-xs sm:text-sm" title="Pemain Online">
+                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
+                    <span id="stat-online" class="font-bold text-emerald-300">0</span>
+                </div>
+
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 text-xs sm:text-sm">
                     <span class="text-slate-400">Terbuka:</span>
                     <span id="stat-opened" class="font-bold text-amber-400">0</span>
                     <span class="text-slate-500">/</span>
                     <span id="stat-total" class="font-bold text-white">20</span>
                 </div>
 
-                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-900/80 hover:bg-purple-900/50 border border-purple-500/30 text-cyan-300 transition flex items-center gap-1.5 text-sm font-medium" title="Nyalakan/Matikan Suara">
+                <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900/80 hover:bg-purple-900/50 border border-purple-500/30 text-cyan-300 transition flex items-center gap-1 text-xs sm:text-sm font-medium" title="Nyalakan/Matikan Suara">
                     <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
-                    <span class="hidden sm:inline">Suara</span>
                 </button>
 
-                <button onclick="shuffleBoxes()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
-                    <i data-lucide="shuffle" class="w-4 h-4"></i>
-                    <span>Acak Isi</span>
+                <button onclick="openLobby()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Ganti Nama atau Ruangan">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Ganti</span>
                 </button>
 
-                <button onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 border border-purple-400/50 text-white text-sm font-semibold shadow-lg shadow-purple-700/25 transition flex items-center gap-1.5">
-                    <i data-lucide="settings" class="w-4 h-4"></i>
-                    <span>Admin / Edit</span>
-                </button>
-
-                <button onclick="openConfirmReset()" class="px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-400/50 text-white text-sm font-semibold shadow-lg shadow-rose-600/20 transition flex items-center gap-1.5">
-                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-                    <span>Reset</span>
+                <button onclick="openPinModal()" class="px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 border border-purple-400/50 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-purple-700/25 transition flex items-center gap-1.5">
+                    <i data-lucide="lock" class="w-4 h-4"></i>
+                    <span>Admin</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Konten Utama -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <!-- Banner Jika Admin Mengunci Permainan -->
+        <div id="locked-banner" class="hidden mb-5 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-200 text-sm font-semibold flex items-center justify-center gap-2 text-center animate-pop-in">
+            <i data-lucide="pause-circle" class="w-5 h-5 shrink-0"></i>
+            <span>Permainan sedang dijeda sementara oleh Admin. Tunggu giliran dibuka ya!</span>
+        </div>
+
         <!-- Legenda Kategori -->
-        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-6 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 text-xs sm:text-sm">
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-medium">
                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Hadiah / Poin
             </span>
@@ -232,174 +300,234 @@
         </div>
 
         <!-- Grid Kotak Misteri -->
-        <div id="boxes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 mb-10">
+        <div id="boxes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-5 mb-8">
             <!-- Kotak akan dirender oleh JavaScript -->
         </div>
 
-        <!-- Daftar Riwayat Peserta & Pemenang -->
-        <section class="rounded-3xl bg-[#110c24]/90 border border-purple-500/30 shadow-2xl overflow-hidden">
-            <div class="px-6 py-4 bg-gradient-to-r from-purple-900/50 via-slate-900/70 to-cyan-900/40 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <div class="p-2 rounded-xl bg-cyan-500/20 text-cyan-300">
-                        <i data-lucide="history" class="w-5 h-5"></i>
+        <!-- Panel Bawah: Pemain Online & Riwayat -->
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+            <!-- Daftar Pemain Online -->
+            <section class="lg:col-span-1 rounded-3xl bg-[#110c24]/90 border border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col">
+                <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-900/40 to-slate-900/70 border-b border-emerald-500/20 flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
+                        <h2 class="text-sm font-bold text-white">Pemain Online</h2>
                     </div>
-                    <div>
-                        <h2 class="text-lg font-bold text-white">Riwayat Peserta & Pemenang</h2>
-                        <p class="text-xs text-slate-400">Daftar kotak yang sudah dibuka beserta nama peserta</p>
+                    <span id="online-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                        0
+                    </span>
+                </div>
+                <div id="players-list" class="p-4 flex flex-wrap gap-2 max-h-60 overflow-y-auto">
+                    <span class="text-xs text-slate-500 italic">Menunggu peserta...</span>
+                </div>
+            </section>
+
+            <!-- Daftar Riwayat Peserta & Pemenang -->
+            <section class="lg:col-span-3 rounded-3xl bg-[#110c24]/90 border border-purple-500/30 shadow-2xl overflow-hidden">
+                <div class="px-6 py-3.5 bg-gradient-to-r from-purple-900/50 via-slate-900/70 to-cyan-900/40 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <div class="p-1.5 rounded-xl bg-cyan-500/20 text-cyan-300">
+                            <i data-lucide="history" class="w-4 h-4"></i>
+                        </div>
+                        <h2 class="text-base font-bold text-white">Riwayat Live Peserta & Pemenang</h2>
+                    </div>
+                    <span id="history-count-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-semibold">
+                        0 Entri
+                    </span>
+                </div>
+
+                <div class="p-4 sm:p-5">
+                    <div id="history-empty" class="text-center py-8 text-slate-400">
+                        <i data-lucide="inbox" class="w-9 h-9 mx-auto mb-2 opacity-40"></i>
+                        <p class="text-sm">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
+                    </div>
+
+                    <div id="history-list" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
+                        <!-- Item riwayat dirender oleh JS -->
                     </div>
                 </div>
-                <span id="history-count-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-semibold">
-                    0 Entri
-                </span>
-            </div>
-
-            <div class="p-4 sm:p-6">
-                <div id="history-empty" class="text-center py-8 text-slate-400">
-                    <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
-                    <p class="text-sm">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
-                </div>
-
-                <div id="history-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <!-- Item riwayat dirender oleh JS -->
-                </div>
-            </div>
-        </section>
+            </section>
+        </div>
     </main>
 
     <!-- Footer -->
-    <footer class="py-5 text-center text-xs text-slate-500 border-t border-purple-500/10">
-        Dibuat khusus untuk keseruan bersama 17 peserta • Tanpa iklan & gratis selamanya
+    <footer class="py-4 text-center text-xs text-slate-500 border-t border-purple-500/10">
+        Mode Multiplayer Real-Time • Aman & Sinkron untuk 17+ Peserta
     </footer>
 
-    <!-- ================= MODAL BUKA KOTAK ================= -->
+    <!-- ================= MODAL HASIL BUKA KOTAK ================= -->
     <div id="reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div id="reveal-card" class="relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#1f1347] to-[#110a29] border-2 border-amber-400/60 shadow-[0_0_60px_rgba(139,92,246,0.45)] p-6 sm:p-8 text-center animate-pop-in">
-            <!-- Tombol Tutup -->
+        <div id="reveal-card" class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-[#1f1347] to-[#110a29] border-2 border-amber-400/60 shadow-[0_0_60px_rgba(139,92,246,0.45)] p-6 sm:p-8 text-center animate-pop-in">
             <button onclick="closeRevealModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
-            <!-- Nomor Kotak -->
             <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold tracking-widest uppercase mb-4">
                 KOTAK #<span id="modal-box-number">1</span>
             </div>
 
-            <!-- Ikon Besar Kategori -->
             <div id="modal-icon-wrapper" class="w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2">
                 🎁
             </div>
 
-            <!-- Badge Kategori -->
             <div id="modal-category-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
                 HADIAH BESAR
             </div>
 
-            <!-- Judul Isi Kotak -->
             <h3 id="modal-prize-title" class="font-game text-2xl sm:text-4xl text-white mb-2 leading-snug">
                 +100 POIN!
             </h3>
-            <p id="modal-prize-desc" class="text-sm sm:text-base text-slate-300 mb-6">
-                Selamat! Kamu mendapatkan poin besar untuk timmu!
+            <p id="modal-prize-desc" class="text-sm sm:text-base text-slate-300 mb-5">
+                Selamat! Kamu mendapatkan poin besar!
             </p>
 
-            <!-- Input Nama Peserta -->
-            <div class="text-left mb-5">
-                <label for="player-name-input" class="block text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-1.5">
-                    Nama Peserta (Opsional)
-                </label>
-                <div class="relative">
-                    <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                    <input id="player-name-input" type="text" placeholder="Contoh: Budi, Siti, Andi..." 
-                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/70 border border-purple-500/40 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition text-sm">
-                </div>
+            <div class="mb-6 px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-sm font-semibold">
+                Dibuka oleh: <span id="modal-opener-name" class="text-white font-extrabold">-</span>
             </div>
 
-            <!-- Tombol Aksi -->
-            <div class="flex flex-col sm:flex-row gap-3">
-                <button onclick="confirmMarkOpened()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2">
-                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
-                    Tandai Sudah Dibuka
-                </button>
-                <button onclick="closeRevealModal()" class="py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
-                    Tutup
-                </button>
-            </div>
+            <button onclick="closeRevealModal()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition">
+                Keren! Tutup
+            </button>
         </div>
     </div>
 
-    <!-- ================= MODAL PENGATURAN / ADMIN ================= -->
-    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-[#130d29] border border-purple-500/40 shadow-2xl overflow-hidden">
-            <!-- Header Modal -->
-            <div class="px-6 py-4 bg-gradient-to-r from-purple-900/60 to-indigo-900/50 border-b border-purple-500/30 flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
-                    <h3 class="text-lg font-bold text-white">Panel Admin & Edit Isi Kotak</h3>
+    <!-- ================= MODAL LOGIN PIN ADMIN ================= -->
+    <div id="pin-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-1">Akses Admin</h3>
+            <p class="text-xs text-slate-400 mb-5">Masukkan PIN Admin untuk mengelola ruangan (default: <strong class="text-amber-300">1234</strong>).</p>
+
+            <form id="pin-form" class="space-y-4">
+                <input id="pin-input" type="password" inputmode="numeric" placeholder="••••" required
+                    class="w-full text-center tracking-[0.5em] text-xl font-bold py-3 px-4 rounded-xl bg-slate-950 border border-purple-500/40 text-white focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-sm shadow-lg transition">
+                        Masuk
+                    </button>
                 </div>
-                <button onclick="closeSettingsModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
+            </form>
+        </div>
+    </div>
 
-            <!-- Kontrol Jumlah Kotak -->
-            <div class="px-6 py-4 bg-slate-900/60 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-4">
-                <div class="flex items-center gap-3">
-                    <span class="text-sm font-semibold text-slate-300">Jumlah Kotak:</span>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="changeBoxCount(17)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950/60 hover:bg-purple-700 text-white transition">17</button>
-                        <button onclick="changeBoxCount(20)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950/60 hover:bg-purple-700 text-white transition">20</button>
-                        <button onclick="changeBoxCount(24)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950/60 hover:bg-purple-700 text-white transition">24</button>
-                        <button onclick="changeBoxCount(Math.max(5, boxes.length - 1))" class="p-1.5 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-white" title="Kurangi 1">
-                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button onclick="changeBoxCount(Math.min(40, boxes.length + 1))" class="p-1.5 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-white" title="Tambah 1">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-                        </button>
-                    </div>
+    <!-- ================= PANEL ADMIN FULL SCREEN ================= -->
+    <div id="admin-view" class="fixed inset-0 z-[65] hidden flex-col bg-[#090615] overflow-hidden">
+        <!-- Header Admin -->
+        <div class="px-4 sm:px-8 py-4 bg-gradient-to-r from-purple-950 via-[#160f33] to-indigo-950 border-b border-purple-500/40 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-400/20 border border-amber-400/40 text-amber-300 flex items-center justify-center">
+                    <i data-lucide="sliders" class="w-5 h-5"></i>
                 </div>
-                <p class="text-xs text-cyan-300">Perubahan langsung tersimpan saat kamu klik "Simpan Perubahan".</p>
+                <div>
+                    <h2 class="text-lg font-extrabold text-white leading-tight">Panel Admin & Host</h2>
+                    <p class="text-xs text-cyan-300">Room Aktif: <strong id="admin-room-badge" class="text-amber-300">SERU17</strong> • <span id="admin-online-badge">0</span> online</p>
+                </div>
             </div>
 
-            <!-- Daftar Edit Kotak -->
-            <div id="settings-list" class="flex-1 overflow-y-auto p-6 space-y-3">
-                <!-- Item form di-generate oleh JS -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="copyInviteLink()" class="px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="link" class="w-4 h-4"></i>
+                    <span>Salin Link Undangan</span>
+                </button>
+                <button onclick="toggleRoomLock()" id="btn-toggle-lock" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="pause" class="w-4 h-4"></i>
+                    <span id="lock-btn-text">Kunci Giliran</span>
+                </button>
+                <button onclick="exitAdminMode()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-slate-200 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                    <span>Kembali ke Mode Pemain</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Toolbar Kontrol Ruangan -->
+        <div class="px-4 sm:px-8 py-4 bg-slate-900/70 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-4">
+            <!-- Jumlah Kotak -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-bold text-slate-400 uppercase mr-1">Jumlah Kotak:</span>
+                <button onclick="adminChangeBoxCount(17)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950 hover:bg-purple-700 text-white transition">17</button>
+                <button onclick="adminChangeBoxCount(20)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950 hover:bg-purple-700 text-white transition">20</button>
+                <button onclick="adminChangeBoxCount(24)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950 hover:bg-purple-700 text-white transition">24</button>
             </div>
 
-            <!-- Footer Modal -->
-            <div class="px-6 py-4 bg-slate-900/80 border-t border-purple-500/20 flex items-center justify-end gap-3">
-                <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
-                    Batal
+            <!-- Aksi Cepat -->
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="adminShuffleBoxes()" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="shuffle" class="w-3.5 h-3.5"></i> Acak Isi
                 </button>
-                <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-2">
-                    <i data-lucide="save" class="w-4 h-4"></i>
-                    Simpan Perubahan
+                <button onclick="openConfirmReset()" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Ruangan
                 </button>
+                <button onclick="adminCreateNewRoom()" class="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 transition">
+                    <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Buat Room Baru
+                </button>
+            </div>
+        </div>
+
+        <!-- Body Admin: Edit Kotak & Ganti PIN -->
+        <div class="flex-1 overflow-y-auto p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+            <!-- Ubah PIN -->
+            <div class="p-4 rounded-2xl bg-slate-900/60 border border-purple-500/25 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h4 class="text-sm font-bold text-white">Keamanan PIN Admin</h4>
+                    <p class="text-xs text-slate-400">Ubah PIN agar peserta tidak bisa masuk ke panel ini.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <input id="admin-new-pin" type="password" inputmode="numeric" placeholder="PIN baru (min 4 angka)"
+                        class="px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-white focus:outline-none focus:ring-2 focus:ring-amber-400 w-44">
+                    <button onclick="adminSavePin()" class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                        Simpan PIN
+                    </button>
+                </div>
+            </div>
+
+            <!-- Daftar Edit Isi Kotak -->
+            <div>
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-sm font-bold text-white uppercase tracking-wider">Edit Isi Setiap Kotak</h4>
+                    <button onclick="adminSaveBoxes()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
+                        <i data-lucide="save" class="w-4 h-4"></i> Simpan & Sinkronkan Semua
+                    </button>
+                </div>
+                <div id="settings-list" class="space-y-2.5">
+                    <!-- Item form di-generate oleh JS -->
+                </div>
             </div>
         </div>
     </div>
 
     <!-- ================= MODAL KONFIRMASI RESET ================= -->
-    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div id="reset-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/40 p-6 text-center shadow-2xl animate-pop-in">
             <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
                 <i data-lucide="alert-triangle" class="w-8 h-8"></i>
             </div>
-            <h3 class="text-xl font-bold text-white mb-2">Reset Semua Kotak?</h3>
-            <p class="text-sm text-slate-400 mb-6">Semua kotak akan ditutup kembali dan daftar riwayat peserta akan dikosongkan.</p>
+            <h3 class="text-xl font-bold text-white mb-2">Reset Ruangan Ini?</h3>
+            <p class="text-sm text-slate-400 mb-6">Semua kotak akan ditutup kembali dan riwayat peserta di ruangan ini akan dikosongkan untuk semua pemain.</p>
             <div class="flex gap-3">
                 <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
                     Batal
                 </button>
-                <button onclick="resetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition">
+                <button onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition">
                     Ya, Reset!
                 </button>
             </div>
         </div>
     </div>
 
-    <script>
+    <!-- Firebase SDK & Logika Multiplayer Real-Time -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
         // ==========================================
-        // DATA DEFAULT & KONFIGURASI KATEGORI
+        // KONFIGURASI KATEGORI & DEFAULT BOXES
         // ==========================================
         const CATEGORIES = {
             hadiah: {
@@ -432,7 +560,6 @@
             }
         };
 
-        // Template 20 isi kotak default yang seru untuk 17 peserta
         const DEFAULT_ITEMS = [
             { category: 'hadiah', title: '+100 POIN!', desc: 'Jackpot! Kamu dapat poin paling besar!' },
             { category: 'hadiah', title: '+75 POIN!', desc: 'Mantap! Tambahan poin yang sangat besar.' },
@@ -456,27 +583,191 @@
             { category: 'spesial', title: 'Bagi +30 Poin', desc: 'Berikan +30 poin ke 1 teman yang kamu pilih!' }
         ];
 
-        // State Aplikasi
-        let boxes = [];
-        let activeBoxIndex = null;
+        function buildDefaultBoxes(count = 20) {
+            const arr = [];
+            for (let i = 0; i < count; i++) {
+                const tpl = DEFAULT_ITEMS[i % DEFAULT_ITEMS.length];
+                arr.push({
+                    id: i + 1,
+                    category: tpl.category,
+                    title: tpl.title,
+                    desc: tpl.desc,
+                    opened: false,
+                    openedBy: '',
+                    openedAt: 0
+                });
+            }
+            return arr;
+        }
+
+        // ==========================================
+        // INISIALISASI FIREBASE
+        // ==========================================
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'misteri-box-app';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let unsubscribeRoom = null;
+        let unsubscribePlayers = null;
+
+        // State Lokal
+        let roomCode = 'SERU17';
+        let playerName = '';
+        let boxes = buildDefaultBoxes(20);
+        let isLocked = false;
+        let adminPin = '1234';
+        let lastOpenedTimestamp = 0;
         let soundEnabled = true;
         let audioCtx = null;
 
-        // Inisialisasi State
-        function initBoxes(count = 20) {
-            boxes = [];
-            for (let i = 0; i < count; i++) {
-                const template = DEFAULT_ITEMS[i % DEFAULT_ITEMS.length];
-                boxes.push({
-                    id: i + 1,
-                    category: template.category,
-                    title: template.title,
-                    desc: template.desc,
-                    opened: false,
-                    openedBy: ''
-                });
+        async function initFirebase() {
+            if (!firebaseConfig) {
+                showToast('Mode offline aktif (konfigurasi cloud tidak ditemukan)', 'warn');
+                return false;
             }
-            renderAll();
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+                return true;
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                showToast('Gagal terhubung ke server multiplayer', 'warn');
+                return false;
+            }
+        }
+
+        // ==========================================
+        // SINKRONISASI RUANGAN & PEMAIN
+        // ==========================================
+        function getRoomDocRef(code) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'misteri_rooms', code);
+        }
+
+        function getPlayersColRef(code) {
+            return collection(db, 'artifacts', appId, 'public', 'data', `misteri_players_${code}`);
+        }
+
+        async function joinRoom(name, code) {
+            playerName = name.trim();
+            roomCode = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'SERU17';
+
+            document.getElementById('header-player-name').textContent = playerName;
+            document.getElementById('header-room-code').textContent = roomCode;
+            document.getElementById('admin-room-badge').textContent = roomCode;
+
+            // Tutup lobby
+            document.getElementById('lobby-overlay').classList.add('hidden');
+
+            if (!db || !currentUser) {
+                renderAll();
+                showToast(`Bergabung ke room ${roomCode} (offline)`, 'info');
+                return;
+            }
+
+            // Pastikan dokumen room ada
+            const roomRef = getRoomDocRef(roomCode);
+            try {
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    await setDoc(roomRef, {
+                        boxes: buildDefaultBoxes(20),
+                        isLocked: false,
+                        adminPin: '1234',
+                        lastReveal: null,
+                        updatedAt: Date.now()
+                    });
+                }
+            } catch (e) {
+                console.error('Error checking room:', e);
+            }
+
+            // Daftarkan pemain ke koleksi players
+            try {
+                const pRef = doc(db, 'artifacts', appId, 'public', 'data', `misteri_players_${roomCode}`, currentUser.uid);
+                await setDoc(pRef, {
+                    uid: currentUser.uid,
+                    name: playerName,
+                    joinedAt: Date.now()
+                });
+            } catch (e) {
+                console.error('Error registering player:', e);
+            }
+
+            // Unsubscribe listener sebelumnya jika ada
+            if (unsubscribeRoom) unsubscribeRoom();
+            if (unsubscribePlayers) unsubscribePlayers();
+
+            // Dengarkan perubahan room secara real-time
+            unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
+                if (!docSnap.exists()) return;
+                const data = docSnap.data();
+                boxes = Array.isArray(data.boxes) ? data.boxes : buildDefaultBoxes(20);
+                isLocked = Boolean(data.isLocked);
+                adminPin = data.adminPin || '1234';
+
+                // Efek suara & modal otomatis jika ada kotak baru yang dibuka oleh siapapun
+                if (data.lastReveal && data.lastReveal.timestamp > lastOpenedTimestamp) {
+                    const isFirstLoad = lastOpenedTimestamp === 0;
+                    lastOpenedTimestamp = data.lastReveal.timestamp;
+                    if (!isFirstLoad) {
+                        const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
+                        if (revealedBox) {
+                            showRevealModal(revealedBox);
+                        }
+                    }
+                }
+
+                renderAll();
+                updateAdminLockUI();
+                if (!document.getElementById('admin-view').classList.contains('hidden')) {
+                    renderSettingsList();
+                }
+            }, (err) => {
+                console.error('Room snapshot error:', err);
+                showToast('Koneksi live terganggu', 'warn');
+            });
+
+            // Dengarkan daftar pemain online
+            unsubscribePlayers = onSnapshot(getPlayersColRef(roomCode), (colSnap) => {
+                const players = [];
+                colSnap.forEach(d => players.push(d.data()));
+                players.sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+                renderPlayersList(players);
+            }, (err) => {
+                console.error('Players snapshot error:', err);
+            });
+
+            showToast(`Berhasil bergabung ke Room ${roomCode}!`, 'success');
+        }
+
+        function renderPlayersList(players) {
+            const count = players.length;
+            document.getElementById('stat-online').textContent = count;
+            document.getElementById('online-count-badge').textContent = count;
+            document.getElementById('admin-online-badge').textContent = count;
+
+            const container = document.getElementById('players-list');
+            if (count === 0) {
+                container.innerHTML = '<span class="text-xs text-slate-500 italic">Menunggu peserta...</span>';
+                return;
+            }
+            container.innerHTML = players.map(p => `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border ${p.uid === currentUser?.uid ? 'bg-cyan-500/20 border-cyan-400/50 text-cyan-200' : 'bg-slate-800/80 border-slate-600/40 text-slate-200'}">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                    ${escapeHtml(p.name || 'Anonim')}
+                </span>
+            `).join('');
         }
 
         // ==========================================
@@ -514,26 +805,21 @@
             try {
                 const ctx = getAudioCtx();
                 const now = ctx.currentTime;
-
                 if (category === 'hadiah') {
-                    // Fanfare kemenangan ceria
-                    playTone(523.25, 'triangle', now, 0.15, 0.2);        // C5
-                    playTone(659.25, 'triangle', now + 0.12, 0.15, 0.2); // E5
-                    playTone(783.99, 'triangle', now + 0.24, 0.15, 0.2); // G5
-                    playTone(1046.50, 'triangle', now + 0.36, 0.45, 0.25);// C6
+                    playTone(523.25, 'triangle', now, 0.15, 0.2);
+                    playTone(659.25, 'triangle', now + 0.12, 0.15, 0.2);
+                    playTone(783.99, 'triangle', now + 0.24, 0.15, 0.2);
+                    playTone(1046.50, 'triangle', now + 0.36, 0.45, 0.25);
                 } else if (category === 'zonk') {
-                    // Sad trombone (turun)
                     playTone(300, 'sawtooth', now, 0.25, 0.1);
                     playTone(280, 'sawtooth', now + 0.25, 0.25, 0.1);
                     playTone(260, 'sawtooth', now + 0.5, 0.25, 0.1);
                     playTone(210, 'sawtooth', now + 0.75, 0.5, 0.12);
                 } else if (category === 'spesial') {
-                    // Suara ajaib / berkilau
                     [440, 554, 659, 880, 1108].forEach((f, idx) => {
                         playTone(f, 'sine', now + idx * 0.08, 0.3, 0.15);
                     });
                 } else {
-                    // Tantangan (boing / drumroll singkat)
                     playTone(330, 'square', now, 0.1, 0.08);
                     playTone(440, 'square', now + 0.1, 0.1, 0.08);
                     playTone(554, 'square', now + 0.2, 0.25, 0.1);
@@ -541,7 +827,7 @@
             } catch (e) {}
         }
 
-        function toggleSound() {
+        window.toggleSound = function () {
             soundEnabled = !soundEnabled;
             const icon = document.getElementById('icon-sound');
             const btn = document.getElementById('btn-sound');
@@ -557,10 +843,10 @@
                 showToast('Suara dimatikan', 'info');
             }
             lucide.createIcons();
-        }
+        };
 
         // ==========================================
-        // EFEK CONFETTI (Canvas Ringan)
+        // EFEK CONFETTI
         // ==========================================
         const canvas = document.getElementById('confetti-canvas');
         const ctx = canvas.getContext('2d');
@@ -631,6 +917,12 @@
             renderBoxes();
             renderHistory();
             updateStats();
+            const banner = document.getElementById('locked-banner');
+            if (isLocked) {
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
             lucide.createIcons();
         }
 
@@ -648,37 +940,31 @@
             boxes.forEach((box, index) => {
                 const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
                 const el = document.createElement('button');
-                el.className = `mystery-box w-full text-center focus:outline-none ${box.opened ? 'opened' : ''}`;
-                el.onclick = () => openBox(index);
+                el.className = `mystery-box w-full text-center focus:outline-none ${box.opened ? 'opened' : ''} ${isLocked && !box.opened ? 'locked' : ''}`;
+                el.onclick = () => handleBoxClick(index);
 
                 if (!box.opened) {
-                    // Tampilan Kotak Tertutup (3D Emas & Ungu)
                     el.innerHTML = `
                         <div class="mystery-box-inner rounded-2xl aspect-square flex flex-col items-center justify-center p-3">
                             <span class="font-game text-5xl sm:text-6xl text-gold-gradient drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] relative z-10">
                                 ${box.id}
                             </span>
                             <span class="mt-1 px-2.5 py-0.5 rounded-full bg-black/40 border border-amber-400/30 text-[10px] sm:text-xs font-semibold text-amber-200 tracking-wider uppercase relative z-10">
-                                Buka!
+                                ${isLocked ? 'Terkunci' : 'Buka!'}
                             </span>
                         </div>
                     `;
                 } else {
-                    // Tampilan Kotak Sudah Dibuka
                     el.innerHTML = `
                         <div class="mystery-box-inner rounded-2xl aspect-square flex flex-col items-center justify-center p-2.5">
                             <div class="text-xs font-bold text-slate-400 mb-0.5">#${box.id}</div>
                             <div class="text-2xl sm:text-3xl mb-1">${cat.emoji}</div>
                             <div class="text-xs sm:text-sm font-bold text-white leading-tight line-clamp-2 px-1">
-                                ${box.title}
+                                ${escapeHtml(box.title)}
                             </div>
-                            ${box.openedBy ? `
-                                <div class="mt-1.5 px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 max-w-full truncate">
-                                    ${escapeHtml(box.openedBy)}
-                                </div>
-                            ` : `
-                                <div class="mt-1.5 text-[10px] text-slate-500 font-medium">Sudah dibuka</div>
-                            `}
+                            <div class="mt-1.5 px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 max-w-full truncate">
+                                ${escapeHtml(box.openedBy || 'Peserta')}
+                            </div>
                         </div>
                     `;
                 }
@@ -691,7 +977,10 @@
             const empty = document.getElementById('history-empty');
             const badge = document.getElementById('history-count-badge');
 
-            const openedBoxes = boxes.filter(b => b.opened);
+            const openedBoxes = boxes
+                .filter(b => b.opened)
+                .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
+
             badge.textContent = `${openedBoxes.length} Entri`;
 
             if (openedBoxes.length === 0) {
@@ -707,9 +996,9 @@
             openedBoxes.forEach(box => {
                 const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
                 const card = document.createElement('div');
-                card.className = `flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/70 border ${cat.cardBorder} shadow-md`;
+                card.className = `flex items-center gap-3 p-3 rounded-2xl bg-slate-900/70 border ${cat.cardBorder} shadow-md`;
                 card.innerHTML = `
-                    <div class="w-11 h-11 rounded-xl ${cat.iconBg} flex items-center justify-center text-xl shrink-0">
+                    <div class="w-10 h-10 rounded-xl ${cat.iconBg} flex items-center justify-center text-xl shrink-0">
                         ${cat.emoji}
                     </div>
                     <div class="min-w-0 flex-1">
@@ -719,7 +1008,7 @@
                         </div>
                         <div class="text-sm font-bold text-white truncate">${escapeHtml(box.title)}</div>
                         <div class="text-xs text-cyan-300 font-medium truncate">
-                            Peserta: ${box.openedBy ? escapeHtml(box.openedBy) : '<span class="text-slate-500 italic">Tidak dicatat</span>'}
+                            Oleh: ${escapeHtml(box.openedBy || 'Peserta')}
                         </div>
                     </div>
                 `;
@@ -728,11 +1017,69 @@
         }
 
         // ==========================================
-        // INTERAKSI BUKA KOTAK
+        // INTERAKSI BUKA KOTAK (MULTIPLAYER)
         // ==========================================
-        function openBox(index) {
-            activeBoxIndex = index;
+        async function handleBoxClick(index) {
             const box = boxes[index];
+            if (!box) return;
+
+            // Jika sudah dibuka, cukup tampilkan ulang hasilnya
+            if (box.opened) {
+                showRevealModal(box);
+                return;
+            }
+
+            // Jika permainan dikunci Admin
+            if (isLocked) {
+                showToast('Permainan sedang dijeda oleh Admin!', 'warn');
+                return;
+            }
+
+            // Jika belum isi nama
+            if (!playerName) {
+                openLobby();
+                return;
+            }
+
+            const now = Date.now();
+            const updatedBoxes = boxes.map((b, i) =>
+                i === index
+                    ? { ...b, opened: true, openedBy: playerName, openedAt: now }
+                    : b
+            );
+
+            if (db && currentUser) {
+                try {
+                    const roomRef = getRoomDocRef(roomCode);
+                    const snap = await getDoc(roomRef);
+                    if (snap.exists()) {
+                        const latestBoxes = snap.data().boxes || [];
+                        if (latestBoxes[index]?.opened) {
+                            showToast('Wah, kotak ini baru saja dibuka pemain lain!', 'warn');
+                            return;
+                        }
+                    }
+                    await updateDoc(roomRef, {
+                        boxes: updatedBoxes,
+                        lastReveal: {
+                            boxId: box.id,
+                            openedBy: playerName,
+                            timestamp: now
+                        },
+                        updatedAt: now
+                    });
+                } catch (err) {
+                    console.error('Error opening box:', err);
+                    showToast('Gagal membuka kotak, coba lagi.', 'warn');
+                }
+            } else {
+                boxes = updatedBoxes;
+                renderAll();
+                showRevealModal(boxes[index]);
+            }
+        }
+
+        function showRevealModal(box) {
             const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
 
             document.getElementById('modal-box-number').textContent = box.id;
@@ -746,128 +1093,209 @@
 
             document.getElementById('modal-prize-title').textContent = box.title;
             document.getElementById('modal-prize-desc').textContent = box.desc;
-            document.getElementById('player-name-input').value = box.openedBy || '';
+            document.getElementById('modal-opener-name').textContent = box.openedBy || 'Peserta';
 
             const modal = document.getElementById('reveal-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
-            // Putar suara & confetti jika belum dibuka sebelumnya
             playSoundEffect(box.category);
             if (box.category === 'hadiah' || box.category === 'spesial') {
                 fireConfetti(true);
             } else if (box.category === 'tantangan') {
                 fireConfetti(false);
             }
-
-            setTimeout(() => {
-                document.getElementById('player-name-input').focus();
-            }, 150);
         }
 
-        function closeRevealModal() {
+        window.closeRevealModal = function () {
             const modal = document.getElementById('reveal-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-            activeBoxIndex = null;
-        }
+        };
 
-        function confirmMarkOpened() {
-            if (activeBoxIndex === null) return;
-            const playerName = document.getElementById('player-name-input').value.trim();
-            boxes[activeBoxIndex].opened = true;
-            boxes[activeBoxIndex].openedBy = playerName;
-            closeRevealModal();
-            renderAll();
-            showToast(`Kotak #${boxes[activeBoxIndex].id} ditandai sudah dibuka!`, 'success');
-        }
+        window.openLobby = function () {
+            document.getElementById('lobby-overlay').classList.remove('hidden');
+        };
 
         // ==========================================
-        // ACAK ISI KOTAK & RESET
+        // PANEL ADMIN & KEAMANAN PIN
         // ==========================================
-        function shuffleBoxes() {
-            const contents = boxes.map(b => ({
-                category: b.category,
-                title: b.title,
-                desc: b.desc
-            }));
-
-            // Fisher-Yates Shuffle
-            for (let i = contents.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [contents[i], contents[j]] = [contents[j], contents[i]];
-            }
-
-            boxes.forEach((b, i) => {
-                b.category = contents[i].category;
-                b.title = contents[i].title;
-                b.desc = contents[i].desc;
-            });
-
-            renderAll();
-            showToast('Isi semua kotak berhasil diacak!', 'info');
-        }
-
-        function openConfirmReset() {
-            const modal = document.getElementById('reset-modal');
+        window.openPinModal = function () {
+            document.getElementById('pin-input').value = '';
+            const modal = document.getElementById('pin-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-        }
+            setTimeout(() => document.getElementById('pin-input').focus(), 100);
+        };
 
-        function closeResetModal() {
-            const modal = document.getElementById('reset-modal');
+        window.closePinModal = function () {
+            const modal = document.getElementById('pin-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
-        }
+        };
 
-        function resetAllBoxes() {
-            boxes.forEach(b => {
-                b.opened = false;
-                b.openedBy = '';
-            });
-            closeResetModal();
-            renderAll();
-            showToast('Semua kotak berhasil direset!', 'success');
-        }
+        document.getElementById('pin-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const val = document.getElementById('pin-input').value.trim();
+            if (val === adminPin) {
+                closePinModal();
+                enterAdminMode();
+            } else {
+                showToast('PIN Admin salah!', 'warn');
+                document.getElementById('pin-input').value = '';
+            }
+        });
 
-        // ==========================================
-        // PANEL PENGATURAN / ADMIN
-        // ==========================================
-        function openSettingsModal() {
+        function enterAdminMode() {
+            const view = document.getElementById('admin-view');
+            view.classList.remove('hidden');
+            view.classList.add('flex');
+            updateAdminLockUI();
             renderSettingsList();
-            const modal = document.getElementById('settings-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
             lucide.createIcons();
         }
 
-        function closeSettingsModal() {
-            const modal = document.getElementById('settings-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+        window.exitAdminMode = function () {
+            const view = document.getElementById('admin-view');
+            view.classList.add('hidden');
+            view.classList.remove('flex');
+            showToast('Panel Admin dikunci kembali.', 'info');
+        };
+
+        function updateAdminLockUI() {
+            const btn = document.getElementById('btn-toggle-lock');
+            const text = document.getElementById('lock-btn-text');
+            if (isLocked) {
+                btn.className = 'px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition';
+                text.textContent = 'Buka Giliran';
+            } else {
+                btn.className = 'px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 transition';
+                text.textContent = 'Kunci Giliran';
+            }
         }
 
-        function changeBoxCount(newCount) {
+        window.toggleRoomLock = async function () {
+            isLocked = !isLocked;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), { isLocked, updatedAt: Date.now() });
+            }
+            updateAdminLockUI();
+            renderAll();
+            showToast(isLocked ? 'Giliran pemain dikunci sementara.' : 'Giliran pemain dibuka kembali!', 'info');
+        };
+
+        window.adminChangeBoxCount = async function (newCount) {
             if (newCount === boxes.length) return;
-            if (newCount < boxes.length) {
-                boxes = boxes.slice(0, newCount);
+            let updated = [...boxes];
+            if (newCount < updated.length) {
+                updated = updated.slice(0, newCount);
             } else {
-                for (let i = boxes.length; i < newCount; i++) {
+                for (let i = updated.length; i < newCount; i++) {
                     const tpl = DEFAULT_ITEMS[i % DEFAULT_ITEMS.length];
-                    boxes.push({
+                    updated.push({
                         id: i + 1,
                         category: tpl.category,
                         title: tpl.title,
                         desc: tpl.desc,
                         opened: false,
-                        openedBy: ''
+                        openedBy: '',
+                        openedAt: 0
                     });
                 }
+            }
+            boxes = updated;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), { boxes: updated, updatedAt: Date.now() });
             }
             renderSettingsList();
             renderAll();
             showToast(`Jumlah kotak diubah menjadi ${newCount}`, 'info');
-        }
+        };
+
+        window.adminShuffleBoxes = async function () {
+            const contents = boxes.map(b => ({ category: b.category, title: b.title, desc: b.desc }));
+            for (let i = contents.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [contents[i], contents[j]] = [contents[j], contents[i]];
+            }
+            const updated = boxes.map((b, i) => ({
+                ...b,
+                category: contents[i].category,
+                title: contents[i].title,
+                desc: contents[i].desc
+            }));
+            boxes = updated;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), { boxes: updated, updatedAt: Date.now() });
+            }
+            renderSettingsList();
+            renderAll();
+            showToast('Isi semua kotak berhasil diacak & disinkronkan!', 'success');
+        };
+
+        window.openConfirmReset = function () {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeResetModal = function () {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.adminResetAllBoxes = async function () {
+            const updated = boxes.map(b => ({ ...b, opened: false, openedBy: '', openedAt: 0 }));
+            boxes = updated;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), {
+                    boxes: updated,
+                    lastReveal: null,
+                    updatedAt: Date.now()
+                });
+            }
+            closeResetModal();
+            renderAll();
+            showToast('Seluruh kotak & riwayat ruangan berhasil direset!', 'success');
+        };
+
+        window.adminCreateNewRoom = async function () {
+            const randomCode = 'BOX' + Math.floor(100 + Math.random() * 900);
+            document.getElementById('join-room').value = randomCode;
+            await joinRoom(playerName || 'Host', randomCode);
+            renderSettingsList();
+            showToast(`Room baru ${randomCode} berhasil dibuat!`, 'success');
+        };
+
+        window.copyInviteLink = function () {
+            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Link undangan Room ${roomCode} berhasil disalin!`, 'success');
+            } catch (e) {
+                showToast(`Kode Room: ${roomCode}`, 'info');
+            }
+            document.body.removeChild(ta);
+        };
+
+        window.adminSavePin = async function () {
+            const newPin = document.getElementById('admin-new-pin').value.trim();
+            if (newPin.length < 4) {
+                showToast('PIN minimal 4 angka/karakter!', 'warn');
+                return;
+            }
+            adminPin = newPin;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), { adminPin: newPin, updatedAt: Date.now() });
+            }
+            document.getElementById('admin-new-pin').value = '';
+            showToast('PIN Admin berhasil diperbarui!', 'success');
+        };
 
         function renderSettingsList() {
             const container = document.getElementById('settings-list');
@@ -901,19 +1329,23 @@
             });
         }
 
-        function saveSettings() {
+        window.adminSaveBoxes = async function () {
             const inputs = document.querySelectorAll('#settings-list [data-idx]');
+            const updated = boxes.map(b => ({ ...b }));
             inputs.forEach(el => {
                 const idx = parseInt(el.getAttribute('data-idx'), 10);
                 const field = el.getAttribute('data-field');
-                if (boxes[idx]) {
-                    boxes[idx][field] = el.value.trim() || (field === 'title' ? 'Kosong' : '');
+                if (updated[idx]) {
+                    updated[idx][field] = el.value.trim() || (field === 'title' ? 'Kosong' : '');
                 }
             });
-            closeSettingsModal();
+            boxes = updated;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), { boxes: updated, updatedAt: Date.now() });
+            }
             renderAll();
-            showToast('Perubahan isi kotak berhasil disimpan!', 'success');
-        }
+            showToast('Perubahan isi kotak disimpan & disinkronkan ke semua pemain!', 'success');
+        };
 
         // ==========================================
         // UTILITAS
@@ -933,7 +1365,7 @@
                 toast.style.opacity = '0';
                 toast.style.transition = 'opacity 0.3s ease';
                 setTimeout(() => toast.remove(), 300);
-            }, 2600);
+            }, 2800);
         }
 
         function escapeHtml(str) {
@@ -945,9 +1377,29 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Jalankan saat halaman selesai dimuat
-        window.onload = function () {
-            initBoxes(20);
+        // Form Gabung Lobby
+        document.getElementById('join-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('join-name').value.trim();
+            const room = document.getElementById('join-room').value.trim();
+            if (!name || !room) return;
+            await joinRoom(name, room);
+        });
+
+        // Boot Saat Halaman Siap
+        window.onload = async function () {
+            lucide.createIcons();
+            const params = new URLSearchParams(window.location.search);
+            const urlRoom = params.get('room');
+            if (urlRoom) {
+                document.getElementById('join-room').value = urlRoom.toUpperCase();
+            }
+
+            await initFirebase();
+
+            if (params.get('admin') === 'true') {
+                openPinModal();
+            }
         };
     </script>
 </body>
