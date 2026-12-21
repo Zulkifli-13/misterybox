@@ -2167,7 +2167,9 @@
                 openedBy: null,
                 openedAt: null
             }));
+            const currentPlayers = [...onlinePlayers];
             boxes = resetBoxes;
+            onlinePlayers = [];
             isStarted = false;
             isLocked = false;
             turnOrder = [];
@@ -2175,6 +2177,12 @@
             stopTurnTimer();
             if (db && currentUser) {
                 try {
+                    for (const p of currentPlayers) {
+                        if (p.id && !String(p.id).startsWith('local-')) {
+                            const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', p.id);
+                            await deleteDoc(pRef);
+                        }
+                    }
                     await updateDoc(getRoomDocRef(roomCode), {
                         boxes: resetBoxes,
                         isStarted: false,
@@ -2182,15 +2190,18 @@
                         turnOrder: [],
                         currentTurnIndex: 0,
                         turnStartedAt: 0,
+                        lastReveal: null,
+                        lastReaction: null,
                         updatedAt: Date.now()
                     });
                 } catch (e) {}
             }
             closeResetModal();
+            updateOnlinePlayersUI();
             renderAll();
             updateAdminLockUI();
             renderAdminMonitor();
-            showToast('Semua kotak berhasil di-reset!', 'success');
+            showToast('Room, kotak, dan daftar peserta berhasil dibersihkan!', 'success');
         };
 
         window.copyInviteLink = function () {
