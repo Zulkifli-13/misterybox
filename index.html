@@ -565,6 +565,18 @@
 
             <!-- TAB 1: DASHBOARD MONITORING LIVE -->
             <div id="admin-tab-monitor" class="space-y-6">
+                <!-- Info Giliran Aktif di Dashboard Admin -->
+                <div class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-slate-900/80 to-cyan-500/15 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5 text-sm sm:text-base">
+                        <i data-lucide="arrow-right-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+                        <span class="text-slate-300 font-semibold">Giliran Saat Ini:</span>
+                        <span id="admin-current-turn-name" class="font-extrabold text-amber-300">Menunggu Start...</span>
+                    </div>
+                    <span id="admin-turn-progress" class="px-3 py-1 rounded-full bg-slate-950/70 border border-emerald-400/30 text-xs font-bold text-emerald-300">
+                        Belum dimulai
+                    </span>
+                </div>
+
                 <!-- Kartu Statistik Ringkas + QR Code Undangan -->
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                     <div class="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-4">
@@ -756,6 +768,39 @@
                     Ya, Reset!
                 </button>
             </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL BUAT ROOM BARU (MANUAL / AUTO) ================= -->
+    <div id="new-room-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-cyan-500/40 p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
+                <i data-lucide="plus-circle" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-1">Buat Room Baru</h3>
+            <p class="text-xs text-slate-400 mb-4">Ketik kode ruangan secara manual atau buat otomatis.</p>
+            <form id="new-room-form" class="space-y-4 text-left">
+                <div>
+                    <label for="new-room-code-input" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                        Kode Ruangan
+                    </label>
+                    <div class="flex gap-2">
+                        <input id="new-room-code-input" type="text" maxlength="16" placeholder="Contoh: SERU2026"
+                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-amber-300 font-bold uppercase tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-cyan-300 text-xs font-bold transition flex items-center gap-1 shrink-0" title="Acak Kode Otomatis">
+                            <i data-lucide="dices" class="w-4 h-4"></i> Auto
+                        </button>
+                    </div>
+                </div>
+                <div class="flex gap-2.5 pt-1">
+                    <button type="button" onclick="closeNewRoomModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition">
+                        Buat Room
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -1200,6 +1245,24 @@
         // ==========================================
         // RENDER UI
         // ==========================================
+        function updateStats() {
+            const openedCount = boxes.filter(b => b.opened).length;
+            const statOpened = document.getElementById('stat-opened');
+            const statTotal = document.getElementById('stat-total');
+            const headerBoxCount = document.getElementById('header-box-count');
+            const myBadge = document.getElementById('my-boxes-badge');
+
+            if (statOpened) statOpened.textContent = openedCount;
+            if (statTotal) statTotal.textContent = boxes.length;
+            if (headerBoxCount) headerBoxCount.textContent = boxes.length;
+            if (myBadge) {
+                const myCount = playerName
+                    ? boxes.filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase()).length
+                    : 0;
+                myBadge.textContent = myCount;
+            }
+        }
+
         function renderAll() {
             renderBoxes();
             renderHistory();
@@ -1225,36 +1288,50 @@
         function updateTurnUI() {
             const nameEl = document.getElementById('current-turn-name');
             const cardEl = document.getElementById('turn-info-card');
-            if (!nameEl || !cardEl) return;
+            const adminNameEl = document.getElementById('admin-current-turn-name');
+            const adminProgEl = document.getElementById('admin-turn-progress');
 
             if (!isStarted) {
-                nameEl.textContent = 'Menunggu Start...';
-                nameEl.className = 'text-cyan-300';
+                if (nameEl) {
+                    nameEl.textContent = 'Menunggu Start...';
+                    nameEl.className = 'text-cyan-300';
+                }
+                if (adminNameEl) {
+                    adminNameEl.textContent = 'Menunggu Start...';
+                    adminNameEl.className = 'font-extrabold text-cyan-300';
+                }
+                if (adminProgEl) {
+                    adminProgEl.textContent = 'Belum dimulai';
+                }
                 return;
             }
             const turnPlayer = getCurrentTurnPlayer();
             if (!turnPlayer) {
-                nameEl.textContent = 'Belum ada peserta';
-                nameEl.className = 'text-slate-400';
+                if (nameEl) {
+                    nameEl.textContent = 'Belum ada peserta';
+                    nameEl.className = 'text-slate-400';
+                }
+                if (adminNameEl) {
+                    adminNameEl.textContent = 'Belum ada peserta';
+                    adminNameEl.className = 'font-extrabold text-slate-400';
+                }
+                if (adminProgEl) {
+                    adminProgEl.textContent = '0 Peserta';
+                }
                 return;
             }
             const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
-            nameEl.textContent = isMyTurn ? `${turnPlayer} (Giliranmu!)` : turnPlayer;
-            nameEl.className = isMyTurn ? 'text-emerald-300 animate-pulse' : 'text-amber-300';
-        }
-
-        function updateStats() {
-            const openedCount = boxes.filter(b => b.opened).length;
-            document.getElementById('stat-opened').textContent = openedCount;
-            document.getElementById('stat-total').textContent = boxes.length;
-            document.getElementById('header-box-count').textContent = boxes.length;
-
-            const myBadge = document.getElementById('my-boxes-badge');
-            if (myBadge) {
-                const myCount = playerName
-                    ? boxes.filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase()).length
-                    : 0;
-                myBadge.textContent = myCount;
+            if (nameEl && cardEl) {
+                nameEl.textContent = isMyTurn ? `${turnPlayer} (Giliranmu!)` : turnPlayer;
+                nameEl.className = isMyTurn ? 'text-emerald-300 animate-pulse' : 'text-amber-300';
+            }
+            if (adminNameEl) {
+                adminNameEl.textContent = turnPlayer;
+                adminNameEl.className = 'font-extrabold text-emerald-300 animate-pulse';
+            }
+            if (adminProgEl) {
+                const safeIdx = (currentTurnIndex % turnOrder.length) + 1;
+                adminProgEl.textContent = `Urutan ${safeIdx} dari ${turnOrder.length}`;
             }
         }
 
@@ -1816,11 +1893,13 @@
             const allNames = Array.from(nameSet);
 
             let pickedCount = 0;
+            const currentTurnName = getCurrentTurnPlayer();
             const rowsHtml = allNames.map(name => {
                 const picked = openedBoxes.filter(b => (b.openedBy || '').toLowerCase() === name.toLowerCase());
                 if (picked.length > 0) pickedCount++;
 
                 const isOnline = onlinePlayers.some(p => (p.name || '').toLowerCase() === name.toLowerCase());
+                const isTheirTurn = isStarted && currentTurnName && currentTurnName.toLowerCase() === name.toLowerCase();
                 const boxLabels = picked.map(b => `<span class="inline-block px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 font-bold text-xs mr-1 mb-1">#${b.id}</span>`).join('');
                 const resultLabels = picked.map(b => {
                     const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
@@ -1828,10 +1907,11 @@
                 }).join('');
 
                 return `
-                    <tr class="hover:bg-purple-500/5 transition">
+                    <tr class="hover:bg-purple-500/5 transition ${isTheirTurn ? 'bg-emerald-500/10' : ''}">
                         <td class="px-5 py-3.5 font-bold text-white flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full ${isOnline ? 'bg-emerald-400' : 'bg-slate-600'}" title="${isOnline ? 'Online' : 'Offline'}"></span>
-                            ${escapeHtml(name)}
+                            <span>${escapeHtml(name)}</span>
+                            ${isTheirTurn ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider animate-pulse">Giliran</span>' : ''}
                         </td>
                         <td class="px-5 py-3.5">
                             ${picked.length > 0
@@ -1928,33 +2008,89 @@
         };
 
         window.adminResetAllBoxes = async function () {
-            const updated = boxes.map(b => ({ ...b, opened: false, openedBy: '', openedAt: 0 }));
+            const updated = boxes.map(b => ({
+                ...b,
+                opened: false,
+                openedBy: '',
+                openedAt: 0
+            }));
             boxes = updated;
             isStarted = false;
-            turnOrder = [];
             currentTurnIndex = 0;
+            turnOrder = [];
             if (db && currentUser) {
-                await updateDoc(getRoomDocRef(roomCode), {
-                    boxes: updated,
-                    isStarted: false,
-                    turnOrder: [],
-                    currentTurnIndex: 0,
-                    lastReveal: null,
-                    updatedAt: Date.now()
-                });
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        boxes: updated,
+                        isStarted: false,
+                        currentTurnIndex: 0,
+                        turnOrder: [],
+                        lastReveal: null,
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {
+                    console.error('Error resetting room:', e);
+                }
             }
             closeResetModal();
             updateAdminLockUI();
             renderAll();
-            showToast('Seluruh kotak & riwayat ruangan berhasil direset!', 'success');
+            renderAdminMonitor();
+            showToast('Semua kotak dan giliran berhasil direset!', 'success');
         };
 
-        window.adminCreateNewRoom = async function () {
+        window.copyInviteLink = function () {
+            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+            const temp = document.createElement('textarea');
+            temp.value = url;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link undangan berhasil disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin link undangan', 'warn');
+            }
+            document.body.removeChild(temp);
+        };
+
+        window.adminCreateNewRoom = function () {
+            const input = document.getElementById('new-room-code-input');
+            if (input) input.value = '';
+            const modal = document.getElementById('new-room-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+            setTimeout(() => { if (input) input.focus(); }, 100);
+        };
+
+        window.closeNewRoomModal = function () {
+            const modal = document.getElementById('new-room-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        window.generateRandomRoomCode = function () {
             const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
-            const newCode = `CDI${randomSuffix}`;
+            const input = document.getElementById('new-room-code-input');
+            if (input) {
+                input.value = `CDI${randomSuffix}`;
+                input.focus();
+            }
+        };
+
+        document.getElementById('new-room-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const input = document.getElementById('new-room-code-input');
+            let newCode = (input ? input.value : '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            if (!newCode) {
+                const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+                newCode = `CDI${randomSuffix}`;
+            }
+            closeNewRoomModal();
             await joinRoom(playerName || 'Admin', newCode, false);
             showToast(`Room baru ${newCode} berhasil dibuat!`, 'success');
-        };
+        });
 
         function renderAdminInlineQr() {
             const container = document.getElementById('admin-inline-qr');
