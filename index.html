@@ -150,22 +150,6 @@
             animation: drumrollShake 0.14s infinite;
         }
 
-        /* Animasi Flying Emoji Live */
-        @keyframes floatUpEmoji {
-            0% { transform: translateY(0) scale(0.7); opacity: 1; }
-            70% { opacity: 1; }
-            100% { transform: translateY(-75vh) scale(1.4) rotate(12deg); opacity: 0; }
-        }
-        .flying-emoji {
-            position: fixed;
-            bottom: 70px;
-            font-size: 2.2rem;
-            pointer-events: none;
-            z-index: 100;
-            animation: floatUpEmoji 2.8s ease-out forwards;
-            filter: drop-shadow(0 4px 10px rgba(0,0,0,0.45));
-        }
-
         /* Canvas Confetti */
         #confetti-canvas {
             position: fixed;
@@ -265,7 +249,7 @@
                         <span class="text-slate-500">•</span>
                         <span>Room: <strong id="header-room-code" class="text-amber-300">CDI</strong></span>
                         <span class="text-slate-500">•</span>
-                        <span><span id="header-box-count">20</span> Kotak</span>
+                        <span><span id="header-box-count">30</span> Kotak</span>
                     </p>
                 </div>
             </div>
@@ -286,7 +270,7 @@
                     <span class="text-slate-400">Terbuka:</span>
                     <span id="stat-opened" class="font-bold text-amber-400">0</span>
                     <span class="text-slate-500">/</span>
-                    <span id="stat-total" class="font-bold text-white">20</span>
+                    <span id="stat-total" class="font-bold text-white">30</span>
                 </div>
 
                 <button onclick="openMyBoxesModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Lihat Kotak yang Kamu Peroleh">
@@ -334,6 +318,12 @@
                 <span class="text-slate-300 font-medium">Giliran:</span>
                 <span id="current-turn-name" class="text-amber-300">Menunggu Start...</span>
                 <span id="turn-timer-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 text-xs font-extrabold tabular-nums">30s</span>
+            </div>
+
+            <div id="my-remaining-turns-card" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/40 text-cyan-200 font-semibold">
+                <i data-lucide="repeat" class="w-3.5 h-3.5 text-cyan-400"></i>
+                <span class="text-slate-300 font-medium">Sisa Giliranmu:</span>
+                <span id="my-remaining-turns-val" class="text-amber-300 font-extrabold">-</span>
             </div>
 
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-medium">
@@ -664,7 +654,7 @@
                         </div>
                         <div class="p-4 rounded-2xl bg-slate-900/70 border border-purple-500/30 flex flex-col justify-center">
                             <div class="text-xs text-slate-400 font-semibold mb-1">Sisa Kotak</div>
-                            <div id="dash-stat-left" class="text-2xl sm:text-3xl font-extrabold text-purple-300">20</div>
+                            <div id="dash-stat-left" class="text-2xl sm:text-3xl font-extrabold text-purple-300">30</div>
                         </div>
                     </div>
 
@@ -713,6 +703,7 @@
                                 <tr>
                                     <th class="px-5 py-3">Peserta</th>
                                     <th class="px-5 py-3">Status</th>
+                                    <th class="px-5 py-3">Sisa Giliran</th>
                                     <th class="px-5 py-3">Kotak Dipilih</th>
                                     <th class="px-5 py-3">Hasil / Isi</th>
                                     <th class="px-5 py-3 text-right">Aksi</th>
@@ -720,7 +711,7 @@
                             </thead>
                             <tbody id="admin-monitor-tbody" class="divide-y divide-purple-500/10">
                                 <tr>
-                                    <td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
+                                    <td colspan="6" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -734,13 +725,13 @@
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-cyan-500/25 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-bold text-white">Jumlah Kotak Misteri (Custom)</h4>
-                        <p class="text-xs text-slate-400">Atur jumlah kotak bebas antara 1 sampai 60 kotak.</p>
+                        <p class="text-xs text-slate-400">Atur jumlah kotak bebas antara 1 sampai 100 kotak.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button type="button" onclick="adminChangeBoxCount(10)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">10</button>
                         <button type="button" onclick="adminChangeBoxCount(20)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">20</button>
                         <button type="button" onclick="adminChangeBoxCount(30)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">30</button>
-                        <input id="admin-box-count-input" type="number" min="1" max="60" value="30"
+                        <input id="admin-box-count-input" type="number" min="1" max="100" value="30"
                             class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-center text-sm font-bold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
                         <button type="button" onclick="adminApplyCustomBoxCount()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition">
                             Terapkan
@@ -1040,7 +1031,7 @@
         let roomCode = 'CDI';
         let playerName = '';
         let adminPin = '130996';
-        let boxes = createDefaultBoxes(20);
+        let boxes = createDefaultBoxes(30);
         let onlinePlayers = [];
         let isLocked = false;
         let isStarted = false;
@@ -1166,7 +1157,7 @@
                     await setDoc(roomRef, {
                         roomCode,
                         adminPin,
-                        boxes: createDefaultBoxes(20),
+                        boxes: createDefaultBoxes(30),
                         isLocked: false,
                         isStarted: false,
                         turnOrder: [],
@@ -1190,7 +1181,7 @@
                 unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
                     if (!docSnap.exists()) return;
                     const data = docSnap.data();
-                    boxes = Array.isArray(data.boxes) ? data.boxes : createDefaultBoxes(20);
+                    boxes = Array.isArray(data.boxes) ? data.boxes : createDefaultBoxes(30);
                     adminPin = data.adminPin || '130996';
                     isLocked = !!data.isLocked;
                     isStarted = !!data.isStarted;
@@ -1323,167 +1314,136 @@
             const cardEl = document.getElementById('turn-info-card');
             const adminNameEl = document.getElementById('admin-current-turn-name');
             const adminProgEl = document.getElementById('admin-turn-progress');
+            const myRemainEl = document.getElementById('my-remaining-turns-val');
 
-            if (!isStarted) {
-                if (nameEl) {
-                    nameEl.textContent = 'Menunggu Start...';
-                    nameEl.className = 'text-cyan-300';
+            if (myRemainEl) {
+                if (!playerName) {
+                    myRemainEl.textContent = '-';
+                } else if (maxRounds <= 0) {
+                    myRemainEl.textContent = '∞';
+                } else {
+                    const myOpenedCount = boxes.filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase()).length;
+                    const remain = Math.max(0, maxRounds - myOpenedCount);
+                    myRemainEl.textContent = `${remain}x`;
                 }
-                if (adminNameEl) {
-                    adminNameEl.textContent = 'Menunggu Start...';
-                    adminNameEl.className = 'font-extrabold text-cyan-300';
-                }
-                if (adminProgEl) {
-                    adminProgEl.textContent = 'Belum dimulai';
-                }
-                return;
             }
+
             const turnPlayer = getCurrentTurnPlayer();
-            if (!turnPlayer) {
-                if (nameEl) {
-                    nameEl.textContent = 'Belum ada peserta';
-                    nameEl.className = 'text-slate-400';
-                }
-                if (adminNameEl) {
-                    adminNameEl.textContent = 'Belum ada peserta';
-                    adminNameEl.className = 'font-extrabold text-slate-400';
-                }
+            if (isStarted && turnPlayer) {
+                if (nameEl) nameEl.textContent = turnPlayer;
+                if (adminNameEl) adminNameEl.textContent = turnPlayer;
                 if (adminProgEl) {
-                    adminProgEl.textContent = '0 Peserta';
+                    const maxTotal = (maxRounds > 0 && turnOrder.length > 0) ? (maxRounds * turnOrder.length) : 0;
+                    adminProgEl.textContent = maxTotal > 0
+                        ? `Giliran ke-${totalTurnsTaken + 1} dari ${maxTotal}`
+                        : `Giliran ke-${totalTurnsTaken + 1}`;
                 }
-                return;
+                if (cardEl) {
+                    const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
+                    cardEl.className = isMyTurn
+                        ? 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/30 to-emerald-500/30 border-2 border-amber-400 text-amber-200 font-bold shadow-lg shadow-amber-500/20 animate-pulse'
+                        : 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 text-emerald-200 font-bold shadow-lg shadow-emerald-500/15';
+                }
+            } else {
+                if (nameEl) nameEl.textContent = 'Menunggu Start...';
+                if (adminNameEl) adminNameEl.textContent = 'Menunggu Start...';
+                if (adminProgEl) adminProgEl.textContent = 'Belum dimulai';
             }
-            const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
-            if (nameEl && cardEl) {
-                nameEl.textContent = isMyTurn ? `${turnPlayer} (Giliranmu!)` : turnPlayer;
-                nameEl.className = isMyTurn ? 'text-emerald-300 animate-pulse' : 'text-amber-300';
-            }
-            if (adminNameEl) {
-                adminNameEl.textContent = turnPlayer;
-                adminNameEl.className = 'font-extrabold text-emerald-300 animate-pulse';
-            }
-            if (adminProgEl) {
-                const safeIdx = (currentTurnIndex % turnOrder.length) + 1;
-                const currentRound = Math.floor(totalTurnsTaken / turnOrder.length) + 1;
-                const roundLabel = maxRounds > 0 ? ` • Putaran ${Math.min(currentRound, maxRounds)}/${maxRounds}` : ` • Putaran ${currentRound}`;
-                adminProgEl.textContent = `Urutan ${safeIdx} dari ${turnOrder.length}${roundLabel}`;
-            }
+        }
+
+        function renderBoxes() {
+            const grid = document.getElementById('boxes-grid');
+            if (!grid) return;
+            const turnPlayer = getCurrentTurnPlayer();
+            const isMyTurn = !isStarted || !turnPlayer || (playerName && turnPlayer.toLowerCase() === playerName.toLowerCase());
+
+            grid.innerHTML = boxes.map((box, idx) => {
+                const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
+                if (box.opened) {
+                    return `
+                        <button type="button" onclick="handleBoxClick(${idx})" class="mystery-box opened w-full aspect-square rounded-2xl text-left focus:outline-none">
+                            <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center gap-1.5">
+                                <span class="text-2xl sm:text-3xl">${cat.emoji}</span>
+                                <span class="text-[11px] sm:text-xs font-bold text-slate-300 line-clamp-2 leading-tight">${escapeHtml(box.title)}</span>
+                                <span class="px-2 py-0.5 rounded-full bg-slate-800/90 text-[10px] font-semibold text-amber-300 truncate max-w-full">#${box.id} • ${escapeHtml(box.openedBy || 'Peserta')}</span>
+                            </div>
+                        </button>
+                    `;
+                }
+                const lockedClass = (isLocked || !isStarted || !isMyTurn) ? 'locked' : '';
+                return `
+                    <button type="button" onclick="handleBoxClick(${idx})" class="mystery-box ${lockedClass} w-full aspect-square rounded-2xl focus:outline-none">
+                        <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center">
+                            <span class="font-game text-3xl sm:text-4xl text-gold-gradient drop-shadow-lg">${box.id}</span>
+                            <span class="mt-1 text-[10px] font-bold uppercase tracking-widest text-purple-200/80">Misteri</span>
+                        </div>
+                    </button>
+                `;
+            }).join('');
         }
 
         window.setHistoryFilter = function (filter) {
             historyFilter = filter;
             document.querySelectorAll('.history-filter-btn').forEach(btn => {
-                const isActive = btn.getAttribute('data-filter') === filter;
-                if (isActive) {
-                    btn.classList.add('bg-purple-600', 'border-purple-400', 'text-white');
-                    btn.classList.remove('bg-slate-900/80');
-                } else {
-                    btn.classList.remove('bg-purple-600', 'border-purple-400', 'text-white');
-                    btn.classList.add('bg-slate-900/80');
-                }
+                const active = btn.getAttribute('data-filter') === filter;
+                btn.className = active
+                    ? 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-purple-600 border-purple-400 text-white'
+                    : 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-purple-500/30 text-slate-300 hover:bg-purple-500/20';
             });
             renderHistory();
         };
 
-        function renderBoxes() {
-            const grid = document.getElementById('boxes-grid');
-            grid.innerHTML = '';
-
-            boxes.forEach((box, index) => {
-                const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
-                const el = document.createElement('button');
-                el.className = `mystery-box w-full text-center focus:outline-none ${box.opened ? 'opened' : ''} ${isLocked && !box.opened ? 'locked' : ''}`;
-                el.onclick = () => handleBoxClick(index);
-
-                if (!box.opened) {
-                    el.innerHTML = `
-                        <div class="mystery-box-inner rounded-2xl aspect-square flex flex-col items-center justify-center p-3">
-                            <span class="font-game text-5xl sm:text-6xl text-gold-gradient drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] relative z-10">
-                                ${box.id}
-                            </span>
-                            <span class="mt-1 px-2.5 py-0.5 rounded-full bg-black/40 border border-amber-400/30 text-[10px] sm:text-xs font-semibold text-amber-200 tracking-wider uppercase relative z-10">
-                                ${isLocked ? 'Terkunci' : 'Buka!'}
-                            </span>
-                        </div>
-                    `;
-                } else {
-                    el.innerHTML = `
-                        <div class="mystery-box-inner rounded-2xl aspect-square flex flex-col items-center justify-center p-2.5">
-                            <div class="text-xs font-bold text-slate-400 mb-0.5">#${box.id}</div>
-                            <div class="text-2xl sm:text-3xl mb-1">${cat.emoji}</div>
-                            <div class="text-xs sm:text-sm font-bold text-white leading-tight line-clamp-2 px-1">
-                                ${escapeHtml(box.title)}
-                            </div>
-                            <div class="mt-1.5 px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 max-w-full truncate">
-                                ${escapeHtml(box.openedBy || 'Peserta')}
-                            </div>
-                        </div>
-                    `;
-                }
-                grid.appendChild(el);
-            });
-        }
-
         function renderHistory() {
-            const list = document.getElementById('history-list');
-            const empty = document.getElementById('history-empty');
+            const listEl = document.getElementById('history-list');
+            const emptyEl = document.getElementById('history-empty');
             const emptyText = document.getElementById('history-empty-text');
-            const badge = document.getElementById('history-count-badge');
+            const countBadge = document.getElementById('history-count-badge');
+            if (!listEl || !emptyEl) return;
 
-            const allOpened = boxes
+            let opened = boxes
                 .filter(b => b.opened)
                 .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
 
-            const openedBoxes = historyFilter === 'all'
-                ? allOpened
-                : allOpened.filter(b => b.category === historyFilter);
+            if (historyFilter !== 'all') {
+                opened = opened.filter(b => b.category === historyFilter);
+            }
 
-            badge.textContent = historyFilter === 'all'
-                ? `${allOpened.length} Entri`
-                : `${openedBoxes.length} / ${allOpened.length} Entri`;
+            if (countBadge) countBadge.textContent = `${opened.length} Entri`;
 
-            if (openedBoxes.length === 0) {
-                empty.classList.remove('hidden');
-                list.classList.add('hidden');
+            if (opened.length === 0) {
+                emptyEl.classList.remove('hidden');
+                listEl.classList.add('hidden');
                 if (emptyText) {
-                    emptyText.textContent = allOpened.length === 0
+                    emptyText.textContent = historyFilter === 'all'
                         ? 'Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!'
-                        : 'Tidak ada riwayat untuk kategori ini.';
+                        : 'Belum ada hasil untuk kategori ini.';
                 }
                 return;
             }
 
-            empty.classList.add('hidden');
-            list.classList.remove('hidden');
-            list.innerHTML = '';
-
-            openedBoxes.forEach(box => {
+            emptyEl.classList.add('hidden');
+            listEl.classList.remove('hidden');
+            listEl.innerHTML = opened.map(box => {
                 const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
-                const card = document.createElement('div');
-                card.className = `flex items-center gap-3 p-3 rounded-2xl bg-slate-900/70 border ${cat.cardBorder} shadow-md`;
-                card.innerHTML = `
-                    <div class="w-10 h-10 rounded-xl ${cat.iconBg} flex items-center justify-center text-xl shrink-0">
-                        ${cat.emoji}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-center gap-2 mb-0.5">
-                            <span class="text-xs font-bold text-slate-400">Kotak #${box.id}</span>
-                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${cat.badgeClass}">${cat.label}</span>
+                return `
+                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-900/80 border ${cat.cardBorder}">
+                        <div class="w-10 h-10 rounded-xl ${cat.iconBg} flex items-center justify-center text-xl shrink-0">
+                            ${cat.emoji}
                         </div>
-                        <div class="text-sm font-bold text-white truncate">${escapeHtml(box.title)}</div>
-                        <div class="text-xs text-cyan-300 font-medium truncate">
-                            Oleh: ${escapeHtml(box.openedBy || 'Peserta')}
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-xs font-bold text-white truncate">${escapeHtml(box.openedBy || 'Peserta')}</span>
+                                <span class="text-[10px] font-bold text-amber-300 shrink-0">#${box.id}</span>
+                            </div>
+                            <div class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(box.title)}</div>
+                            <div class="text-[11px] text-slate-400 line-clamp-1">${escapeHtml(box.desc)}</div>
                         </div>
                     </div>
                 `;
-                list.appendChild(card);
-            });
+            }).join('');
         }
 
-        // ==========================================
-        // INTERAKSI BUKA KOTAK (MULTIPLAYER)
-        // ==========================================
-        async function handleBoxClick(index) {
+        window.handleBoxClick = async function (index) {
             const box = boxes[index];
             if (!box) return;
 
@@ -1493,7 +1453,7 @@
             }
 
             if (isLocked) {
-                showToast('Permainan sedang dijeda oleh Admin!', 'warn');
+                showToast('Permainan sedang dijeda sementara oleh Admin!', 'warn');
                 return;
             }
 
@@ -1795,7 +1755,7 @@
             if (!tbody) return;
 
             if (onlinePlayers.length === 0 && openedBoxes.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
                 return;
             }
 
@@ -1825,6 +1785,12 @@
                     .filter(b => (b.openedBy || '').toLowerCase() === name.toLowerCase())
                     .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
                 const isTurn = isStarted && turnPlayer && turnPlayer.toLowerCase() === name.toLowerCase();
+                const remainTurns = maxRounds > 0 ? Math.max(0, maxRounds - myOpened.length) : null;
+                const remainBadge = remainTurns === null
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px] font-bold">∞</span>`
+                    : (remainTurns > 0
+                        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold">${remainTurns}x</span>`
+                        : `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-bold">0x (Habis)</span>`);
                 const statusBadge = myOpened.length > 0
                     ? `<span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold">Sudah Pilih (${myOpened.length})</span>`
                     : `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px] font-semibold">Menunggu</span>`;
@@ -1845,6 +1811,7 @@
                             ${isTurn ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">GILIRAN</span>' : ''}
                         </td>
                         <td class="px-5 py-3 whitespace-nowrap">${statusBadge}</td>
+                        <td class="px-5 py-3 whitespace-nowrap">${remainBadge}</td>
                         <td class="px-5 py-3 text-amber-300 font-bold whitespace-nowrap">${boxesText}</td>
                         <td class="px-5 py-3 text-slate-200">${resultsText}</td>
                         <td class="px-5 py-3 text-right whitespace-nowrap">
@@ -2369,7 +2336,7 @@
         };
 
         window.adminChangeBoxCount = async function (count) {
-            const n = Math.max(1, Math.min(60, parseInt(count, 10) || 20));
+            const n = Math.max(1, Math.min(100, parseInt(count, 10) || 20));
             const newBoxes = [];
             for (let i = 1; i <= n; i++) {
                 if (boxes[i - 1]) {
@@ -2422,7 +2389,7 @@
                         return;
                     }
                     const validCats = ['hadiah', 'zonk', 'tantangan', 'takdir'];
-                    const imported = rows.slice(0, 60).map((r, idx) => {
+                    const imported = rows.slice(0, 100).map((r, idx) => {
                         const rawCat = String(r.kategori || r.Kategori || 'hadiah').trim().toLowerCase();
                         const cat = validCats.includes(rawCat) ? rawCat : 'hadiah';
                         return {
