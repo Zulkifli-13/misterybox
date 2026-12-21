@@ -737,10 +737,10 @@
                         <p class="text-xs text-slate-400">Atur jumlah kotak bebas antara 1 sampai 60 kotak.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="adminChangeBoxCount(17)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">17</button>
+                        <button type="button" onclick="adminChangeBoxCount(10)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">10</button>
                         <button type="button" onclick="adminChangeBoxCount(20)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">20</button>
-                        <button type="button" onclick="adminChangeBoxCount(24)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">24</button>
-                        <input id="admin-box-count-input" type="number" min="1" max="60" value="20"
+                        <button type="button" onclick="adminChangeBoxCount(30)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">30</button>
+                        <input id="admin-box-count-input" type="number" min="1" max="60" value="30"
                             class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-center text-sm font-bold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
                         <button type="button" onclick="adminApplyCustomBoxCount()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition">
                             Terapkan
@@ -973,29 +973,46 @@
         };
 
         const DEFAULT_BOX_TEMPLATES = [
-            { category: 'hadiah', title: 'Saldo GoPay Rp20.000', desc: 'Jackpot! Selamat kamu dapat saldo GoPay Rp20.000!' },
-            { category: 'hadiah', title: 'Saldo GoPay Rp15.000', desc: 'Mantap! Saldo GoPay Rp15.000 meluncur ke akunmu.' },
-            { category: 'hadiah', title: 'Saldo GoPay Rp10.000', desc: 'Asyik! Lumayan buat jajan, dapat GoPay Rp10.000.' },
-            { category: 'hadiah', title: 'Saldo GoPay Rp5.000', desc: 'Rezeki anak soleh! Dapat saldo GoPay Rp5.000.' },
+            // 9 HADIAH (8 hadiah 10k-20k + 1 Jackpot 50k)
+            { category: 'hadiah', title: 'JACKPOT! Saldo GoPay Rp50.000', desc: 'JACKPOT UTAMA! Selamat kamu dapat saldo GoPay Rp50.000!' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp20.000', desc: 'Mantap! Saldo GoPay Rp20.000 meluncur ke akunmu.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp20.000', desc: 'Hoki banget! Dapat saldo GoPay Rp20.000.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp15.000', desc: 'Asyik! Saldo GoPay Rp15.000 buat kamu!' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp15.000', desc: 'Rezeki nomplok! Dapat saldo GoPay Rp15.000.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp15.000', desc: 'Lumayan banget nih, saldo GoPay Rp15.000!' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp10.000', desc: 'Lumayan buat jajan, dapat GoPay Rp10.000.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp10.000', desc: 'Rezeki anak soleh! Dapat saldo GoPay Rp10.000.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp10.000', desc: 'Selamat! Kamu dapat saldo GoPay Rp10.000.' },
+
+            // 12 ZONK
             { category: 'zonk', title: 'ZONK! Kosong Melompong', desc: 'Yah sayang sekali, isinya cuma angin doang.' },
             { category: 'zonk', title: 'ZONK! Coba Lagi Tahun Depan', desc: 'Belum beruntung hari ini, tetap semangat ya!' },
             { category: 'zonk', title: 'ZONK! Kena Prank', desc: 'Selamat! Kamu berhasil membuka kotak penuh harapan palsu.' },
             { category: 'zonk', title: 'ZONK! Dapet Ucapan Makasih', desc: 'Makasih sudah berpartisipasi ya, hadiahnya menyusul di mimpi!' },
             { category: 'zonk', title: 'ZONK! Kurang Beruntung', desc: 'Jangan sedih, yang penting sudah ikut seru-seruan.' },
             { category: 'zonk', title: 'ZONK! Isi Doa Baik', desc: 'Semoga rezekimu dilancarkan di luar game ini!' },
-            { category: 'zonk', title: 'ZONK! Hampir Jackpot', desc: 'Padahal sebelahnya isi GoPay Rp20.000 lho...' },
+            { category: 'zonk', title: 'ZONK! Hampir Jackpot', desc: 'Padahal sebelahnya isi GoPay Rp50.000 lho...' },
             { category: 'zonk', title: 'ZONK! Angkat Tangan', desc: 'Gagal dapat hadiah, senyum paling manis dulu dong!' },
+            { category: 'zonk', title: 'ZONK! Salah Pilih Nomor', desc: 'Instingmu hari ini perlu diisi ulang nih!' },
+            { category: 'zonk', title: 'ZONK! Zonk Berjamaah', desc: 'Tenang, kamu nggak sendirian kok yang dapet Zonk!' },
+            { category: 'zonk', title: 'ZONK! PHP (Pemberi Harapan Palsu)', desc: 'Kotaknya mewah, isinya tetap Zonk.' },
+            { category: 'zonk', title: 'ZONK! Bintang Tamu', desc: 'Terima kasih sudah menghibur ruangan hari ini!' },
+
+            // 5 TANTANGAN
             { category: 'tantangan', title: 'Nyanyi Reff Lagu', desc: 'Nyanyikan 1 bait/reff lagu favoritmu dengan penuh penghayatan!' },
             { category: 'tantangan', title: 'Gaya Bebas 5 Detik', desc: 'Peragakan pose paling keren/kocak selama 5 detik!' },
             { category: 'tantangan', title: 'Puji Orang Kananmu', desc: 'Berikan 1 pujian paling tulus untuk orang di sebelah kananmu!' },
             { category: 'tantangan', title: 'Tiru Suara Hewan', desc: 'Tirukan 2 suara hewan yang diminta oleh teman-teman!' },
             { category: 'tantangan', title: 'Pantun 2 Baris', desc: 'Buat 1 pantun spontan tentang acara hari ini!' },
+
+            // 4 TAKDIR
             { category: 'takdir', title: 'Tukar Nasib', desc: 'Boleh tukar hasil kotakmu dengan salah satu peserta lain!' },
-            { category: 'takdir', title: 'Pilih Ulang 1x', desc: 'Hoki! Kamu boleh buka 1 kotak tambahan sekarang juga!' },
-            { category: 'tantangan', title: 'Cerita Momen Lucu', desc: 'Ceritakan 1 momen paling lucu atau memalukan yang pernah kamu alami!' }
+            { category: 'takdir', title: 'Tunjuk Eksekutor', desc: 'Boleh menunjuk orang lain untuk memberikan tantangan!' },
+            { category: 'takdir', title: 'Sadaqah', desc: 'Pilih pemain yang mendapat saldo, dan pemain tersebut harus berbagi denganmu seikhlasnya!' },
+            { category: 'takdir', title: 'Warisan', desc: 'Kamu dapet warisan 50% saldo GoPay dari orang terkaya!' }
         ];
 
-        function createDefaultBoxes(count = 20) {
+        function createDefaultBoxes(count = 30) {
             const list = [];
             for (let i = 1; i <= count; i++) {
                 const tpl = DEFAULT_BOX_TEMPLATES[(i - 1) % DEFAULT_BOX_TEMPLATES.length];
@@ -1012,12 +1029,13 @@
             return list;
         }
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'misteri-box-cdi';
         let db = null;
         let auth = null;
         let currentUser = null;
         let unsubscribeRoom = null;
         let unsubscribePlayers = null;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'misteri-box-default';
 
         let roomCode = 'CDI';
         let playerName = '';
@@ -1497,7 +1515,6 @@
 
             const now = Date.now();
             const lowerTitle = (box.title || '').toLowerCase();
-            const isReroll = box.category === 'takdir' && lowerTitle.includes('pilih ulang');
             const isSwap = box.category === 'takdir' && lowerTitle.includes('tukar nasib');
             const updatedBoxes = boxes.map((b, i) =>
                 i === index
@@ -1505,13 +1522,10 @@
                     : b
             );
 
-            // Jika Pilih Ulang 1x: giliran tidak maju & jatah putaran tidak bertambah
-            const nextTotalTurns = isReroll ? totalTurnsTaken : (totalTurnsTaken + 1);
+            const nextTotalTurns = totalTurnsTaken + 1;
             const maxTotalTurns = (maxRounds > 0 && turnOrder.length > 0) ? (maxRounds * turnOrder.length) : 0;
-            const reachedLimit = !isReroll && maxTotalTurns > 0 && nextTotalTurns >= maxTotalTurns;
-            const nextTurnIndex = isReroll
-                ? currentTurnIndex
-                : (turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0);
+            const reachedLimit = maxTotalTurns > 0 && nextTotalTurns >= maxTotalTurns;
+            const nextTurnIndex = turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0;
 
             if (db && currentUser) {
                 try {
@@ -1537,9 +1551,7 @@
                         },
                         updatedAt: now
                     });
-                    if (isReroll) {
-                        showToast('🎉 Dapat Pilih Ulang 1x! Giliran tetap milikmu, silakan buka 1 kotak lagi!', 'success');
-                    } else if (isSwap) {
+                    if (isSwap) {
                         showToast('🔄 Dapat Tukar Nasib! Host bisa langsung menukar kotak melalui tombol Tukar Kotak.', 'info');
                     } else if (reachedLimit) {
                         showToast(`🏁 Semua putaran (${maxRounds}x) telah selesai!`, 'success');
@@ -1558,9 +1570,7 @@
                 }
                 renderAll();
                 playDrumrollThenReveal(boxes[index]);
-                if (isReroll) {
-                    showToast('🎉 Dapat Pilih Ulang 1x! Giliran tetap milikmu, silakan buka 1 kotak lagi!', 'success');
-                } else if (isSwap) {
+                if (isSwap) {
                     showToast('🔄 Dapat Tukar Nasib! Host bisa langsung menukar kotak melalui tombol Tukar Kotak.', 'info');
                 } else if (reachedLimit) {
                     showToast(`🏁 Semua putaran (${maxRounds}x) telah selesai!`, 'success');
