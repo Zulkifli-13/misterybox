@@ -207,10 +207,7 @@
             <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50">
                 <i data-lucide="gift" class="w-9 h-9 text-slate-950"></i>
             </div>
-            <h1 class="font-game text-3xl text-gold-gradient tracking-wide mb-1">MISTERI BOX</h1>
-            <p class="text-xs sm:text-sm text-cyan-300 font-semibold uppercase tracking-widest mb-6">
-                Multiplayer Live • 17+ Peserta
-            </p>
+            <h1 class="font-game text-3xl text-gold-gradient tracking-wide mb-6">MISTERI BOX</h1>
 
             <form id="join-form" class="space-y-4 text-left">
                 <div>
@@ -230,7 +227,7 @@
                     </label>
                     <div class="relative">
                         <i data-lucide="hash" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="join-room" type="text" required maxlength="16" value="CDI" placeholder="CDI"
+                        <input id="join-room" type="text" required maxlength="16" value="" placeholder="Masukkan kode ruangan"
                             class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-purple-500/40 text-amber-300 font-bold uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
                     </div>
                 </div>
@@ -766,6 +763,24 @@
                     </div>
                 </div>
 
+                <!-- Pengaturan Jumlah Giliran / Putaran Adil -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Jumlah Giliran / Putaran per Peserta</h4>
+                        <p class="text-xs text-slate-400">Pastikan semua peserta mendapat giliran yang adil (0 = tanpa batas putaran).</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="adminSaveMaxRounds(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">1x</button>
+                        <button type="button" onclick="adminSaveMaxRounds(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">2x</button>
+                        <button type="button" onclick="adminSaveMaxRounds(3)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">3x</button>
+                        <input id="admin-max-rounds-input" type="number" min="0" max="20" value="1"
+                            class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-center text-sm font-bold text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                        <button type="button" onclick="adminSaveMaxRounds()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+                            Simpan Putaran
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Daftar Edit Isi Kotak -->
                 <div>
                     <!-- Import Excel / CSV & Download Template -->
@@ -977,7 +992,7 @@
             { category: 'tantangan', title: 'Pantun 2 Baris', desc: 'Buat 1 pantun spontan tentang acara hari ini!' },
             { category: 'takdir', title: 'Tukar Nasib', desc: 'Boleh tukar hasil kotakmu dengan salah satu peserta lain!' },
             { category: 'takdir', title: 'Pilih Ulang 1x', desc: 'Hoki! Kamu boleh buka 1 kotak tambahan sekarang juga!' },
-            { category: 'takdir', title: 'Kebal Tantangan', desc: 'Simpan kartu ini! Kamu bebas dari 1 tantangan jika kena nanti.' }
+            { category: 'tantangan', title: 'Cerita Momen Lucu', desc: 'Ceritakan 1 momen paling lucu atau memalukan yang pernah kamu alami!' }
         ];
 
         function createDefaultBoxes(count = 20) {
@@ -1013,11 +1028,14 @@
         let isStarted = false;
         let turnOrder = [];
         let currentTurnIndex = 0;
+        let maxRounds = 1;
+        let totalTurnsTaken = 0;
         let turnSecondsLeft = 30;
         const TURN_DURATION_SEC = 30;
         let turnTimerInterval = null;
 
         let lastRevealTimestamp = 0;
+        let hasLoadedRoomSnapshot = false;
         let soundEnabled = true;
         let audioCtx = null;
         let currentAudio = null;
@@ -1050,17 +1068,6 @@
         function getCurrentTurnPlayer() {
             if (!turnOrder || turnOrder.length === 0) return null;
             return turnOrder[currentTurnIndex % turnOrder.length] || null;
-        }
-
-        function hasImmunityCard(name) {
-            if (!name) return false;
-            const key = name.trim().toLowerCase();
-            return boxes.some(b =>
-                b.opened &&
-                (b.openedBy || '').trim().toLowerCase() === key &&
-                b.category === 'takdir' &&
-                (b.title || '').toLowerCase().includes('kebal')
-            );
         }
 
         async function initFirebase() {
@@ -1119,6 +1126,8 @@
 
             if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
             if (unsubscribePlayers) { unsubscribePlayers(); unsubscribePlayers = null; }
+            hasLoadedRoomSnapshot = false;
+            lastRevealTimestamp = 0;
 
             if (!db || !currentUser) {
                 if (registerAsPlayer && !onlinePlayers.some(p => (p.name || '').toLowerCase() === playerName.toLowerCase())) {
@@ -1144,6 +1153,8 @@
                         isStarted: false,
                         turnOrder: [],
                         currentTurnIndex: 0,
+                        maxRounds: 1,
+                        totalTurnsTaken: 0,
                         turnStartedAt: 0,
                         createdAt: Date.now(),
                         updatedAt: Date.now()
@@ -1167,6 +1178,8 @@
                     isStarted = !!data.isStarted;
                     turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
                     currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
+                    maxRounds = typeof data.maxRounds === 'number' ? data.maxRounds : 1;
+                    totalTurnsTaken = typeof data.totalTurnsTaken === 'number' ? data.totalTurnsTaken : 0;
 
                     if (isStarted && !isLocked && data.turnStartedAt) {
                         startTurnTimer(data.turnStartedAt);
@@ -1175,13 +1188,14 @@
                     }
 
                     if (data.lastReveal && data.lastReveal.timestamp && data.lastReveal.timestamp > lastRevealTimestamp) {
-                        const isFirstLoad = lastRevealTimestamp === 0;
+                        const isInitialSnapshot = !hasLoadedRoomSnapshot;
                         lastRevealTimestamp = data.lastReveal.timestamp;
-                        if (!isFirstLoad) {
+                        if (!isInitialSnapshot) {
                             const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
                             if (revealedBox) playDrumrollThenReveal(revealedBox);
                         }
                     }
+                    hasLoadedRoomSnapshot = true;
 
                     renderAll();
                     updateAdminLockUI();
@@ -1233,12 +1247,9 @@
                 } else {
                     playersList.innerHTML = onlinePlayers.map(p => {
                         const pName = p.name || 'Peserta';
-                        const shield = hasImmunityCard(pName)
-                            ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold">🛡️ Kebal</span>'
-                            : '';
                         return `
                         <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
-                            ${escapeHtml(pName)}${shield}
+                            ${escapeHtml(pName)}
                         </span>
                     `;
                     }).join('');
@@ -1335,7 +1346,9 @@
             }
             if (adminProgEl) {
                 const safeIdx = (currentTurnIndex % turnOrder.length) + 1;
-                adminProgEl.textContent = `Urutan ${safeIdx} dari ${turnOrder.length}`;
+                const currentRound = Math.floor(totalTurnsTaken / turnOrder.length) + 1;
+                const roundLabel = maxRounds > 0 ? ` • Putaran ${Math.min(currentRound, maxRounds)}/${maxRounds}` : ` • Putaran ${currentRound}`;
+                adminProgEl.textContent = `Urutan ${safeIdx} dari ${turnOrder.length}${roundLabel}`;
             }
         }
 
@@ -1483,12 +1496,19 @@
             }
 
             const now = Date.now();
-            const isReroll = box.category === 'takdir' && (box.title || '').toLowerCase().includes('pilih ulang');
+            const lowerTitle = (box.title || '').toLowerCase();
+            const isReroll = box.category === 'takdir' && lowerTitle.includes('pilih ulang');
+            const isSwap = box.category === 'takdir' && lowerTitle.includes('tukar nasib');
             const updatedBoxes = boxes.map((b, i) =>
                 i === index
                     ? { ...b, opened: true, openedBy: playerName, openedAt: now }
                     : b
             );
+
+            // Jika Pilih Ulang 1x: giliran tidak maju & jatah putaran tidak bertambah
+            const nextTotalTurns = isReroll ? totalTurnsTaken : (totalTurnsTaken + 1);
+            const maxTotalTurns = (maxRounds > 0 && turnOrder.length > 0) ? (maxRounds * turnOrder.length) : 0;
+            const reachedLimit = !isReroll && maxTotalTurns > 0 && nextTotalTurns >= maxTotalTurns;
             const nextTurnIndex = isReroll
                 ? currentTurnIndex
                 : (turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0);
@@ -1507,6 +1527,8 @@
                     await updateDoc(roomRef, {
                         boxes: updatedBoxes,
                         currentTurnIndex: nextTurnIndex,
+                        totalTurnsTaken: nextTotalTurns,
+                        isStarted: reachedLimit ? false : isStarted,
                         turnStartedAt: now,
                         lastReveal: {
                             boxId: box.id,
@@ -1517,6 +1539,10 @@
                     });
                     if (isReroll) {
                         showToast('🎉 Dapat Pilih Ulang 1x! Giliran tetap milikmu, silakan buka 1 kotak lagi!', 'success');
+                    } else if (isSwap) {
+                        showToast('🔄 Dapat Tukar Nasib! Host bisa langsung menukar kotak melalui tombol Tukar Kotak.', 'info');
+                    } else if (reachedLimit) {
+                        showToast(`🏁 Semua putaran (${maxRounds}x) telah selesai!`, 'success');
                     }
                 } catch (err) {
                     console.error('Error opening box:', err);
@@ -1525,10 +1551,19 @@
             } else {
                 boxes = updatedBoxes;
                 currentTurnIndex = nextTurnIndex;
+                totalTurnsTaken = nextTotalTurns;
+                if (reachedLimit) {
+                    isStarted = false;
+                    stopTurnTimer();
+                }
                 renderAll();
                 playDrumrollThenReveal(boxes[index]);
                 if (isReroll) {
                     showToast('🎉 Dapat Pilih Ulang 1x! Giliran tetap milikmu, silakan buka 1 kotak lagi!', 'success');
+                } else if (isSwap) {
+                    showToast('🔄 Dapat Tukar Nasib! Host bisa langsung menukar kotak melalui tombol Tukar Kotak.', 'info');
+                } else if (reachedLimit) {
+                    showToast(`🏁 Semua putaran (${maxRounds}x) telah selesai!`, 'success');
                 }
             }
         }
@@ -1797,7 +1832,6 @@
                     <tr class="${isTurn ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40'} transition">
                         <td class="px-5 py-3 font-semibold text-white whitespace-nowrap">
                             ${escapeHtml(name)}
-                            ${hasImmunityCard(name) ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold">🛡️ Kebal</span>' : ''}
                             ${isTurn ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">GILIRAN</span>' : ''}
                         </td>
                         <td class="px-5 py-3 whitespace-nowrap">${statusBadge}</td>
@@ -2015,7 +2049,9 @@
         function renderSettingsList() {
             const container = document.getElementById('settings-list');
             const countInput = document.getElementById('admin-box-count-input');
+            const roundsInput = document.getElementById('admin-max-rounds-input');
             if (countInput) countInput.value = boxes.length;
+            if (roundsInput) roundsInput.value = maxRounds;
             if (!container) return;
 
             container.innerHTML = boxes.map((box, idx) => `
@@ -2031,17 +2067,32 @@
                             <option value="takdir" ${box.category === 'takdir' ? 'selected' : ''}>⚡ Takdir</option>
                         </select>
                     </div>
-                    <div class="md:col-span-3">
-                        <input id="edit-title-${idx}" type="text" value="${escapeHtml(box.title)}" placeholder="Judul kotak"
+                    <div class="md:col-span-4">
+                        <input id="edit-title-${idx}" type="text" value="${escapeHtml(box.title)}" placeholder="Judul hadiah/isi"
                             class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
                     </div>
-                    <div class="md:col-span-5">
+                    <div class="md:col-span-4">
                         <input id="edit-desc-${idx}" type="text" value="${escapeHtml(box.desc)}" placeholder="Deskripsi singkat"
-                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
                     </div>
                 </div>
             `).join('');
         }
+
+        window.adminSaveMaxRounds = async function (preset) {
+            const input = document.getElementById('admin-max-rounds-input');
+            const val = typeof preset === 'number' ? preset : parseInt(input?.value, 10);
+            const cleanVal = Number.isNaN(val) ? 1 : Math.max(0, Math.min(20, val));
+            maxRounds = cleanVal;
+            if (input) input.value = cleanVal;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), { maxRounds: cleanVal, updatedAt: Date.now() });
+                } catch (e) {}
+            }
+            updateTurnUI();
+            showToast(cleanVal === 0 ? 'Batas putaran diubah ke Tanpa Batas.' : `Jumlah putaran diatur menjadi ${cleanVal}x per peserta!`, 'success');
+        };
 
         window.adminSaveBoxes = async function () {
             const updatedBoxes = boxes.map((box, idx) => {
@@ -2051,7 +2102,7 @@
                 return {
                     ...box,
                     category: catEl ? catEl.value : box.category,
-                    title: titleEl ? (titleEl.value.trim() || 'Kosong') : box.title,
+                    title: titleEl ? titleEl.value.trim() : box.title,
                     desc: descEl ? descEl.value.trim() : box.desc
                 };
             });
@@ -2093,6 +2144,7 @@
                 isLocked = false;
                 turnOrder = uniqueNames;
                 currentTurnIndex = 0;
+                totalTurnsTaken = 0;
 
                 if (db && currentUser) {
                     try {
@@ -2101,6 +2153,7 @@
                             isLocked: false,
                             turnOrder: uniqueNames,
                             currentTurnIndex: 0,
+                            totalTurnsTaken: 0,
                             turnStartedAt: now,
                             updatedAt: now
                         });
@@ -2259,6 +2312,7 @@
             isLocked = false;
             turnOrder = [];
             currentTurnIndex = 0;
+            totalTurnsTaken = 0;
             stopTurnTimer();
             if (db && currentUser) {
                 try {
@@ -2274,6 +2328,7 @@
                         isLocked: false,
                         turnOrder: [],
                         currentTurnIndex: 0,
+                        totalTurnsTaken: 0,
                         turnStartedAt: 0,
                         lastReveal: null,
                         updatedAt: Date.now()
