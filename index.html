@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Misteri Box - Edisi Seru</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Fredoka -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Konfigurasi Font & Tema Dasar */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #090615;
+            background-image: 
+                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.12) 0%, transparent 50%);
+            background-attachment: fixed;
+            color: #f8fafc;
+            overflow-x: hidden;
+        }
+
+        .font-game {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Efek 3D Kotak Misteri */
+        .mystery-box {
+            perspective: 1000px;
+            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+        }
+
+        .mystery-box-inner {
+            position: relative;
+            background: linear-gradient(145deg, #2e1a66 0%, #1a0f3d 100%);
+            border: 2px solid rgba(251, 191, 36, 0.4);
+            box-shadow: 
+                0 10px 0 #100829,
+                0 16px 25px rgba(0, 0, 0, 0.6),
+                inset 0 2px 10px rgba(167, 139, 250, 0.35);
+            transition: all 0.25s ease;
+            overflow: hidden;
+        }
+
+        /* Pita Emas Dekoratif di Kotak */
+        .mystery-box-inner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 18px;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(245,158,11,0.15), rgba(251,191,36,0.35), rgba(245,158,11,0.15));
+            pointer-events: none;
+        }
+
+        .mystery-box-inner::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 100%;
+            height: 18px;
+            background: linear-gradient(180deg, rgba(245,158,11,0.15), rgba(251,191,36,0.35), rgba(245,158,11,0.15));
+            pointer-events: none;
+        }
+
+        /* Animasi Goyang saat Hover (hanya untuk kotak yang belum dibuka) */
+        .mystery-box:not(.opened):hover {
+            transform: translateY(-8px) scale(1.03);
+            z-index: 10;
+        }
+
+        .mystery-box:not(.opened):hover .mystery-box-inner {
+            border-color: #fbbf24;
+            box-shadow: 
+                0 14px 0 #100829,
+                0 20px 35px rgba(139, 92, 246, 0.45),
+                0 0 20px rgba(251, 191, 36, 0.35),
+                inset 0 2px 12px rgba(251, 191, 36, 0.4);
+            animation: wobble 0.6s ease-in-out infinite alternate;
+        }
+
+        .mystery-box:not(.opened):active .mystery-box-inner {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #100829, 0 8px 15px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Status Kotak Sudah Dibuka */
+        .mystery-box.opened .mystery-box-inner {
+            background: linear-gradient(145deg, #161829 0%, #0f101d 100%);
+            border-color: rgba(148, 163, 184, 0.25);
+            box-shadow: 0 4px 0 #07070e, inset 0 2px 8px rgba(0,0,0,0.6);
+            opacity: 0.78;
+        }
+        .mystery-box.opened .mystery-box-inner::before,
+        .mystery-box.opened .mystery-box-inner::after {
+            display: none;
+        }
+
+        @keyframes wobble {
+            0% { transform: rotate(-2deg); }
+            100% { transform: rotate(2deg); }
+        }
+
+        /* Animasi Modal Masuk */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.75) translateY(20px); }
+            70% { transform: scale(1.03) translateY(-4px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        /* Shine Efek Teks Emas */
+        .text-gold-gradient {
+            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #fbbf24 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Canvas Confetti */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f0a21;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4c1d95;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #7c3aed;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Canvas untuk Efek Confetti -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Notifikasi Toast (Pengganti alert) -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Game Show -->
+    <header class="w-full border-b border-purple-500/20 bg-[#0d0821]/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <!-- Judul -->
+            <div class="flex items-center gap-3 text-center md:text-left">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50 shrink-0">
+                    <i data-lucide="gift" class="w-7 h-7 text-slate-950"></i>
+                </div>
+                <div>
+                    <h1 class="font-game text-2xl sm:text-3xl tracking-wide text-gold-gradient leading-tight">
+                        MISTERI BOX
+                    </h1>
+                    <p class="text-xs sm:text-sm text-cyan-300 font-medium tracking-wider uppercase">
+                        Game Show Edition • <span id="header-box-count">20</span> Kotak
+                    </p>
+                </div>
+            </div>
+
+            <!-- Kontrol Utama & Statistik -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 text-xs sm:text-sm">
+                    <span class="text-slate-400">Terbuka:</span>
+                    <span id="stat-opened" class="font-bold text-amber-400">0</span>
+                    <span class="text-slate-500">/</span>
+                    <span id="stat-total" class="font-bold text-white">20</span>
+                </div>
+
+                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-900/80 hover:bg-purple-900/50 border border-purple-500/30 text-cyan-300 transition flex items-center gap-1.5 text-sm font-medium" title="Nyalakan/Matikan Suara">
+                    <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Suara</span>
+                </button>
+
+                <button onclick="shuffleBoxes()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 border border-indigo-400/50 text-white text-sm font-semibold shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
+                    <i data-lucide="shuffle" class="w-4 h-4"></i>
+                    <span>Acak Isi</span>
+                </button>
+
+                <button onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 border border-purple-400/50 text-white text-sm font-semibold shadow-lg shadow-purple-700/25 transition flex items-center gap-1.5">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span>Admin / Edit</span>
+                </button>
+
+                <button onclick="openConfirmReset()" class="px-3.5 py-2 rounded-xl bg-rose-600/90 hover:bg-rose-500 border border-rose-400/50 text-white text-sm font-semibold shadow-lg shadow-rose-600/20 transition flex items-center gap-1.5">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span>Reset</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <!-- Legenda Kategori -->
+        <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-4 mb-6 text-xs sm:text-sm">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-medium">
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Hadiah / Poin
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 font-medium">
+                <i data-lucide="skull" class="w-3.5 h-3.5"></i> Zonk
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-300 font-medium">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tantangan Lucu
+            </span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-medium">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Kartu Spesial
+            </span>
+        </div>
+
+        <!-- Grid Kotak Misteri -->
+        <div id="boxes-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4 sm:gap-6 mb-10">
+            <!-- Kotak akan dirender oleh JavaScript -->
+        </div>
+
+        <!-- Daftar Riwayat Peserta & Pemenang -->
+        <section class="rounded-3xl bg-[#110c24]/90 border border-purple-500/30 shadow-2xl overflow-hidden">
+            <div class="px-6 py-4 bg-gradient-to-r from-purple-900/50 via-slate-900/70 to-cyan-900/40 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="p-2 rounded-xl bg-cyan-500/20 text-cyan-300">
+                        <i data-lucide="history" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Riwayat Peserta & Pemenang</h2>
+                        <p class="text-xs text-slate-400">Daftar kotak yang sudah dibuka beserta nama peserta</p>
+                    </div>
+                </div>
+                <span id="history-count-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-semibold">
+                    0 Entri
+                </span>
+            </div>
+
+            <div class="p-4 sm:p-6">
+                <div id="history-empty" class="text-center py-8 text-slate-400">
+                    <i data-lucide="inbox" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                    <p class="text-sm">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
+                </div>
+
+                <div id="history-list" class="hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <!-- Item riwayat dirender oleh JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-5 text-center text-xs text-slate-500 border-t border-purple-500/10">
+        Dibuat khusus untuk keseruan bersama 17 peserta • Tanpa iklan & gratis selamanya
+    </footer>
+
+    <!-- ================= MODAL BUKA KOTAK ================= -->
+    <div id="reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div id="reveal-card" class="relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#1f1347] to-[#110a29] border-2 border-amber-400/60 shadow-[0_0_60px_rgba(139,92,246,0.45)] p-6 sm:p-8 text-center animate-pop-in">
+            <!-- Tombol Tutup -->
+            <button onclick="closeRevealModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <!-- Nomor Kotak -->
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold tracking-widest uppercase mb-4">
+                KOTAK #<span id="modal-box-number">1</span>
+            </div>
+
+            <!-- Ikon Besar Kategori -->
+            <div id="modal-icon-wrapper" class="w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2">
+                🎁
+            </div>
+
+            <!-- Badge Kategori -->
+            <div id="modal-category-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+                HADIAH BESAR
+            </div>
+
+            <!-- Judul Isi Kotak -->
+            <h3 id="modal-prize-title" class="font-game text-2xl sm:text-4xl text-white mb-2 leading-snug">
+                +100 POIN!
+            </h3>
+            <p id="modal-prize-desc" class="text-sm sm:text-base text-slate-300 mb-6">
+                Selamat! Kamu mendapatkan poin besar untuk timmu!
+            </p>
+
+            <!-- Input Nama Peserta -->
+            <div class="text-left mb-5">
+                <label for="player-name-input" class="block text-xs font-semibold text-cyan-300 uppercase tracking-wider mb-1.5">
+                    Nama Peserta (Opsional)
+                </label>
+                <div class="relative">
+                    <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input id="player-name-input" type="text" placeholder="Contoh: Budi, Siti, Andi..." 
+                        class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/70 border border-purple-500/40 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:border-transparent transition text-sm">
+                </div>
+            </div>
+
+            <!-- Tombol Aksi -->
+            <div class="flex flex-col sm:flex-row gap-3">
+                <button onclick="confirmMarkOpened()" class="flex-1 py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2">
+                    <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    Tandai Sudah Dibuka
+                </button>
+                <button onclick="closeRevealModal()" class="py-3.5 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL PENGATURAN / ADMIN ================= -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-[#130d29] border border-purple-500/40 shadow-2xl overflow-hidden">
+            <!-- Header Modal -->
+            <div class="px-6 py-4 bg-gradient-to-r from-purple-900/60 to-indigo-900/50 border-b border-purple-500/30 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="sliders" class="w-5 h-5 text-amber-400"></i>
+                    <h3 class="text-lg font-bold text-white">Panel Admin & Edit Isi Kotak</h3>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Kontrol Jumlah Kotak -->
+            <div class="px-6 py-4 bg-slate-900/60 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <span class="text-sm font-semibold text-slate-300">Jumlah Kotak:</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="changeBoxCount(17)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950/60 hover:bg-purple-700 text-white transition">17</button>
+                        <button onclick="changeBoxCount(20)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950/60 hover:bg-purple-700 text-white transition">20</button>
+                        <button onclick="changeBoxCount(24)" class="px-3 py-1.5 rounded-lg text-xs font-bold border border-purple-500/40 bg-purple-950/60 hover:bg-purple-700 text-white transition">24</button>
+                        <button onclick="changeBoxCount(Math.max(5, boxes.length - 1))" class="p-1.5 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-white" title="Kurangi 1">
+                            <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button onclick="changeBoxCount(Math.min(40, boxes.length + 1))" class="p-1.5 rounded-lg border border-slate-600 bg-slate-800 hover:bg-slate-700 text-white" title="Tambah 1">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+                </div>
+                <p class="text-xs text-cyan-300">Perubahan langsung tersimpan saat kamu klik "Simpan Perubahan".</p>
+            </div>
+
+            <!-- Daftar Edit Kotak -->
+            <div id="settings-list" class="flex-1 overflow-y-auto p-6 space-y-3">
+                <!-- Item form di-generate oleh JS -->
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="px-6 py-4 bg-slate-900/80 border-t border-purple-500/20 flex items-center justify-end gap-3">
+                <button onclick="closeSettingsModal()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+                    Batal
+                </button>
+                <button onclick="saveSettings()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-2">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL KONFIRMASI RESET ================= -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/40 p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
+                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Reset Semua Kotak?</h3>
+            <p class="text-sm text-slate-400 mb-6">Semua kotak akan ditutup kembali dan daftar riwayat peserta akan dikosongkan.</p>
+            <div class="flex gap-3">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                    Batal
+                </button>
+                <button onclick="resetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition">
+                    Ya, Reset!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // DATA DEFAULT & KONFIGURASI KATEGORI
+        // ==========================================
+        const CATEGORIES = {
+            hadiah: {
+                label: 'Hadiah / Poin',
+                emoji: '🏆',
+                badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-400/40',
+                iconBg: 'bg-amber-500/20 border-amber-400/60 shadow-amber-500/30',
+                cardBorder: 'border-amber-400/40'
+            },
+            zonk: {
+                label: 'Zonk',
+                emoji: '💀',
+                badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-400/40',
+                iconBg: 'bg-rose-500/20 border-rose-400/60 shadow-rose-500/30',
+                cardBorder: 'border-rose-400/40'
+            },
+            tantangan: {
+                label: 'Tantangan Lucu',
+                emoji: '🎭',
+                badgeClass: 'bg-purple-500/20 text-purple-300 border border-purple-400/40',
+                iconBg: 'bg-purple-500/20 border-purple-400/60 shadow-purple-500/30',
+                cardBorder: 'border-purple-400/40'
+            },
+            spesial: {
+                label: 'Kartu Spesial',
+                emoji: '⚡',
+                badgeClass: 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/40',
+                iconBg: 'bg-cyan-500/20 border-cyan-400/60 shadow-cyan-500/30',
+                cardBorder: 'border-cyan-400/40'
+            }
+        };
+
+        // Template 20 isi kotak default yang seru untuk 17 peserta
+        const DEFAULT_ITEMS = [
+            { category: 'hadiah', title: '+100 POIN!', desc: 'Jackpot! Kamu dapat poin paling besar!' },
+            { category: 'hadiah', title: '+75 POIN!', desc: 'Mantap! Tambahan poin yang sangat besar.' },
+            { category: 'hadiah', title: '+50 POIN!', desc: 'Lumayan banget buat menambah skor!' },
+            { category: 'hadiah', title: '+50 POIN!', desc: 'Rezeki nomplok, selamat!' },
+            { category: 'hadiah', title: '+25 POIN!', desc: 'Dikit-dikit lama-lama jadi bukit!' },
+            { category: 'hadiah', title: 'JACKPOT +150!', desc: 'Kamu adalah yang paling beruntung hari ini!' },
+            { category: 'zonk', title: 'ZONK!', desc: 'Yah, kotak ini kosong melompong. Coba lagi lain kali!' },
+            { category: 'zonk', title: 'ZONK TOTAL!', desc: 'Tidak ada apa-apa di sini, hanya angin lewat~' },
+            { category: 'zonk', title: 'ZONK -10 POIN', desc: 'Aduh, malah kepotong sedikit. Semangat!' },
+            { category: 'tantangan', title: 'Nyanyi 1 Bait', desc: 'Nyanyikan 1 bait lagu bebas dengan penuh penghayatan!' },
+            { category: 'tantangan', title: 'Tiru Gaya Hewan', desc: 'Tiru suara & gaya 1 hewan pilihan teman-teman!' },
+            { category: 'tantangan', title: 'Pantun Spontan', desc: 'Buat 1 pantun singkat dalam waktu 20 detik!' },
+            { category: 'tantangan', title: 'Gaya Imut / Keren', desc: 'Pose paling keren atau paling imut di depan kamera selama 5 detik!' },
+            { category: 'tantangan', title: 'Tongue Twister', desc: 'Ucapkan "Kuku kaki kakekku kaku-kaku" 5 kali cepat!' },
+            { category: 'tantangan', title: 'Jujur (Truth)', desc: 'Jawab 1 pertanyaan jujur dari host atau peserta lain!' },
+            { category: 'spesial', title: 'Tukar Poin!', desc: 'Kamu boleh menukar poinmu dengan 1 peserta pilihanmu!' },
+            { category: 'spesial', title: 'Pilih 1 Teman', desc: 'Tunjuk 1 teman untuk melakukan tantangan darimu!' },
+            { category: 'spesial', title: 'Buka 1 Kotak Lagi', desc: 'Bonus keberuntungan! Kamu boleh buka 1 kotak lagi.' },
+            { category: 'spesial', title: 'Kartu Kebal', desc: 'Bebas dari 1 hukuman atau tantangan kapan saja!' },
+            { category: 'spesial', title: 'Bagi +30 Poin', desc: 'Berikan +30 poin ke 1 teman yang kamu pilih!' }
+        ];
+
+        // State Aplikasi
+        let boxes = [];
+        let activeBoxIndex = null;
+        let soundEnabled = true;
+        let audioCtx = null;
+
+        // Inisialisasi State
+        function initBoxes(count = 20) {
+            boxes = [];
+            for (let i = 0; i < count; i++) {
+                const template = DEFAULT_ITEMS[i % DEFAULT_ITEMS.length];
+                boxes.push({
+                    id: i + 1,
+                    category: template.category,
+                    title: template.title,
+                    desc: template.desc,
+                    opened: false,
+                    openedBy: ''
+                });
+            }
+            renderAll();
+        }
+
+        // ==========================================
+        // WEB AUDIO API (Suara Tanpa File Eksternal)
+        // ==========================================
+        function getAudioCtx() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playTone(freq, type, startTime, duration, vol = 0.15) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, startTime);
+                gain.gain.setValueAtTime(vol, startTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(startTime);
+                osc.stop(startTime + duration);
+            } catch (e) {}
+        }
+
+        function playSoundEffect(category) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                const now = ctx.currentTime;
+
+                if (category === 'hadiah') {
+                    // Fanfare kemenangan ceria
+                    playTone(523.25, 'triangle', now, 0.15, 0.2);        // C5
+                    playTone(659.25, 'triangle', now + 0.12, 0.15, 0.2); // E5
+                    playTone(783.99, 'triangle', now + 0.24, 0.15, 0.2); // G5
+                    playTone(1046.50, 'triangle', now + 0.36, 0.45, 0.25);// C6
+                } else if (category === 'zonk') {
+                    // Sad trombone (turun)
+                    playTone(300, 'sawtooth', now, 0.25, 0.1);
+                    playTone(280, 'sawtooth', now + 0.25, 0.25, 0.1);
+                    playTone(260, 'sawtooth', now + 0.5, 0.25, 0.1);
+                    playTone(210, 'sawtooth', now + 0.75, 0.5, 0.12);
+                } else if (category === 'spesial') {
+                    // Suara ajaib / berkilau
+                    [440, 554, 659, 880, 1108].forEach((f, idx) => {
+                        playTone(f, 'sine', now + idx * 0.08, 0.3, 0.15);
+                    });
+                } else {
+                    // Tantangan (boing / drumroll singkat)
+                    playTone(330, 'square', now, 0.1, 0.08);
+                    playTone(440, 'square', now + 0.1, 0.1, 0.08);
+                    playTone(554, 'square', now + 0.2, 0.25, 0.1);
+                }
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            const btn = document.getElementById('btn-sound');
+            if (soundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                btn.classList.remove('text-slate-500');
+                btn.classList.add('text-cyan-300');
+                showToast('Suara dinyalakan', 'success');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                btn.classList.add('text-slate-500');
+                btn.classList.remove('text-cyan-300');
+                showToast('Suara dimatikan', 'info');
+            }
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // EFEK CONFETTI (Canvas Ringan)
+        // ==========================================
+        const canvas = document.getElementById('confetti-canvas');
+        const ctx = canvas.getContext('2d');
+        let confettiParticles = [];
+        let confettiAnimId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function fireConfetti(isBig = true) {
+            const colors = ['#fbbf24', '#a855f7', '#06b6d4', '#f43f5e', '#34d399', '#fde047'];
+            const count = isBig ? 120 : 40;
+            for (let i = 0; i < count; i++) {
+                confettiParticles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2,
+                    vx: (Math.random() - 0.5) * (isBig ? 22 : 12),
+                    vy: (Math.random() - 0.85) * (isBig ? 20 : 12),
+                    size: Math.random() * 8 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    rotSpeed: (Math.random() - 0.5) * 12,
+                    gravity: 0.45,
+                    opacity: 1
+                });
+            }
+            if (!confettiAnimId) animateConfetti();
+        }
+
+        function animateConfetti() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiParticles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.rotation += p.rotSpeed;
+                p.opacity -= 0.008;
+
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.opacity);
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rotation * Math.PI) / 180);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+
+                if (p.opacity <= 0 || p.y > canvas.height + 50) {
+                    confettiParticles.splice(idx, 1);
+                }
+            });
+
+            if (confettiParticles.length > 0) {
+                confettiAnimId = requestAnimationFrame(animateConfetti);
+            } else {
+                confettiAnimId = null;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // ==========================================
+        // RENDER UI
+        // ==========================================
+        function renderAll() {
+            renderBoxes();
+            renderHistory();
+            updateStats();
+            lucide.createIcons();
+        }
+
+        function updateStats() {
+            const openedCount = boxes.filter(b => b.opened).length;
+            document.getElementById('stat-opened').textContent = openedCount;
+            document.getElementById('stat-total').textContent = boxes.length;
+            document.getElementById('header-box-count').textContent = boxes.length;
+        }
+
+        function renderBoxes() {
+            const grid = document.getElementById('boxes-grid');
+            grid.innerHTML = '';
+
+            boxes.forEach((box, index) => {
+                const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
+                const el = document.createElement('button');
+                el.className = `mystery-box w-full text-center focus:outline-none ${box.opened ? 'opened' : ''}`;
+                el.onclick = () => openBox(index);
+
+                if (!box.opened) {
+                    // Tampilan Kotak Tertutup (3D Emas & Ungu)
+                    el.innerHTML = `
+                        <div class="mystery-box-inner rounded-2xl aspect-square flex flex-col items-center justify-center p-3">
+                            <span class="font-game text-5xl sm:text-6xl text-gold-gradient drop-shadow-[0_4px_10px_rgba(0,0,0,0.6)] relative z-10">
+                                ${box.id}
+                            </span>
+                            <span class="mt-1 px-2.5 py-0.5 rounded-full bg-black/40 border border-amber-400/30 text-[10px] sm:text-xs font-semibold text-amber-200 tracking-wider uppercase relative z-10">
+                                Buka!
+                            </span>
+                        </div>
+                    `;
+                } else {
+                    // Tampilan Kotak Sudah Dibuka
+                    el.innerHTML = `
+                        <div class="mystery-box-inner rounded-2xl aspect-square flex flex-col items-center justify-center p-2.5">
+                            <div class="text-xs font-bold text-slate-400 mb-0.5">#${box.id}</div>
+                            <div class="text-2xl sm:text-3xl mb-1">${cat.emoji}</div>
+                            <div class="text-xs sm:text-sm font-bold text-white leading-tight line-clamp-2 px-1">
+                                ${box.title}
+                            </div>
+                            ${box.openedBy ? `
+                                <div class="mt-1.5 px-2 py-0.5 rounded-md bg-cyan-500/20 border border-cyan-400/30 text-[10px] font-semibold text-cyan-200 max-w-full truncate">
+                                    ${escapeHtml(box.openedBy)}
+                                </div>
+                            ` : `
+                                <div class="mt-1.5 text-[10px] text-slate-500 font-medium">Sudah dibuka</div>
+                            `}
+                        </div>
+                    `;
+                }
+                grid.appendChild(el);
+            });
+        }
+
+        function renderHistory() {
+            const list = document.getElementById('history-list');
+            const empty = document.getElementById('history-empty');
+            const badge = document.getElementById('history-count-badge');
+
+            const openedBoxes = boxes.filter(b => b.opened);
+            badge.textContent = `${openedBoxes.length} Entri`;
+
+            if (openedBoxes.length === 0) {
+                empty.classList.remove('hidden');
+                list.classList.add('hidden');
+                return;
+            }
+
+            empty.classList.add('hidden');
+            list.classList.remove('hidden');
+            list.innerHTML = '';
+
+            openedBoxes.forEach(box => {
+                const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
+                const card = document.createElement('div');
+                card.className = `flex items-center gap-3 p-3.5 rounded-2xl bg-slate-900/70 border ${cat.cardBorder} shadow-md`;
+                card.innerHTML = `
+                    <div class="w-11 h-11 rounded-xl ${cat.iconBg} flex items-center justify-center text-xl shrink-0">
+                        ${cat.emoji}
+                    </div>
+                    <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <span class="text-xs font-bold text-slate-400">Kotak #${box.id}</span>
+                            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${cat.badgeClass}">${cat.label}</span>
+                        </div>
+                        <div class="text-sm font-bold text-white truncate">${escapeHtml(box.title)}</div>
+                        <div class="text-xs text-cyan-300 font-medium truncate">
+                            Peserta: ${box.openedBy ? escapeHtml(box.openedBy) : '<span class="text-slate-500 italic">Tidak dicatat</span>'}
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        // ==========================================
+        // INTERAKSI BUKA KOTAK
+        // ==========================================
+        function openBox(index) {
+            activeBoxIndex = index;
+            const box = boxes[index];
+            const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
+
+            document.getElementById('modal-box-number').textContent = box.id;
+            const iconWrap = document.getElementById('modal-icon-wrapper');
+            iconWrap.className = `w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2 ${cat.iconBg}`;
+            iconWrap.textContent = cat.emoji;
+
+            const badge = document.getElementById('modal-category-badge');
+            badge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${cat.badgeClass}`;
+            badge.textContent = cat.label;
+
+            document.getElementById('modal-prize-title').textContent = box.title;
+            document.getElementById('modal-prize-desc').textContent = box.desc;
+            document.getElementById('player-name-input').value = box.openedBy || '';
+
+            const modal = document.getElementById('reveal-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            // Putar suara & confetti jika belum dibuka sebelumnya
+            playSoundEffect(box.category);
+            if (box.category === 'hadiah' || box.category === 'spesial') {
+                fireConfetti(true);
+            } else if (box.category === 'tantangan') {
+                fireConfetti(false);
+            }
+
+            setTimeout(() => {
+                document.getElementById('player-name-input').focus();
+            }, 150);
+        }
+
+        function closeRevealModal() {
+            const modal = document.getElementById('reveal-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            activeBoxIndex = null;
+        }
+
+        function confirmMarkOpened() {
+            if (activeBoxIndex === null) return;
+            const playerName = document.getElementById('player-name-input').value.trim();
+            boxes[activeBoxIndex].opened = true;
+            boxes[activeBoxIndex].openedBy = playerName;
+            closeRevealModal();
+            renderAll();
+            showToast(`Kotak #${boxes[activeBoxIndex].id} ditandai sudah dibuka!`, 'success');
+        }
+
+        // ==========================================
+        // ACAK ISI KOTAK & RESET
+        // ==========================================
+        function shuffleBoxes() {
+            const contents = boxes.map(b => ({
+                category: b.category,
+                title: b.title,
+                desc: b.desc
+            }));
+
+            // Fisher-Yates Shuffle
+            for (let i = contents.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [contents[i], contents[j]] = [contents[j], contents[i]];
+            }
+
+            boxes.forEach((b, i) => {
+                b.category = contents[i].category;
+                b.title = contents[i].title;
+                b.desc = contents[i].desc;
+            });
+
+            renderAll();
+            showToast('Isi semua kotak berhasil diacak!', 'info');
+        }
+
+        function openConfirmReset() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function resetAllBoxes() {
+            boxes.forEach(b => {
+                b.opened = false;
+                b.openedBy = '';
+            });
+            closeResetModal();
+            renderAll();
+            showToast('Semua kotak berhasil direset!', 'success');
+        }
+
+        // ==========================================
+        // PANEL PENGATURAN / ADMIN
+        // ==========================================
+        function openSettingsModal() {
+            renderSettingsList();
+            const modal = document.getElementById('settings-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            const modal = document.getElementById('settings-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function changeBoxCount(newCount) {
+            if (newCount === boxes.length) return;
+            if (newCount < boxes.length) {
+                boxes = boxes.slice(0, newCount);
+            } else {
+                for (let i = boxes.length; i < newCount; i++) {
+                    const tpl = DEFAULT_ITEMS[i % DEFAULT_ITEMS.length];
+                    boxes.push({
+                        id: i + 1,
+                        category: tpl.category,
+                        title: tpl.title,
+                        desc: tpl.desc,
+                        opened: false,
+                        openedBy: ''
+                    });
+                }
+            }
+            renderSettingsList();
+            renderAll();
+            showToast(`Jumlah kotak diubah menjadi ${newCount}`, 'info');
+        }
+
+        function renderSettingsList() {
+            const container = document.getElementById('settings-list');
+            container.innerHTML = '';
+
+            boxes.forEach((box, i) => {
+                const row = document.createElement('div');
+                row.className = 'grid grid-cols-1 md:grid-cols-12 gap-2.5 p-3 rounded-2xl bg-slate-900/70 border border-purple-500/25 items-center';
+                row.innerHTML = `
+                    <div class="md:col-span-1 flex items-center justify-center font-game text-lg text-amber-400">
+                        #${box.id}
+                    </div>
+                    <div class="md:col-span-3">
+                        <select data-idx="${i}" data-field="category" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                            <option value="hadiah" ${box.category === 'hadiah' ? 'selected' : ''}>🏆 Hadiah / Poin</option>
+                            <option value="zonk" ${box.category === 'zonk' ? 'selected' : ''}>💀 Zonk</option>
+                            <option value="tantangan" ${box.category === 'tantangan' ? 'selected' : ''}>🎭 Tantangan Lucu</option>
+                            <option value="spesial" ${box.category === 'spesial' ? 'selected' : ''}>⚡ Kartu Spesial</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-3">
+                        <input type="text" data-idx="${i}" data-field="title" value="${escapeHtml(box.title)}" placeholder="Judul isi kotak"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                    <div class="md:col-span-5">
+                        <input type="text" data-idx="${i}" data-field="desc" value="${escapeHtml(box.desc)}" placeholder="Keterangan tambahan"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function saveSettings() {
+            const inputs = document.querySelectorAll('#settings-list [data-idx]');
+            inputs.forEach(el => {
+                const idx = parseInt(el.getAttribute('data-idx'), 10);
+                const field = el.getAttribute('data-field');
+                if (boxes[idx]) {
+                    boxes[idx][field] = el.value.trim() || (field === 'title' ? 'Kosong' : '');
+                }
+            });
+            closeSettingsModal();
+            renderAll();
+            showToast('Perubahan isi kotak berhasil disimpan!', 'success');
+        }
+
+        // ==========================================
+        // UTILITAS
+        // ==========================================
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600/95 border-emerald-400 text-white',
+                info: 'bg-indigo-600/95 border-indigo-400 text-white',
+                warn: 'bg-amber-600/95 border-amber-400 text-white'
+            };
+            toast.className = `px-4 py-2.5 rounded-xl border shadow-xl text-sm font-semibold animate-pop-in pointer-events-auto ${colors[type] || colors.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        // Jalankan saat halaman selesai dimuat
+        window.onload = function () {
+            initBoxes(20);
+        };
+    </script>
+</body>
+</html>
