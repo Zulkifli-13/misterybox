@@ -10,6 +10,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- Lucide Icons -->
     <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- SheetJS untuk Import / Export Excel & CSV -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
     <style>
         /* Konfigurasi Font & Tema Dasar */
@@ -470,7 +472,7 @@
                 <i data-lucide="shield-check" class="w-7 h-7"></i>
             </div>
             <h3 class="text-xl font-bold text-white mb-1">Akses Admin / Host</h3>
-            <p class="text-xs text-slate-400 mb-4">Masukkan PIN untuk membuka Dashboard Monitoring & Pengaturan. (Default: <strong class="text-amber-300">1234</strong>)</p>
+            <p class="text-xs text-slate-400 mb-4">Masukkan PIN untuk membuka Dashboard Monitoring & Pengaturan.</p>
             <form id="pin-form" class="space-y-4">
                 <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN"
                     class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-purple-500/40 text-center text-white text-lg tracking-[0.4em] font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
@@ -651,6 +653,32 @@
 
                 <!-- Daftar Edit Isi Kotak -->
                 <div>
+                    <!-- Import Excel / CSV & Download Template -->
+                    <div class="mb-4 p-4 rounded-2xl bg-slate-900/60 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
+                                Import Isi Kotak dari Excel / CSV
+                            </h4>
+                            <p class="text-xs text-slate-400">Kolom yang didukung: <code class="text-cyan-300">kategori</code> (hadiah/zonk/tantangan/spesial), <code class="text-cyan-300">judul</code>, <code class="text-cyan-300">deskripsi</code>.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="adminDownloadTemplate('xlsx')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                Template Excel
+                            </button>
+                            <button type="button" onclick="adminDownloadTemplate('csv')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="file-text" class="w-4 h-4"></i>
+                                Template CSV
+                            </button>
+                            <label for="excel-upload-input" class="cursor-pointer px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                Upload Excel/CSV
+                            </label>
+                            <input id="excel-upload-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="adminHandleExcelUpload(event)">
+                        </div>
+                    </div>
+
                     <div class="flex items-center justify-between mb-3">
                         <h4 class="text-sm font-bold text-white uppercase tracking-wider">Edit Isi Setiap Kotak</h4>
                         <button onclick="adminSaveBoxes()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
@@ -796,7 +824,7 @@
         let isStarted = false;
         let turnOrder = [];
         let currentTurnIndex = 0;
-        let adminPin = '1234';
+        let adminPin = '130996';
         let lastOpenedTimestamp = 0;
         let soundEnabled = true;
         let audioCtx = null;
@@ -839,7 +867,7 @@
                         isStarted: false,
                         turnOrder: [],
                         currentTurnIndex: 0,
-                        adminPin: '1234',
+                        adminPin: '130996',
                         lastReveal: null,
                         updatedAt: Date.now()
                     });
@@ -872,7 +900,7 @@
                 isStarted = Boolean(data.isStarted);
                 turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
                 currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
-                adminPin = data.adminPin || '1234';
+                adminPin = data.adminPin || '130996';
 
                 if (data.lastReveal && data.lastReveal.timestamp > lastOpenedTimestamp) {
                     const isFirstLoad = lastOpenedTimestamp === 0;
@@ -1501,6 +1529,121 @@
             const view = document.getElementById('admin-view');
             view.classList.add('hidden');
             view.classList.remove('flex');
+        };
+
+        window.switchAdminTab = function (tab) {
+            const monitorTab = document.getElementById('admin-tab-monitor');
+            const settingsTab = document.getElementById('admin-tab-settings');
+            const monitorBtn = document.getElementById('tab-btn-monitor');
+            const settingsBtn = document.getElementById('tab-btn-settings');
+
+            if (tab === 'settings') {
+                monitorTab.classList.add('hidden');
+                settingsTab.classList.remove('hidden');
+                settingsBtn.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
+                monitorBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
+                renderSettingsList();
+            } else {
+                settingsTab.classList.add('hidden');
+                monitorTab.classList.remove('hidden');
+                monitorBtn.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
+                settingsBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
+                renderAdminMonitor();
+            }
+            lucide.createIcons();
+        };
+
+        // ==========================================
+        // DOWNLOAD TEMPLATE & UPLOAD EXCEL / CSV
+        // ==========================================
+        window.adminDownloadTemplate = function (format = 'xlsx') {
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat, coba refresh halaman.', 'warn');
+                return;
+            }
+            const rows = boxes.map(b => ({
+                kategori: b.category,
+                judul: b.title,
+                deskripsi: b.desc
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Isi_Kotak');
+
+            if (format === 'csv') {
+                XLSX.writeFile(wb, `template_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
+                showToast('Template CSV berhasil didownload!', 'success');
+            } else {
+                XLSX.writeFile(wb, `template_misteri_box_${roomCode}.xlsx`);
+                showToast('Template Excel berhasil didownload!', 'success');
+            }
+        };
+
+        window.adminHandleExcelUpload = function (event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat, coba refresh halaman.', 'warn');
+                event.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[firstSheetName];
+                    const jsonRows = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+
+                    if (!jsonRows || jsonRows.length === 0) {
+                        showToast('File kosong atau format tidak terbaca!', 'warn');
+                        return;
+                    }
+
+                    const normalizeCategory = (val) => {
+                        const s = String(val || '').toLowerCase().trim();
+                        if (s.includes('zonk')) return 'zonk';
+                        if (s.includes('tantangan') || s.includes('dare') || s.includes('hukuman')) return 'tantangan';
+                        if (s.includes('spesial') || s.includes('special') || s.includes('kartu')) return 'spesial';
+                        return 'hadiah';
+                    };
+
+                    const newBoxes = jsonRows.slice(0, 60).map((row, idx) => {
+                        const catVal = row.kategori ?? row.Kategori ?? row.category ?? row.Category ?? 'hadiah';
+                        const titleVal = row.judul ?? row.Judul ?? row.title ?? row.Title ?? row.isi ?? row.Isi ?? `Kotak #${idx + 1}`;
+                        const descVal = row.deskripsi ?? row.Deskripsi ?? row.desc ?? row.Desc ?? row.keterangan ?? row.Keterangan ?? '';
+
+                        return {
+                            id: idx + 1,
+                            category: normalizeCategory(catVal),
+                            title: String(titleVal).trim() || `Kotak #${idx + 1}`,
+                            desc: String(descVal).trim(),
+                            opened: false,
+                            openedBy: '',
+                            openedAt: 0
+                        };
+                    });
+
+                    boxes = newBoxes;
+                    if (db && currentUser) {
+                        await updateDoc(getRoomDocRef(roomCode), {
+                            boxes: newBoxes,
+                            updatedAt: Date.now()
+                        });
+                    }
+                    renderSettingsList();
+                    renderAll();
+                    showToast(`Berhasil import ${newBoxes.length} kotak dari ${file.name}!`, 'success');
+                } catch (err) {
+                    console.error('Error parsing Excel/CSV:', err);
+                    showToast('Gagal membaca file. Pastikan format sesuai template.', 'warn');
+                } finally {
+                    event.target.value = '';
+                }
+            };
+            reader.readAsArrayBuffer(file);
         };
 
         window.toggleRoomLock = async function () {
