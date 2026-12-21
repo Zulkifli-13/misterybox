@@ -710,7 +710,10 @@
                             <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
                             Pantauan Peserta & Pilihan Live
                         </h3>
-                        <div class="flex items-center gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openSwapModal()" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/40 text-purple-200 text-[11px] font-bold transition flex items-center gap-1">
+                                <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Tukar Kotak
+                            </button>
                             <button type="button" onclick="adminExportResults('xlsx')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold transition flex items-center gap-1">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
                             </button>
@@ -835,30 +838,30 @@
             </div>
 
             <div class="flex gap-2">
-                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="copy" class="w-4 h-4"></i> Salin Link
-                </button>
-                <button type="button" onclick="closeQrModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
-                    Tutup
-                </button>
+    <!-- ================= MODAL TUKAR NASIB / KOTAK (ADMIN) ================= -->
+    <div id="swap-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
+                <i data-lucide="arrow-left-right" class="w-7 h-7"></i>
             </div>
-        </div>
-    </div>
-
-    <!-- ================= MODAL KONFIRMASI RESET ================= -->
-    <div id="reset-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/40 p-6 text-center shadow-2xl animate-pop-in">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center">
-                <i data-lucide="alert-triangle" class="w-8 h-8"></i>
+            <h3 class="text-xl font-bold text-white mb-1">Tukar Nasib / Kotak</h3>
+            <p class="text-xs text-slate-400 mb-4">Pilih 2 kotak yang sudah dibuka untuk menukar pemiliknya secara live.</p>
+            <div class="space-y-3 text-left">
+                <div>
+                    <label for="swap-box-a" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Kotak Pertama</label>
+                    <select id="swap-box-a" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></select>
+                </div>
+                <div>
+                    <label for="swap-box-b" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Kotak Kedua</label>
+                    <select id="swap-box-b" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></select>
+                </div>
             </div>
-            <h3 class="text-xl font-bold text-white mb-2">Reset Ruangan Ini?</h3>
-            <p class="text-sm text-slate-400 mb-6">Semua kotak akan ditutup kembali dan riwayat peserta di ruangan ini akan dikosongkan untuk semua pemain.</p>
-            <div class="flex gap-3">
-                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+            <div class="flex gap-2.5 mt-5">
+                <button type="button" onclick="closeSwapModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
                     Batal
                 </button>
-                <button onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-600/30 transition">
-                    Ya, Reset!
+                <button type="button" onclick="adminSwapBoxes()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold shadow-lg shadow-purple-600/30 transition">
+                    Tukar Sekarang
                 </button>
             </div>
         </div>
@@ -938,16 +941,26 @@
         };
 
         const DEFAULT_BOX_TEMPLATES = [
-            { category: 'hadiah', title: '+100 POIN!', desc: 'Jackpot! Poin besar untukmu.' },
-            { category: 'hadiah', title: '+50 POIN', desc: 'Mantap! Tambahan poin lumayan.' },
-            { category: 'zonk', title: 'ZONK!', desc: 'Sayang sekali, kotak ini kosong.' },
-            { category: 'tantangan', title: 'Nyanyi 10 Detik', desc: 'Nyanyikan lagu favoritmu di depan semua!' },
-            { category: 'takdir', title: 'Bebas Tugas', desc: 'Kamu kebal dari 1 tantangan berikutnya.' },
-            { category: 'hadiah', title: 'Voucher Jajan', desc: 'Selamat! Kamu berhak dapat traktiran ringan.' },
-            { category: 'zonk', title: '-10 POIN', desc: 'Aduh, poinmu berkurang sedikit.' },
-            { category: 'tantangan', title: 'Gaya Bebas', desc: 'Peragakan gaya paling keren selama 5 detik.' },
-            { category: 'hadiah', title: '+75 POIN', desc: 'Keren banget! Hampir jackpot!' },
-            { category: 'takdir', title: 'Pilih Ulang', desc: 'Boleh buka 1 kotak tambahan sekarang!' }
+            { category: 'hadiah', title: 'Saldo GoPay Rp20.000', desc: 'Jackpot! Selamat kamu dapat saldo GoPay Rp20.000!' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp15.000', desc: 'Mantap! Saldo GoPay Rp15.000 meluncur ke akunmu.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp10.000', desc: 'Asyik! Lumayan buat jajan, dapat GoPay Rp10.000.' },
+            { category: 'hadiah', title: 'Saldo GoPay Rp5.000', desc: 'Rezeki anak soleh! Dapat saldo GoPay Rp5.000.' },
+            { category: 'zonk', title: 'ZONK! Kosong Melompong', desc: 'Yah sayang sekali, isinya cuma angin doang.' },
+            { category: 'zonk', title: 'ZONK! Coba Lagi Tahun Depan', desc: 'Belum beruntung hari ini, tetap semangat ya!' },
+            { category: 'zonk', title: 'ZONK! Kena Prank', desc: 'Selamat! Kamu berhasil membuka kotak penuh harapan palsu.' },
+            { category: 'zonk', title: 'ZONK! Dapet Ucapan Makasih', desc: 'Makasih sudah berpartisipasi ya, hadiahnya menyusul di mimpi!' },
+            { category: 'zonk', title: 'ZONK! Kurang Beruntung', desc: 'Jangan sedih, yang penting sudah ikut seru-seruan.' },
+            { category: 'zonk', title: 'ZONK! Isi Doa Baik', desc: 'Semoga rezekimu dilancarkan di luar game ini!' },
+            { category: 'zonk', title: 'ZONK! Hampir Jackpot', desc: 'Padahal sebelahnya isi GoPay Rp20.000 lho...' },
+            { category: 'zonk', title: 'ZONK! Angkat Tangan', desc: 'Gagal dapat hadiah, senyum paling manis dulu dong!' },
+            { category: 'tantangan', title: 'Nyanyi Reff Lagu', desc: 'Nyanyikan 1 bait/reff lagu favoritmu dengan penuh penghayatan!' },
+            { category: 'tantangan', title: 'Gaya Bebas 5 Detik', desc: 'Peragakan pose paling keren/kocak selama 5 detik!' },
+            { category: 'tantangan', title: 'Puji Orang Kananmu', desc: 'Berikan 1 pujian paling tulus untuk orang di sebelah kananmu!' },
+            { category: 'tantangan', title: 'Tiru Suara Hewan', desc: 'Tirukan 2 suara hewan yang diminta oleh teman-teman!' },
+            { category: 'tantangan', title: 'Pantun 2 Baris', desc: 'Buat 1 pantun spontan tentang acara hari ini!' },
+            { category: 'takdir', title: 'Tukar Nasib', desc: 'Boleh tukar hasil kotakmu dengan salah satu peserta lain!' },
+            { category: 'takdir', title: 'Pilih Ulang 1x', desc: 'Hoki! Kamu boleh buka 1 kotak tambahan sekarang juga!' },
+            { category: 'takdir', title: 'Kebal Tantangan', desc: 'Simpan kartu ini! Kamu bebas dari 1 tantangan jika kena nanti.' }
         ];
 
         function createDefaultBoxes(count = 20) {
@@ -1023,16 +1036,25 @@
             return turnOrder[currentTurnIndex % turnOrder.length] || null;
         }
 
+        function hasImmunityCard(name) {
+            if (!name) return false;
+            const key = name.trim().toLowerCase();
+            return boxes.some(b =>
+                b.opened &&
+                (b.openedBy || '').trim().toLowerCase() === key &&
+                b.category === 'takdir' &&
+                (b.title || '').toLowerCase().includes('kebal')
+            );
+        }
+
         async function initFirebase() {
-            setConnStatus('connecting');
             try {
                 let config = null;
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    config = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+                    config = JSON.parse(__firebase_config);
                 } else {
-                    // Tempelkan Firebase Config milikmu di sini agar bisa Live Online di GitHub Pages / Cloudflare Workers
                     config = {
-                        apiKey: "AIzaSyCZeNxhibdHPCXhLqADwX92mEt12CqVq6A",
+                        apiKey: "AIzaSyCZENxhibdHPCXhLqADwX92mEt12CqVq6A",
                         authDomain: "mystery-game-f6090.firebaseapp.com",
                         projectId: "mystery-game-f6090",
                         storageBucket: "mystery-game-f6090.firebasestorage.app",
@@ -1201,11 +1223,17 @@
                 if (onlinePlayers.length === 0) {
                     playersList.innerHTML = '<span class="text-xs text-slate-500 italic">Menunggu peserta...</span>';
                 } else {
-                    playersList.innerHTML = onlinePlayers.map(p => `
+                    playersList.innerHTML = onlinePlayers.map(p => {
+                        const pName = p.name || 'Peserta';
+                        const shield = hasImmunityCard(pName)
+                            ? ' <span class="ml-1 px-1.5 py-0.5 rounded-full bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold">🛡️ Kebal</span>'
+                            : '';
+                        return `
                         <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
-                            ${escapeHtml(p.name || 'Peserta')}
+                            ${escapeHtml(pName)}${shield}
                         </span>
-                    `).join('');
+                    `;
+                    }).join('');
                 }
             }
         }
@@ -1447,12 +1475,15 @@
             }
 
             const now = Date.now();
+            const isReroll = box.category === 'takdir' && (box.title || '').toLowerCase().includes('pilih ulang');
             const updatedBoxes = boxes.map((b, i) =>
                 i === index
                     ? { ...b, opened: true, openedBy: playerName, openedAt: now }
                     : b
             );
-            const nextTurnIndex = turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0;
+            const nextTurnIndex = isReroll
+                ? currentTurnIndex
+                : (turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0);
 
             if (db && currentUser) {
                 try {
@@ -1476,6 +1507,9 @@
                         },
                         updatedAt: now
                     });
+                    if (isReroll) {
+                        showToast('🎉 Dapat Pilih Ulang 1x! Giliran tetap milikmu, silakan buka 1 kotak lagi!', 'success');
+                    }
                 } catch (err) {
                     console.error('Error opening box:', err);
                     showToast('Gagal membuka kotak, coba lagi.', 'warn');
@@ -1485,6 +1519,9 @@
                 currentTurnIndex = nextTurnIndex;
                 renderAll();
                 playDrumrollThenReveal(boxes[index]);
+                if (isReroll) {
+                    showToast('🎉 Dapat Pilih Ulang 1x! Giliran tetap milikmu, silakan buka 1 kotak lagi!', 'success');
+                }
             }
         }
 
@@ -1752,6 +1789,7 @@
                     <tr class="${isTurn ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40'} transition">
                         <td class="px-5 py-3 font-semibold text-white whitespace-nowrap">
                             ${escapeHtml(name)}
+                            ${hasImmunityCard(name) ? '<span class="ml-1.5 px-2 py-0.5 rounded-full bg-cyan-500/25 border border-cyan-400/50 text-cyan-200 text-[10px] font-bold">🛡️ Kebal</span>' : ''}
                             ${isTurn ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">GILIRAN</span>' : ''}
                         </td>
                         <td class="px-5 py-3 whitespace-nowrap">${statusBadge}</td>
@@ -1813,35 +1851,74 @@
             showToast(`Peserta "${targetName}" telah dihapus dari room.`, 'info');
         };
 
-        window.adminExportResults = function (format = 'xlsx') {
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum termuat, coba refresh halaman.', 'warn');
+        window.openSwapModal = function () {
+            const opened = boxes.filter(b => b.opened).sort((a, b) => a.id - b.id);
+            if (opened.length < 2) {
+                showToast('Minimal harus ada 2 kotak yang sudah dibuka untuk ditukar!', 'warn');
                 return;
             }
-            const opened = boxes.filter(b => b.opened).sort((a, b) => (a.openedAt || 0) - (b.openedAt || 0));
-            if (opened.length === 0) {
-                showToast('Belum ada kotak yang dibuka untuk diexport!', 'warn');
-                return;
+            const selA = document.getElementById('swap-box-a');
+            const selB = document.getElementById('swap-box-b');
+            const optionsHtml = opened.map(b =>
+                `<option value="${b.id}">Kotak #${b.id} — ${escapeHtml(b.openedBy || 'Peserta')} (${escapeHtml(b.title)})</option>`
+            ).join('');
+            if (selA) selA.innerHTML = optionsHtml;
+            if (selB) {
+                selB.innerHTML = optionsHtml;
+                if (opened.length >= 2) selB.selectedIndex = 1;
             }
-            const rows = opened.map((b, idx) => ({
-                no: idx + 1,
-                kotak: `#${b.id}`,
-                peserta: b.openedBy || '-',
-                kategori: (CATEGORIES[b.category] || CATEGORIES.hadiah).label,
-                judul: b.title,
-                deskripsi: b.desc
-            }));
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Hasil_Akhir');
+            const modal = document.getElementById('swap-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            lucide.createIcons();
+        };
 
-            if (format === 'csv') {
-                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
-                showToast('Rekap hasil CSV berhasil didownload!', 'success');
-            } else {
-                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.xlsx`);
-                showToast('Rekap hasil Excel berhasil didownload!', 'success');
+        window.closeSwapModal = function () {
+            const modal = document.getElementById('swap-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
             }
+        };
+
+        window.adminSwapBoxes = async function () {
+            const selA = document.getElementById('swap-box-a');
+            const selB = document.getElementById('swap-box-b');
+            const idA = parseInt(selA?.value, 10);
+            const idB = parseInt(selB?.value, 10);
+            if (!idA || !idB || idA === idB) {
+                showToast('Pilih 2 kotak yang berbeda!', 'warn');
+                return;
+            }
+            const idxA = boxes.findIndex(b => b.id === idA);
+            const idxB = boxes.findIndex(b => b.id === idB);
+            if (idxA === -1 || idxB === -1) return;
+
+            const ownerA = boxes[idxA].openedBy;
+            const ownerB = boxes[idxB].openedBy;
+            const updatedBoxes = boxes.map((b, i) => {
+                if (i === idxA) return { ...b, openedBy: ownerB };
+                if (i === idxB) return { ...b, openedBy: ownerA };
+                return b;
+            });
+            boxes = updatedBoxes;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        boxes: updatedBoxes,
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    console.warn('Gagal menukar kotak:', err);
+                }
+            }
+            closeSwapModal();
+            updateOnlinePlayersUI();
+            renderAll();
+            renderAdminMonitor();
+            showToast(`Berhasil tukar nasib antara Kotak #${idA} (${ownerA}) dan Kotak #${idB} (${ownerB})!`, 'success');
         };
 
         document.getElementById('new-room-form').addEventListener('submit', async (e) => {
