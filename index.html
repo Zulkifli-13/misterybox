@@ -498,27 +498,6 @@
         </div>
     </div>
 
-    <!-- ================= MODAL POPUP INFO GILIRAN (PESERTA & ADMIN) ================= -->
-    <div id="turn-popup-modal" class="fixed inset-0 z-[76] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
-        <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#110a29] border-2 border-emerald-400/60 shadow-[0_0_50px_rgba(16,185,129,0.35)] p-6 text-center animate-pop-in">
-            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-3xl">
-                🎯
-            </div>
-            <div id="turn-popup-subtitle" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold uppercase tracking-wider mb-2">
-                GILIRAN BERIKUTNYA
-            </div>
-            <h3 id="turn-popup-name" class="font-game text-2xl sm:text-3xl text-amber-300 mb-2 leading-tight">
-                -
-            </h3>
-            <p id="turn-popup-desc" class="text-xs sm:text-sm text-slate-300 mb-4">
-                Waktu memilih: <strong class="text-cyan-300">30 detik</strong>
-            </p>
-            <button type="button" onclick="closeTurnPopup()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
-                Siap!
-            </button>
-        </div>
-    </div>
-
     <!-- ================= MODAL LOGIN PIN ADMIN ================= -->
     <div id="pin-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
         <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
@@ -1054,8 +1033,6 @@
 
         let lastRevealTimestamp = 0;
         let hasLoadedRoomSnapshot = false;
-        let lastAnnouncedTurnKey = '';
-        let turnPopupTimeout = null;
         let soundEnabled = true;
         let audioCtx = null;
         let currentAudio = null;
@@ -1305,6 +1282,10 @@
             renderHistory();
             updateStats();
             updateTurnUI();
+            const myBoxesModal = document.getElementById('my-boxes-modal');
+            if (myBoxesModal && !myBoxesModal.classList.contains('hidden')) {
+                renderMyBoxesList();
+            }
             const banner = document.getElementById('locked-banner');
             if (isLocked) {
                 banner.classList.remove('hidden');
@@ -1351,11 +1332,6 @@
                         ? `Giliran ke-${totalTurnsTaken + 1} dari ${maxTotal}`
                         : `Giliran ke-${totalTurnsTaken + 1}`;
                 }
-                const turnKey = `${turnPlayer}|${totalTurnsTaken}|${currentTurnIndex}`;
-                if (hasLoadedRoomSnapshot && turnKey !== lastAnnouncedTurnKey) {
-                    lastAnnouncedTurnKey = turnKey;
-                    showTurnPopup(turnPlayer);
-                }
                 if (cardEl) {
                     const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
                     cardEl.className = isMyTurn
@@ -1368,43 +1344,6 @@
                 if (adminProgEl) adminProgEl.textContent = 'Belum dimulai';
             }
         }
-
-        function showTurnPopup(turnPlayer) {
-            const modal = document.getElementById('turn-popup-modal');
-            const subEl = document.getElementById('turn-popup-subtitle');
-            const nameEl = document.getElementById('turn-popup-name');
-            const descEl = document.getElementById('turn-popup-desc');
-            if (!modal || !nameEl) return;
-
-            const isMe = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
-            if (subEl) subEl.textContent = isMe ? 'SEKARANG GILIRANMU!' : 'GILIRAN BERIKUTNYA';
-            nameEl.textContent = isMe ? `${turnPlayer} (Kamu!)` : turnPlayer;
-            if (descEl) {
-                descEl.innerHTML = isMe
-                    ? `Segera pilih 1 kotak misteri! Waktu memilih: <strong class="text-amber-300">${turnDurationSec} detik</strong>`
-                    : `Menunggu ${escapeHtml(turnPlayer)} memilih kotak (<strong class="text-cyan-300">${turnDurationSec} detik</strong>).`;
-            }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-
-            if (turnPopupTimeout) clearTimeout(turnPopupTimeout);
-            turnPopupTimeout = setTimeout(() => {
-                window.closeTurnPopup();
-            }, 3500);
-        }
-
-        window.closeTurnPopup = function () {
-            if (turnPopupTimeout) {
-                clearTimeout(turnPopupTimeout);
-                turnPopupTimeout = null;
-            }
-            const modal = document.getElementById('turn-popup-modal');
-            if (modal) {
-                modal.classList.add('hidden');
-                modal.classList.remove('flex');
-            }
-        };
 
         function renderBoxes() {
             const grid = document.getElementById('boxes-grid');
@@ -1611,8 +1550,7 @@
             }
         };
 
-        window.openMyBoxesModal = function () {
-            const modal = document.getElementById('my-boxes-modal');
+        function renderMyBoxesList() {
             const emptyEl = document.getElementById('my-boxes-empty');
             const listEl = document.getElementById('my-boxes-list');
             const mine = playerName
@@ -1639,6 +1577,11 @@
                     }).join('');
                 }
             }
+        }
+
+        window.openMyBoxesModal = function () {
+            const modal = document.getElementById('my-boxes-modal');
+            renderMyBoxesList();
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
