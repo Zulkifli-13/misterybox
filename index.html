@@ -202,7 +202,7 @@
                     </label>
                     <div class="relative">
                         <i data-lucide="hash" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input id="join-room" type="text" required maxlength="16" value="CDIPARTY" placeholder="CDIPARTY"
+                        <input id="join-room" type="text" required maxlength="16" value="CDI" placeholder="CDI"
                             class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-purple-500/40 text-amber-300 font-bold uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
                     </div>
                 </div>
@@ -238,7 +238,7 @@
                         <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
                         <span id="conn-label" class="text-amber-300 font-bold">Mengecek...</span>
                         <span class="text-slate-500">•</span>
-                        <span>Room: <strong id="header-room-code" class="text-amber-300">CDIPARTY</strong></span>
+                        <span>Room: <strong id="header-room-code" class="text-amber-300">CDI</strong></span>
                         <span class="text-slate-500">•</span>
                         <span><span id="header-box-count">20</span> Kotak</span>
                     </p>
@@ -501,7 +501,7 @@
                 <div>
                     <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Dashboard Admin & Host</h2>
                     <p class="text-[11px] text-slate-400 flex items-center gap-2">
-                        <span>Room: <strong id="admin-room-badge" class="text-amber-300">CDIPARTY</strong></span>
+                        <span>Room: <strong id="admin-room-badge" class="text-amber-300">CDI</strong></span>
                         <span class="text-slate-600">•</span>
                         <span>Online: <strong id="admin-online-badge" class="text-emerald-400">0</strong></span>
                     </p>
@@ -558,7 +558,7 @@
                 </div>
                 <div class="flex items-center gap-2 text-xs">
                     <span class="text-slate-400">Ganti Room Pantauan:</span>
-                    <input id="admin-room-input" type="text" value="CDIPARTY" maxlength="16" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-purple-500/40 text-amber-300 font-bold uppercase text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    <input id="admin-room-input" type="text" value="CDI" maxlength="16" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-purple-500/40 text-amber-300 font-bold uppercase text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
                     <button onclick="adminSwitchRoom()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold transition">Pantau</button>
                 </div>
             </div>
@@ -609,7 +609,7 @@
                                 <span>Scan untuk Bergabung</span>
                             </div>
                             <div class="text-[11px] text-slate-400">
-                                Room: <strong id="admin-inline-qr-room" class="text-amber-300 tracking-wider">CDIPARTY</strong>
+                                Room: <strong id="admin-inline-qr-room" class="text-amber-300 tracking-wider">CDI</strong>
                             </div>
                             <button type="button" onclick="copyInviteLink()" class="mt-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition inline-flex items-center gap-1.5">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Link
@@ -734,7 +734,7 @@
             </div>
             <h3 class="text-lg font-bold text-white mb-1">Scan untuk Bergabung</h3>
             <p class="text-xs text-slate-400 mb-4">
-                Room: <strong id="qr-room-label" class="text-amber-300 tracking-wider">CDIPARTY</strong>
+                Room: <strong id="qr-room-label" class="text-amber-300 tracking-wider">CDI</strong>
             </p>
 
             <div class="mx-auto mb-4 p-3 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg">
@@ -908,7 +908,7 @@
         let unsubscribePlayers = null;
 
         // State Lokal
-        let roomCode = 'CDIPARTY';
+        let roomCode = 'CDI';
         let playerName = '';
         let boxes = buildDefaultBoxes(20);
         let onlinePlayers = [];
@@ -930,7 +930,7 @@
 
         async function joinRoom(name, code, registerAsPlayer = true) {
             playerName = name.trim();
-            roomCode = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'CDIPARTY';
+            roomCode = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'CDI';
 
             if (registerAsPlayer) {
                 document.getElementById('header-player-name').textContent = playerName;
