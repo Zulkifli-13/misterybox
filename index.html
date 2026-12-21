@@ -1066,409 +1066,134 @@
             if (adminRoomBadge) adminRoomBadge.textContent = roomCode;
             if (adminRoomInput) adminRoomInput.value = roomCode;
 
-            if (unsubscribeRoom) unsubscribeRoom();
-            if (unsubscribePlayers) unsubscribePlayers();
+            if (unsubscribeRoom) { unsubscribeRoom(); unsubscribeRoom = null; }
+            if (unsubscribePlayers) { unsubscribePlayers(); unsubscribePlayers = null; }
 
             if (!db || !currentUser) {
-                if (registerAsPlayer && !onlinePlayers.some(p => p.name.toLowerCase() === playerName.toLowerCase())) {
+                if (registerAsPlayer && !onlinePlayers.some(p => (p.name || '').toLowerCase() === playerName.toLowerCase())) {
                     onlinePlayers.push({ id: 'local-' + Date.now(), name: playerName, joinedAt: Date.now() });
                 }
+                updateOnlinePlayersUI();
                 renderAll();
                 renderAdminMonitor();
                 renderAdminInlineQr();
+                if (registerAsPlayer) showToast(`Berhasil bergabung ke room ${roomCode} (Mode Lokal)!`, 'success');
                 return;
             }
 
-            const roomRef = getRoomDocRef(roomCode);
-            const snap = await getDoc(roomRef);
-            if (!snap.exists()) {
-                await setDoc(roomRef, {
-                    roomCode,
-                    adminPin,
-                    boxes: createDefaultBoxes(20),
-                    isLocked: false,
-                    isStarted: false,
-                    turnOrder: [],
-                    currentTurnIndex: 0,
-                    turnStartedAt: 0,
-                    createdAt: Date.now(),
-                    updatedAt: Date.now()
-                });
-            }
-
-            if (registerAsPlayer) {
-                const playerDoc = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', currentUser.uid);
-                await setDoc(playerDoc, {
-                    name: playerName,
-                    lastSeen: Date.now()
-                }, { merge: true });
-            }
-
-            unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
-                if (!docSnap.exists()) return;
-                const data = docSnap.data();
-                boxes = Array.isArray(data.boxes) ? data.boxes : createDefaultBoxes(20);
-                adminPin = data.adminPin || '130996';
-                isLocked = !!data.isLocked;
-                isStarted = !!data.isStarted;
-                turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
-                currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
-
-                if (isStarted && !isLocked && data.turnStartedAt) {
-                    startTurnTimer(data.turnStartedAt);
-                } else {
-                    stopTurnTimer();
+            try {
+                const roomRef = getRoomDocRef(roomCode);
+                const snap = await getDoc(roomRef);
+                if (!snap.exists()) {
+                    await setDoc(roomRef, {
+                        roomCode,
+                        adminPin,
+                        boxes: createDefaultBoxes(20),
+                        isLocked: false,
+                        isStarted: false,
+                        turnOrder: [],
+                        currentTurnIndex: 0,
+                        turnStartedAt: 0,
+                        createdAt: Date.now(),
+                        updatedAt: Date.now()
+                    });
                 }
 
-                if (data.lastReveal && data.lastReveal.timestamp && data.lastReveal.timestamp > lastRevealTimestamp) {
-                    const isFirstLoad = lastRevealTimestamp === 0;
-                    lastRevealTimestamp = data.lastReveal.timestamp;
-                    if (!isFirstLoad) {
-                        const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
-                        if (revealedBox) playDrumrollThenReveal(revealedBox);
-                    }
+                if (registerAsPlayer) {
+                    const playerDoc = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', currentUser.uid);
+                    await setDoc(playerDoc, {
+                        name: playerName,
+                        lastSeen: Date.now()
+                    }, { merge: true });
                 }
 
-                if (data.lastReaction && data.lastReaction.timestamp && data.lastReaction.timestamp > lastReactionTimestamp) {
-                    const isFirstLoad = lastReactionTimestamp === 0;
-                    lastReactionTimestamp = data.lastReaction.timestamp;
-                    if (!isFirstLoad && data.lastReaction.emoji) {
-                        spawnFloatingEmoji(data.lastReaction.emoji);
-                    }
-                }
+                unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
+                    if (!docSnap.exists()) return;
+                    const data = docSnap.data();
+                    boxes = Array.isArray(data.boxes) ? data.boxes : createDefaultBoxes(20);
+                    adminPin = data.adminPin || '130996';
+                    isLocked = !!data.isLocked;
+                    isStarted = !!data.isStarted;
+                    turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
+                    currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
 
-                renderAll();
-                updateAdminLockUI();
-                renderAdminMonitor();
-            });
-
-            const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players');
-            unsubscribePlayers = onSnapshot(playersCol, (colSnap) => {
-                onlinePlayers = [];
-                colSnap.forEach(d => {
-                    onlinePlayers.push({ id: d.id, ...d.data() });
-                });
-                const statOnline = document.getElementById('stat-online');
-                const onlineBadge = document.getElementById('online-count-badge');
-                const adminOnlineBadge = document.getElementById('admin-online-badge');
-                const playersList = document.getElementById('players-list');
-
-                if (statOnline) statOnline.textContent = onlinePlayers.length;
-                if (onlineBadge) onlineBadge.textContent = onlinePlayers.length;
-                if (adminOnlineBadge) adminOnlineBadge.textContent = onlinePlayers.length;
-
-                if (playersList) {
-                    if (onlinePlayers.length === 0) {
-                        playersList.innerHTML = '<span class="text-xs text-slate-500 italic">Menunggu peserta...</span>';
+                    if (isStarted && !isLocked && data.turnStartedAt) {
+                        startTurnTimer(data.turnStartedAt);
                     } else {
-                        playersList.innerHTML = onlinePlayers.map(p => `
-                            <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
-                                ${escapeHtml(p.name || 'Peserta')}
-                            </span>
-                        `).join('');
+                        stopTurnTimer();
                     }
+
+                    if (data.lastReveal && data.lastReveal.timestamp && data.lastReveal.timestamp > lastRevealTimestamp) {
+                        const isFirstLoad = lastRevealTimestamp === 0;
+                        lastRevealTimestamp = data.lastReveal.timestamp;
+                        if (!isFirstLoad) {
+                            const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
+                            if (revealedBox) playDrumrollThenReveal(revealedBox);
+                        }
+                    }
+
+                    if (data.lastReaction && data.lastReaction.timestamp && data.lastReaction.timestamp > lastReactionTimestamp) {
+                        const isFirstLoad = lastReactionTimestamp === 0;
+                        lastReactionTimestamp = data.lastReaction.timestamp;
+                        if (!isFirstLoad && data.lastReaction.emoji) {
+                            spawnFloatingEmoji(data.lastReaction.emoji);
+                        }
+                    }
+
+                    renderAll();
+                    updateAdminLockUI();
+                    renderAdminMonitor();
+                }, (err) => {
+                    console.warn('onSnapshot room error:', err);
+                });
+
+                const playersCol = collection(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players');
+                unsubscribePlayers = onSnapshot(playersCol, (colSnap) => {
+                    onlinePlayers = [];
+                    colSnap.forEach(d => {
+                        onlinePlayers.push({ id: d.id, ...d.data() });
+                    });
+                    updateOnlinePlayersUI();
+                    renderAdminMonitor();
+                }, (err) => {
+                    console.warn('onSnapshot players error:', err);
+                });
+
+                if (registerAsPlayer) showToast(`Berhasil bergabung ke room ${roomCode}!`, 'success');
+            } catch (err) {
+                console.warn('Gagal sinkronisasi room, fallback lokal:', err);
+                if (registerAsPlayer && !onlinePlayers.some(p => (p.name || '').toLowerCase() === playerName.toLowerCase())) {
+                    onlinePlayers.push({ id: 'local-' + Date.now(), name: playerName, joinedAt: Date.now() });
                 }
+                updateOnlinePlayersUI();
+                renderAll();
                 renderAdminMonitor();
-            });
+                showToast('Gagal terhubung ke server, beralih ke Mode Lokal.', 'warn');
+            }
 
             renderAdminInlineQr();
         }
 
-        // ==========================================
-        // WEB AUDIO API & CUSTOM MP3 (GITHUB)
-        // ==========================================
-        const CUSTOM_SFX_FILES = {
-            drumroll: 'drumroll.mp3',
-            hadiah: 'hadiah.mp3',
-            zonk: 'zonk.mp3',
-            zonkadmin: 'zonkadmin.mp3',
-            tantangan: 'tantangan.mp3',
-            takdir: 'takdir.mp3',
-            applause: 'applause.mp3'
-        };
+        function updateOnlinePlayersUI() {
+            const statOnline = document.getElementById('stat-online');
+            const onlineBadge = document.getElementById('online-count-badge');
+            const adminOnlineBadge = document.getElementById('admin-online-badge');
+            const playersList = document.getElementById('players-list');
 
-        function getAudioCtx() {
-            if (!audioCtx) {
-                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-            }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
-            return audioCtx;
-        }
+            if (statOnline) statOnline.textContent = onlinePlayers.length;
+            if (onlineBadge) onlineBadge.textContent = onlinePlayers.length;
+            if (adminOnlineBadge) adminOnlineBadge.textContent = onlinePlayers.length;
 
-        function playTone(freq, type, startTime, duration, vol = 0.15) {
-            try {
-                const ctx = getAudioCtx();
-                const osc = ctx.createOscillator();
-                const gain = ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, startTime);
-                gain.gain.setValueAtTime(vol, startTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-                osc.connect(gain);
-                gain.connect(ctx.destination);
-                osc.start(startTime);
-                osc.stop(startTime + duration);
-            } catch (e) {}
-        }
-
-        function playFallbackSynth(category) {
-            try {
-                const ctx = getAudioCtx();
-                const now = ctx.currentTime;
-                if (category === 'hadiah') {
-                    // Fanfare lembut & ceria
-                    playTone(523.25, 'sine', now, 0.14, 0.16);
-                    playTone(659.25, 'sine', now + 0.11, 0.14, 0.16);
-                    playTone(783.99, 'sine', now + 0.22, 0.14, 0.18);
-                    playTone(1046.50, 'triangle', now + 0.33, 0.4, 0.18);
-                } else if (category === 'zonk' || category === 'zonkadmin') {
-                    // Nada turun lembut (tidak bising)
-                    playTone(329.63, 'sine', now, 0.18, 0.12);
-                    playTone(293.66, 'sine', now + 0.18, 0.18, 0.12);
-                    playTone(261.63, 'sine', now + 0.36, 0.35, 0.14);
-                } else if (category === 'takdir') {
-                    // Sparkle chime halus
-                    [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
-                        playTone(f, 'sine', now + idx * 0.07, 0.28, 0.12);
-                    });
+            if (playersList) {
+                if (onlinePlayers.length === 0) {
+                    playersList.innerHTML = '<span class="text-xs text-slate-500 italic">Menunggu peserta...</span>';
                 } else {
-                    // Pop pendek ceria untuk tantangan / default
-                    playTone(440, 'sine', now, 0.1, 0.1);
-                    playTone(587.33, 'sine', now + 0.09, 0.2, 0.12);
+                    playersList.innerHTML = onlinePlayers.map(p => `
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
+                            ${escapeHtml(p.name || 'Peserta')}
+                        </span>
+                    `).join('');
                 }
-            } catch (e) {}
-        }
-
-        function playSoundEffect(category) {
-            if (!soundEnabled) return;
-            const fileUrl = CUSTOM_SFX_FILES[category];
-            if (fileUrl) {
-                try {
-                    const audio = new Audio(fileUrl);
-                    audio.volume = 0.85;
-                    audio.play().catch(() => {
-                        // Jika file mp3 belum ada di GitHub atau gagal diputar, pakai suara bawaan
-                        playFallbackSynth(category);
-                    });
-                    return;
-                } catch (e) {}
-            }
-            playFallbackSynth(category);
-        }
-
-        window.triggerHostSfx = function (type) {
-            playSoundEffect(type);
-        };
-
-        // ==========================================
-        // TIMER GILIRAN, EMOJI LIVE & DRUMROLL
-        // ==========================================
-        function startTurnTimer(startedAtMs) {
-            stopTurnTimer();
-            const update = () => {
-                const elapsed = Math.floor((Date.now() - startedAtMs) / 1000);
-                turnSecondsLeft = Math.max(0, TURN_DURATION_SEC - elapsed);
-                const badges = [
-                    document.getElementById('turn-timer-badge'),
-                    document.getElementById('admin-turn-timer-badge')
-                ];
-                badges.forEach(el => {
-                    if (!el) return;
-                    if (isStarted && !isLocked) {
-                        el.classList.remove('hidden');
-                        el.textContent = `${turnSecondsLeft}s`;
-                        if (turnSecondsLeft <= 5) {
-                            el.classList.add('text-rose-400', 'border-rose-400/60', 'animate-pulse');
-                            el.classList.remove('text-amber-300', 'border-amber-400/40');
-                        } else {
-                            el.classList.remove('text-rose-400', 'border-rose-400/60', 'animate-pulse');
-                            el.classList.add('text-amber-300', 'border-amber-400/40');
-                        }
-                    } else {
-                        el.classList.add('hidden');
-                    }
-                });
-                if (turnSecondsLeft > 0 && turnSecondsLeft <= 5 && isStarted && !isLocked) {
-                    playTone(880, 'sine', getAudioCtx().currentTime, 0.07, 0.08);
-                }
-            };
-            update();
-            turnTimerInterval = setInterval(update, 1000);
-        }
-
-        function stopTurnTimer() {
-            if (turnTimerInterval) {
-                clearInterval(turnTimerInterval);
-                turnTimerInterval = null;
-            }
-            const badges = [
-                document.getElementById('turn-timer-badge'),
-                document.getElementById('admin-turn-timer-badge')
-            ];
-            badges.forEach(el => { if (el) el.classList.add('hidden'); });
-        }
-
-        function spawnFloatingEmoji(emoji) {
-            const layer = document.getElementById('emoji-float-layer');
-            if (!layer) return;
-            const el = document.createElement('div');
-            el.className = 'flying-emoji';
-            el.textContent = emoji;
-            el.style.left = `${10 + Math.random() * 80}%`;
-            layer.appendChild(el);
-            setTimeout(() => el.remove(), 2900);
-        }
-
-        window.sendReaction = async function (emoji) {
-            spawnFloatingEmoji(emoji);
-            if (db && currentUser) {
-                try {
-                    await updateDoc(getRoomDocRef(roomCode), {
-                        lastReaction: {
-                            emoji,
-                            by: playerName || 'Peserta',
-                            timestamp: Date.now()
-                        }
-                    });
-                } catch (e) {}
-            }
-        };
-
-        function playDrumrollThenReveal(box) {
-            const modal = document.getElementById('drumroll-modal');
-            const numEl = document.getElementById('drumroll-box-num');
-            const openerEl = document.getElementById('drumroll-opener');
-            if (numEl) numEl.textContent = box.id;
-            if (openerEl) openerEl.textContent = box.openedBy || 'Peserta';
-            if (modal) {
-                modal.classList.remove('hidden');
-                modal.classList.add('flex');
-            }
-            playSoundEffect('drumroll');
-            setTimeout(() => {
-                if (modal) {
-                    modal.classList.add('hidden');
-                    modal.classList.remove('flex');
-                }
-                showRevealModal(box);
-            }, 1700);
-        }
-
-        window.adminExportResults = function (format = 'xlsx') {
-            if (typeof XLSX === 'undefined') {
-                showToast('Library Excel belum termuat.', 'warn');
-                return;
-            }
-            const opened = boxes
-                .filter(b => b.opened)
-                .sort((a, b) => (a.openedAt || 0) - (b.openedAt || 0));
-            if (opened.length === 0) {
-                showToast('Belum ada kotak yang dibuka untuk diexport.', 'warn');
-                return;
-            }
-            const rows = opened.map((b, idx) => ({
-                No: idx + 1,
-                Kotak: `#${b.id}`,
-                Peserta: b.openedBy || '-',
-                Kategori: b.category,
-                Hasil: b.title,
-                Keterangan: b.desc,
-                Waktu: b.openedAt ? new Date(b.openedAt).toLocaleString('id-ID') : '-'
-            }));
-            const ws = XLSX.utils.json_to_sheet(rows);
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Rekap_Hasil');
-            if (format === 'csv') {
-                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
-                showToast('Rekap CSV berhasil diunduh!', 'success');
-            } else {
-                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.xlsx`);
-                showToast('Rekap Excel berhasil diunduh!', 'success');
-            }
-        };
-
-        window.toggleSound = function () {
-            soundEnabled = !soundEnabled;
-            const icon = document.getElementById('icon-sound');
-            const btn = document.getElementById('btn-sound');
-            if (soundEnabled) {
-                icon.setAttribute('data-lucide', 'volume-2');
-                btn.classList.remove('text-slate-500');
-                btn.classList.add('text-cyan-300');
-                showToast('Suara dinyalakan', 'success');
-            } else {
-                icon.setAttribute('data-lucide', 'volume-x');
-                btn.classList.add('text-slate-500');
-                btn.classList.remove('text-cyan-300');
-                showToast('Suara dimatikan', 'info');
-            }
-            lucide.createIcons();
-        };
-
-        // ==========================================
-        // EFEK CONFETTI
-        // ==========================================
-        const canvas = document.getElementById('confetti-canvas');
-        const ctx = canvas.getContext('2d');
-        let confettiParticles = [];
-        let confettiAnimId = null;
-
-        function resizeCanvas() {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
-        }
-        window.addEventListener('resize', resizeCanvas);
-        resizeCanvas();
-
-        function fireConfetti(isBig = true) {
-            const colors = ['#fbbf24', '#a855f7', '#06b6d4', '#f43f5e', '#34d399', '#fde047'];
-            const count = isBig ? 120 : 40;
-            for (let i = 0; i < count; i++) {
-                confettiParticles.push({
-                    x: canvas.width / 2,
-                    y: canvas.height / 2,
-                    vx: (Math.random() - 0.5) * (isBig ? 22 : 12),
-                    vy: (Math.random() - 0.85) * (isBig ? 20 : 12),
-                    size: Math.random() * 8 + 4,
-                    color: colors[Math.floor(Math.random() * colors.length)],
-                    rotation: Math.random() * 360,
-                    rotSpeed: (Math.random() - 0.5) * 12,
-                    gravity: 0.45,
-                    opacity: 1
-                });
-            }
-            if (!confettiAnimId) animateConfetti();
-        }
-
-        function animateConfetti() {
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            confettiParticles.forEach((p, idx) => {
-                p.x += p.vx;
-                p.y += p.vy;
-                p.vy += p.gravity;
-                p.rotation += p.rotSpeed;
-                p.opacity -= 0.008;
-
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, p.opacity);
-                ctx.translate(p.x, p.y);
-                ctx.rotate((p.rotation * Math.PI) / 180);
-                ctx.fillStyle = p.color;
-                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-                ctx.restore();
-
-                if (p.opacity <= 0 || p.y > canvas.height + 50) {
-                    confettiParticles.splice(idx, 1);
-                }
-            });
-
-            if (confettiParticles.length > 0) {
-                confettiAnimId = requestAnimationFrame(animateConfetti);
-            } else {
-                confettiAnimId = null;
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
             }
         }
 
@@ -2165,20 +1890,18 @@
         };
 
         function renderSettingsList() {
+            const container = document.getElementById('settings-list');
             const countInput = document.getElementById('admin-box-count-input');
             if (countInput) countInput.value = boxes.length;
-            const container = document.getElementById('settings-list');
-            container.innerHTML = '';
+            if (!container) return;
 
-            boxes.forEach((box, i) => {
-                const row = document.createElement('div');
-                row.className = 'grid grid-cols-1 md:grid-cols-12 gap-2.5 p-3 rounded-2xl bg-slate-900/70 border border-purple-500/25 items-center';
-                row.innerHTML = `
-                    <div class="md:col-span-1 flex items-center justify-center font-game text-lg text-amber-400">
-                        #${box.id}
+            container.innerHTML = boxes.map((box, idx) => `
+                <div class="p-3 rounded-2xl bg-slate-900/70 border border-purple-500/25 grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+                    <div class="md:col-span-1 flex items-center gap-2">
+                        <span class="w-8 h-8 rounded-lg bg-purple-600/30 border border-purple-400/40 text-amber-300 font-bold text-xs flex items-center justify-center shrink-0">#${box.id}</span>
                     </div>
                     <div class="md:col-span-3">
-                        <select data-idx="${i}" data-field="category" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <select id="edit-cat-${idx}" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
                             <option value="hadiah" ${box.category === 'hadiah' ? 'selected' : ''}>🏆 Hadiah / Poin</option>
                             <option value="zonk" ${box.category === 'zonk' ? 'selected' : ''}>💀 Zonk</option>
                             <option value="tantangan" ${box.category === 'tantangan' ? 'selected' : ''}>🎭 Tantangan Lucu</option>
@@ -2186,39 +1909,550 @@
                         </select>
                     </div>
                     <div class="md:col-span-3">
-                        <input type="text" data-idx="${i}" data-field="title" value="${escapeHtml(box.title)}" placeholder="Judul isi kotak"
-                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <input id="edit-title-${idx}" type="text" value="${escapeHtml(box.title)}" placeholder="Judul kotak"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
                     </div>
                     <div class="md:col-span-5">
-                        <input type="text" data-idx="${i}" data-field="desc" value="${escapeHtml(box.desc)}" placeholder="Keterangan tambahan"
-                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-sm text-slate-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <input id="edit-desc-${idx}" type="text" value="${escapeHtml(box.desc)}" placeholder="Deskripsi singkat"
+                            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs text-slate-200 focus:outline-none focus:ring-2 focus:ring-cyan-400">
                     </div>
-                `;
-                container.appendChild(row);
-            });
+                </div>
+            `).join('');
         }
 
         window.adminSaveBoxes = async function () {
-            const inputs = document.querySelectorAll('#settings-list [data-idx]');
-            const updated = boxes.map(b => ({ ...b }));
-            inputs.forEach(el => {
-                const idx = parseInt(el.getAttribute('data-idx'), 10);
-                const field = el.getAttribute('data-field');
-                if (updated[idx]) {
-                    updated[idx][field] = el.value.trim() || (field === 'title' ? 'Kosong' : '');
+            const updatedBoxes = boxes.map((box, idx) => {
+                const catEl = document.getElementById(`edit-cat-${idx}`);
+                const titleEl = document.getElementById(`edit-title-${idx}`);
+                const descEl = document.getElementById(`edit-desc-${idx}`);
+                return {
+                    ...box,
+                    category: catEl ? catEl.value : box.category,
+                    title: titleEl ? (titleEl.value.trim() || 'Kosong') : box.title,
+                    desc: descEl ? descEl.value.trim() : box.desc
+                };
+            });
+
+            boxes = updatedBoxes;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        boxes: updatedBoxes,
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    console.warn('Gagal menyimpan kotak:', err);
                 }
+            }
+            renderAll();
+            renderAdminMonitor();
+            showToast('Semua isi kotak berhasil disimpan & disinkronkan!', 'success');
+        };
+
+        // ==========================================
+        // KONTROL UTAMA ADMIN (START, GILIRAN, ROOM, RESET)
+        // ==========================================
+        window.adminStartGame = async function () {
+            if (!isStarted) {
+                const names = onlinePlayers.map(p => (p.name || '').trim()).filter(Boolean);
+                const uniqueNames = [...new Set(names)];
+                if (uniqueNames.length === 0) {
+                    showToast('Belum ada peserta yang bergabung!', 'warn');
+                    return;
+                }
+                // Acak urutan giliran (Fisher-Yates)
+                for (let i = uniqueNames.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [uniqueNames[i], uniqueNames[j]] = [uniqueNames[j], uniqueNames[i]];
+                }
+                const now = Date.now();
+                isStarted = true;
+                isLocked = false;
+                turnOrder = uniqueNames;
+                currentTurnIndex = 0;
+
+                if (db && currentUser) {
+                    try {
+                        await updateDoc(getRoomDocRef(roomCode), {
+                            isStarted: true,
+                            isLocked: false,
+                            turnOrder: uniqueNames,
+                            currentTurnIndex: 0,
+                            turnStartedAt: now,
+                            updatedAt: now
+                        });
+                    } catch (e) {
+                        console.warn('Start game error:', e);
+                    }
+                } else {
+                    startTurnTimer(now);
+                }
+                renderAll();
+                updateAdminLockUI();
+                renderAdminMonitor();
+                showToast(`Game dimulai! Giliran pertama: ${uniqueNames[0]}`, 'success');
+            } else {
+                isStarted = false;
+                stopTurnTimer();
+                if (db && currentUser) {
+                    try {
+                        await updateDoc(getRoomDocRef(roomCode), {
+                            isStarted: false,
+                            updatedAt: Date.now()
+                        });
+                    } catch (e) {}
+                }
+                renderAll();
+                updateAdminLockUI();
+                renderAdminMonitor();
+                showToast('Game dihentikan sementara.', 'info');
+            }
+        };
+
+        window.adminNextTurn = async function () {
+            if (!isStarted || turnOrder.length === 0) return;
+            const now = Date.now();
+            currentTurnIndex = (currentTurnIndex + 1) % turnOrder.length;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        currentTurnIndex,
+                        turnStartedAt: now,
+                        updatedAt: now
+                    });
+                } catch (e) {}
+            } else {
+                startTurnTimer(now);
+            }
+            renderAll();
+            renderAdminMonitor();
+            showToast(`Giliran berpindah ke ${getCurrentTurnPlayer()}`, 'info');
+        };
+
+        window.toggleRoomLock = async function () {
+            isLocked = !isLocked;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        isLocked,
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {}
+            }
+            renderAll();
+            updateAdminLockUI();
+            showToast(isLocked ? 'Giliran dikunci sementara.' : 'Giliran dibuka kembali!', isLocked ? 'warn' : 'success');
+        };
+
+        window.adminSwitchRoom = async function () {
+            const input = document.getElementById('admin-room-input');
+            const target = (input ? input.value : '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+            if (!target) {
+                showToast('Masukkan kode room yang valid!', 'warn');
+                return;
+            }
+            await joinRoom(playerName || 'Admin', target, false);
+            showToast(`Memantau room ${target}`, 'info');
+        };
+
+        window.adminCreateNewRoom = function () {
+            const modal = document.getElementById('new-room-modal');
+            const input = document.getElementById('new-room-code-input');
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => input?.focus(), 100);
+            }
+            lucide.createIcons();
+        };
+
+        window.closeNewRoomModal = function () {
+            const modal = document.getElementById('new-room-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.generateRandomRoomCode = function () {
+            const input = document.getElementById('new-room-code-input');
+            const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+            if (input) input.value = `CDI${randomSuffix}`;
+        };
+
+        window.adminShuffleBoxes = async function () {
+            const closedContents = boxes
+                .filter(b => !b.opened)
+                .map(b => ({ category: b.category, title: b.title, desc: b.desc }));
+            for (let i = closedContents.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [closedContents[i], closedContents[j]] = [closedContents[j], closedContents[i]];
+            }
+            let ptr = 0;
+            const updated = boxes.map(b => {
+                if (b.opened) return b;
+                const c = closedContents[ptr++];
+                return { ...b, ...c };
             });
             boxes = updated;
             if (db && currentUser) {
-                await updateDoc(getRoomDocRef(roomCode), { boxes: updated, updatedAt: Date.now() });
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), { boxes: updated, updatedAt: Date.now() });
+                } catch (e) {}
             }
             renderAll();
-            showToast('Perubahan isi kotak disimpan & disinkronkan ke semua pemain!', 'success');
+            renderSettingsList();
+            showToast('Isi kotak yang belum dibuka berhasil diacak!', 'success');
+        };
+
+        window.openConfirmReset = function () {
+            const modal = document.getElementById('reset-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        window.closeResetModal = function () {
+            const modal = document.getElementById('reset-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.adminResetAllBoxes = async function () {
+            const resetBoxes = boxes.map(b => ({
+                ...b,
+                opened: false,
+                openedBy: null,
+                openedAt: null
+            }));
+            boxes = resetBoxes;
+            isStarted = false;
+            isLocked = false;
+            turnOrder = [];
+            currentTurnIndex = 0;
+            stopTurnTimer();
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        boxes: resetBoxes,
+                        isStarted: false,
+                        isLocked: false,
+                        turnOrder: [],
+                        currentTurnIndex: 0,
+                        turnStartedAt: 0,
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {}
+            }
+            closeResetModal();
+            renderAll();
+            updateAdminLockUI();
+            renderAdminMonitor();
+            showToast('Semua kotak berhasil di-reset!', 'success');
+        };
+
+        window.copyInviteLink = function () {
+            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+            const temp = document.createElement('textarea');
+            temp.value = url;
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Link undangan berhasil disalin!', 'success');
+            } catch (e) {
+                showToast('Gagal menyalin link.', 'warn');
+            }
+            document.body.removeChild(temp);
+        };
+
+        window.adminChangeBoxCount = async function (count) {
+            const n = Math.max(1, Math.min(60, parseInt(count, 10) || 20));
+            const newBoxes = [];
+            for (let i = 1; i <= n; i++) {
+                if (boxes[i - 1]) {
+                    newBoxes.push({ ...boxes[i - 1], id: i });
+                } else {
+                    const tpl = DEFAULT_BOX_TEMPLATES[(i - 1) % DEFAULT_BOX_TEMPLATES.length];
+                    newBoxes.push({
+                        id: i,
+                        category: tpl.category,
+                        title: tpl.title,
+                        desc: tpl.desc,
+                        opened: false,
+                        openedBy: null,
+                        openedAt: null
+                    });
+                }
+            }
+            boxes = newBoxes;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), { boxes: newBoxes, updatedAt: Date.now() });
+                } catch (e) {}
+            }
+            renderAll();
+            renderSettingsList();
+            showToast(`Jumlah kotak diubah menjadi ${n}!`, 'success');
+        };
+
+        window.adminApplyCustomBoxCount = function () {
+            const input = document.getElementById('admin-box-count-input');
+            if (input) window.adminChangeBoxCount(input.value);
+        };
+
+        window.adminHandleExcelUpload = function (event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (typeof XLSX === 'undefined') {
+                showToast('Library Excel belum termuat.', 'warn');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = async (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array' });
+                    const sheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+                    if (!rows || rows.length === 0) {
+                        showToast('File kosong atau format tidak sesuai.', 'warn');
+                        return;
+                    }
+                    const validCats = ['hadiah', 'zonk', 'tantangan', 'takdir'];
+                    const imported = rows.slice(0, 60).map((r, idx) => {
+                        const rawCat = String(r.kategori || r.Kategori || 'hadiah').trim().toLowerCase();
+                        const cat = validCats.includes(rawCat) ? rawCat : 'hadiah';
+                        return {
+                            id: idx + 1,
+                            category: cat,
+                            title: String(r.judul || r.Judul || 'Kosong').trim(),
+                            desc: String(r.deskripsi || r.Deskripsi || '').trim(),
+                            opened: false,
+                            openedBy: null,
+                            openedAt: null
+                        };
+                    });
+                    boxes = imported;
+                    if (db && currentUser) {
+                        await updateDoc(getRoomDocRef(roomCode), { boxes: imported, updatedAt: Date.now() });
+                    }
+                    renderAll();
+                    renderSettingsList();
+                    showToast(`Berhasil import ${imported.length} kotak dari file!`, 'success');
+                } catch (err) {
+                    console.error('Excel upload error:', err);
+                    showToast('Gagal membaca file Excel/CSV.', 'warn');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
         };
 
         // ==========================================
         // UTILITAS
         // ==========================================
+        function startTurnTimer(turnStartedAt) {
+            stopTurnTimer();
+            const badge = document.getElementById('turn-timer-badge');
+            const adminBadge = document.getElementById('admin-turn-timer-badge');
+            const update = () => {
+                const elapsed = Math.floor((Date.now() - turnStartedAt) / 1000);
+                turnSecondsLeft = Math.max(0, TURN_DURATION_SEC - elapsed);
+                if (badge) {
+                    badge.textContent = `${turnSecondsLeft}s`;
+                    badge.classList.remove('hidden');
+                    badge.className = turnSecondsLeft <= 5
+                        ? 'ml-1 px-2 py-0.5 rounded-full bg-rose-600/90 border border-rose-300 text-white text-xs font-extrabold tabular-nums animate-pulse'
+                        : 'ml-1 px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 text-xs font-extrabold tabular-nums';
+                }
+                if (adminBadge) {
+                    adminBadge.textContent = `${turnSecondsLeft}s`;
+                    adminBadge.classList.remove('hidden');
+                }
+                if (turnSecondsLeft <= 0) {
+                    stopTurnTimer();
+                }
+            };
+            update();
+            turnTimerInterval = setInterval(update, 1000);
+        }
+
+        function stopTurnTimer() {
+            if (turnTimerInterval) {
+                clearInterval(turnTimerInterval);
+                turnTimerInterval = null;
+            }
+            const badge = document.getElementById('turn-timer-badge');
+            const adminBadge = document.getElementById('admin-turn-timer-badge');
+            if (badge) badge.classList.add('hidden');
+            if (adminBadge) adminBadge.classList.add('hidden');
+        }
+
+        const CUSTOM_SFX_FILES = {
+            drumroll: 'drumroll.mp3',
+            hadiah: 'hadiah.mp3',
+            zonk: 'zonk.mp3',
+            tantangan: 'tantangan.mp3',
+            takdir: 'takdir.mp3',
+            applause: 'applause.mp3',
+            zonkadmin: 'zonkadmin.mp3'
+        };
+
+        function ensureAudioCtx() {
+            if (!audioCtx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+        }
+
+        function playTone(freq, type, startTime, duration, vol = 0.12) {
+            if (!audioCtx) return;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, startTime);
+            gain.gain.setValueAtTime(vol, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(startTime);
+            osc.stop(startTime + duration);
+        }
+
+        function playFallbackSynth(category) {
+            ensureAudioCtx();
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            if (category === 'hadiah' || category === 'applause') {
+                playTone(523.25, 'triangle', now, 0.15, 0.12);
+                playTone(659.25, 'triangle', now + 0.12, 0.15, 0.12);
+                playTone(783.99, 'triangle', now + 0.24, 0.3, 0.14);
+            } else if (category === 'zonk' || category === 'zonkadmin') {
+                playTone(260, 'sine', now, 0.2, 0.12);
+                playTone(220, 'sine', now + 0.18, 0.35, 0.12);
+            } else if (category === 'drumroll') {
+                for (let i = 0; i < 6; i++) {
+                    playTone(180 + i * 15, 'triangle', now + i * 0.12, 0.08, 0.08);
+                }
+            } else {
+                playTone(440, 'sine', now, 0.15, 0.1);
+                playTone(554.37, 'sine', now + 0.12, 0.2, 0.1);
+            }
+        }
+
+        function playSoundEffect(key) {
+            if (!soundEnabled) return;
+            const file = CUSTOM_SFX_FILES[key];
+            if (file) {
+                const audio = new Audio(file);
+                audio.play().catch(() => playFallbackSynth(key));
+            } else {
+                playFallbackSynth(key);
+            }
+        }
+
+        window.toggleSound = function () {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('icon-sound');
+            if (icon) {
+                icon.setAttribute('data-lucide', soundEnabled ? 'volume-2' : 'volume-x');
+                lucide.createIcons();
+            }
+            showToast(soundEnabled ? 'Suara diaktifkan.' : 'Suara dimatikan.', 'info');
+        };
+
+        window.triggerHostSfx = function (key) {
+            playSoundEffect(key);
+        };
+
+        function playDrumrollThenReveal(box) {
+            const modal = document.getElementById('drumroll-modal');
+            const numEl = document.getElementById('drumroll-box-num');
+            const openerEl = document.getElementById('drumroll-opener');
+            if (numEl) numEl.textContent = box.id;
+            if (openerEl) openerEl.textContent = box.openedBy || 'Peserta';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            playSoundEffect('drumroll');
+            setTimeout(() => {
+                if (modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+                showRevealModal(box);
+            }, 1500);
+        }
+
+        function spawnFloatingEmoji(emoji) {
+            const layer = document.getElementById('emoji-float-layer');
+            if (!layer) return;
+            const el = document.createElement('div');
+            el.className = 'flying-emoji';
+            el.textContent = emoji;
+            el.style.left = `${10 + Math.random() * 80}%`;
+            layer.appendChild(el);
+            setTimeout(() => el.remove(), 2900);
+        }
+
+        window.sendReaction = async function (emoji) {
+            spawnFloatingEmoji(emoji);
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        lastReaction: { emoji, timestamp: Date.now() }
+                    });
+                } catch (e) {}
+            }
+        };
+
+        function fireConfetti(isBig = true) {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            const count = isBig ? 90 : 40;
+            const colors = ['#fbbf24', '#38bdf8', '#a78bfa', '#34d399', '#fb7185'];
+            const pieces = Array.from({ length: count }, () => ({
+                x: canvas.width / 2,
+                y: canvas.height / 2,
+                vx: (Math.random() - 0.5) * 16,
+                vy: (Math.random() - 0.7) * 18,
+                size: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                life: 100
+            }));
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                let alive = false;
+                pieces.forEach(p => {
+                    if (p.life <= 0) return;
+                    alive = true;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35;
+                    p.life -= 1.8;
+                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = Math.max(0, p.life / 100);
+                    ctx.fillRect(p.x, p.y, p.size, p.size);
+                });
+                ctx.globalAlpha = 1;
+                if (alive) requestAnimationFrame(animate);
+                else ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+            animate();
+        }
+
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
