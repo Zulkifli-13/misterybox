@@ -72,7 +72,7 @@
             pointer-events: none;
         }
 
-        /* Animasi Goyang saat Hover (hanya untuk kotak yang belum dibuka & tidak terkunci) */
+        /* Animasi Goyang saat Hover */
         .mystery-box:not(.opened):not(.locked):hover {
             transform: translateY(-8px) scale(1.03);
             z-index: 10;
@@ -260,6 +260,12 @@
                     <span id="stat-total" class="font-bold text-white">20</span>
                 </div>
 
+                <button onclick="openMyBoxesModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Lihat Kotak yang Kamu Peroleh">
+                    <i data-lucide="package-open" class="w-4 h-4"></i>
+                    <span>Kotak Saya</span>
+                    <span id="my-boxes-badge" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold leading-none">0</span>
+                </button>
+
                 <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900/80 hover:bg-purple-900/50 border border-purple-500/30 text-cyan-300 transition flex items-center gap-1 text-xs sm:text-sm font-medium" title="Nyalakan/Matikan Suara">
                     <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
                 </button>
@@ -285,8 +291,21 @@
             <span>Permainan sedang dijeda sementara oleh Admin. Tunggu giliran dibuka ya!</span>
         </div>
 
-        <!-- Legenda Kategori -->
+        <!-- Banner Jika Game Belum Dimulai oleh Admin -->
+        <div id="waiting-start-banner" class="mb-5 px-4 py-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-200 text-sm font-semibold flex items-center justify-center gap-2 text-center animate-pop-in">
+            <i data-lucide="clock" class="w-5 h-5 shrink-0"></i>
+            <span>Menunggu Admin / Host menekan tombol <strong>Mulai Game</strong>...</span>
+        </div>
+
+        <!-- Baris Info Giliran & Legenda Kategori -->
         <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 text-xs sm:text-sm">
+            <!-- Card Informasi Giliran (Sebelum Hadiah / Poin) -->
+            <div id="turn-info-card" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 text-emerald-200 font-bold shadow-lg shadow-emerald-500/15">
+                <i data-lucide="arrow-right-circle" class="w-4 h-4 text-emerald-400"></i>
+                <span class="text-slate-300 font-medium">Giliran:</span>
+                <span id="current-turn-name" class="text-amber-300">Menunggu Start...</span>
+            </div>
+
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-medium">
                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Hadiah / Poin
             </span>
@@ -338,10 +357,29 @@
                     </span>
                 </div>
 
+                <!-- Filter Kategori Riwayat -->
+                <div class="px-4 sm:px-5 pt-4 flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="setHistoryFilter('all')" data-filter="all" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-purple-600 border-purple-400 text-white">
+                        Semua
+                    </button>
+                    <button type="button" onclick="setHistoryFilter('hadiah')" data-filter="hadiah" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-amber-400/30 text-amber-300 hover:bg-amber-500/20">
+                        🏆 Hadiah / Poin
+                    </button>
+                    <button type="button" onclick="setHistoryFilter('zonk')" data-filter="zonk" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-rose-400/30 text-rose-300 hover:bg-rose-500/20">
+                        💀 Zonk
+                    </button>
+                    <button type="button" onclick="setHistoryFilter('tantangan')" data-filter="tantangan" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-purple-400/30 text-purple-300 hover:bg-purple-500/20">
+                        🎭 Tantangan
+                    </button>
+                    <button type="button" onclick="setHistoryFilter('spesial')" data-filter="spesial" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/20">
+                        ⚡ Spesial
+                    </button>
+                </div>
+
                 <div class="p-4 sm:p-5">
                     <div id="history-empty" class="text-center py-8 text-slate-400">
                         <i data-lucide="inbox" class="w-9 h-9 mx-auto mb-2 opacity-40"></i>
-                        <p class="text-sm">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
+                        <p id="history-empty-text" class="text-sm">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
                     </div>
 
                     <div id="history-list" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
@@ -356,6 +394,38 @@
     <footer class="py-4 text-center text-xs text-slate-500 border-t border-purple-500/10">
         Mode Multiplayer Real-Time • Aman & Sinkron untuk 17+ Peserta
     </footer>
+
+    <!-- ================= MODAL KOTAK SAYA ================= -->
+    <div id="my-boxes-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#110a29] border-2 border-amber-400/50 shadow-2xl p-6 animate-pop-in flex flex-col max-h-[85vh]">
+            <button onclick="closeMyBoxesModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="flex items-center gap-3 mb-4">
+                <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                    <i data-lucide="package-open" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white leading-tight">Kotak Saya</h3>
+                    <p class="text-xs text-slate-400">Daftar kotak yang berhasil kamu buka</p>
+                </div>
+            </div>
+
+            <div id="my-boxes-empty" class="py-10 text-center text-slate-400">
+                <i data-lucide="gift" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
+                <p class="text-sm">Kamu belum membuka kotak apa pun.</p>
+            </div>
+
+            <div id="my-boxes-list" class="hidden space-y-2.5 overflow-y-auto pr-1 flex-1">
+                <!-- Daftar kotak milik pemain dirender oleh JS -->
+            </div>
+
+            <button onclick="closeMyBoxesModal()" class="mt-5 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+                Tutup
+            </button>
+        </div>
+    </div>
 
     <!-- ================= MODAL HASIL BUKA KOTAK ================= -->
     <div id="reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
@@ -435,6 +505,14 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-start-game" onclick="adminStartGame()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 transition flex items-center gap-1.5">
+                    <i data-lucide="play" class="w-4 h-4"></i>
+                    <span>Mulai Game</span>
+                </button>
+                <button id="btn-next-turn" onclick="adminNextTurn()" class="hidden px-3 py-2 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/40 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1.5">
+                    <i data-lucide="skip-forward" class="w-4 h-4"></i>
+                    <span>Giliran Berikutnya</span>
+                </button>
                 <button id="btn-toggle-lock" onclick="toggleRoomLock()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5">
                     <i data-lucide="pause-circle" class="w-4 h-4"></i>
                     <span>Kunci Giliran</span>
@@ -689,8 +767,6 @@
         // ==========================================
         // INISIALISASI FIREBASE
         // ==========================================
-        // Jika kamu meng-upload file ini ke hosting luar (Netlify/Vercel/GitHub Pages),
-        // isi objek di bawah dengan konfigurasi dari Firebase Console milikmu.
         const MANUAL_FIREBASE_CONFIG = {
             apiKey: "AIzaSyCZeNxhibdHPCXhLqADwX92mEt12CqVq6A",
             authDomain: "mystery-game-f6090.firebaseapp.com",
@@ -717,17 +793,29 @@
         let boxes = buildDefaultBoxes(20);
         let onlinePlayers = [];
         let isLocked = false;
+        let isStarted = false;
+        let turnOrder = [];
+        let currentTurnIndex = 0;
         let adminPin = '1234';
         let lastOpenedTimestamp = 0;
         let soundEnabled = true;
         let audioCtx = null;
+        let historyFilter = 'all';
+
+        function getCurrentTurnPlayer() {
+            if (!isStarted || !Array.isArray(turnOrder) || turnOrder.length === 0) return '';
+            const safeIdx = currentTurnIndex % turnOrder.length;
+            return turnOrder[safeIdx] || '';
+        }
+
         async function joinRoom(name, code, registerAsPlayer = true) {
+            playerName = name.trim();
+            roomCode = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'CDIPARTY';
+
             if (registerAsPlayer) {
-                playerName = name.trim();
                 document.getElementById('header-player-name').textContent = playerName;
                 document.getElementById('lobby-overlay').classList.add('hidden');
             }
-            roomCode = code.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '') || 'CDIPARTY';
 
             document.getElementById('header-room-code').textContent = roomCode;
             document.getElementById('admin-room-badge').textContent = roomCode;
@@ -741,7 +829,6 @@
                 return;
             }
 
-            // Pastikan dokumen room ada
             const roomRef = getRoomDocRef(roomCode);
             try {
                 const snap = await getDoc(roomRef);
@@ -749,6 +836,9 @@
                     await setDoc(roomRef, {
                         boxes: buildDefaultBoxes(20),
                         isLocked: false,
+                        isStarted: false,
+                        turnOrder: [],
+                        currentTurnIndex: 0,
                         adminPin: '1234',
                         lastReveal: null,
                         updatedAt: Date.now()
@@ -758,7 +848,6 @@
                 console.error('Error checking room:', e);
             }
 
-            // Daftarkan pemain ke koleksi players hanya jika bukan mode monitor admin murni
             if (registerAsPlayer) {
                 try {
                     const pRef = doc(db, 'artifacts', appId, 'public', 'data', `misteri_players_${roomCode}`, currentUser.uid);
@@ -772,19 +861,19 @@
                 }
             }
 
-            // Unsubscribe listener sebelumnya jika ada
             if (unsubscribeRoom) unsubscribeRoom();
             if (unsubscribePlayers) unsubscribePlayers();
 
-            // Dengarkan perubahan room secara real-time
             unsubscribeRoom = onSnapshot(roomRef, (docSnap) => {
                 if (!docSnap.exists()) return;
                 const data = docSnap.data();
                 boxes = Array.isArray(data.boxes) ? data.boxes : buildDefaultBoxes(20);
                 isLocked = Boolean(data.isLocked);
+                isStarted = Boolean(data.isStarted);
+                turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
+                currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
                 adminPin = data.adminPin || '1234';
 
-                // Efek suara & modal otomatis jika ada kotak baru yang dibuka oleh siapapun
                 if (data.lastReveal && data.lastReveal.timestamp > lastOpenedTimestamp) {
                     const isFirstLoad = lastOpenedTimestamp === 0;
                     lastOpenedTimestamp = data.lastReveal.timestamp;
@@ -807,7 +896,6 @@
                 showToast('Koneksi live terganggu', 'warn');
             });
 
-            // Dengarkan daftar pemain online
             unsubscribePlayers = onSnapshot(getPlayersColRef(roomCode), (colSnap) => {
                 const players = [];
                 colSnap.forEach(d => players.push(d.data()));
@@ -867,9 +955,6 @@
             }
         }
 
-        // ==========================================
-        // SINKRONISASI RUANGAN & PEMAIN
-        // ==========================================
         function getRoomDocRef(code) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'misteri_rooms', code);
         }
@@ -898,7 +983,7 @@
         }
 
         // ==========================================
-        // WEB AUDIO API (Suara Tanpa File Eksternal)
+        // WEB AUDIO API
         // ==========================================
         function getAudioCtx() {
             if (!audioCtx) {
@@ -1044,13 +1129,43 @@
             renderBoxes();
             renderHistory();
             updateStats();
+            updateTurnUI();
             const banner = document.getElementById('locked-banner');
             if (isLocked) {
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
             }
+            const waitBanner = document.getElementById('waiting-start-banner');
+            if (waitBanner) {
+                if (!isStarted) {
+                    waitBanner.classList.remove('hidden');
+                } else {
+                    waitBanner.classList.add('hidden');
+                }
+            }
             lucide.createIcons();
+        }
+
+        function updateTurnUI() {
+            const nameEl = document.getElementById('current-turn-name');
+            const cardEl = document.getElementById('turn-info-card');
+            if (!nameEl || !cardEl) return;
+
+            if (!isStarted) {
+                nameEl.textContent = 'Menunggu Start...';
+                nameEl.className = 'text-cyan-300';
+                return;
+            }
+            const turnPlayer = getCurrentTurnPlayer();
+            if (!turnPlayer) {
+                nameEl.textContent = 'Belum ada peserta';
+                nameEl.className = 'text-slate-400';
+                return;
+            }
+            const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
+            nameEl.textContent = isMyTurn ? `${turnPlayer} (Giliranmu!)` : turnPlayer;
+            nameEl.className = isMyTurn ? 'text-emerald-300 animate-pulse' : 'text-amber-300';
         }
 
         function updateStats() {
@@ -1058,7 +1173,30 @@
             document.getElementById('stat-opened').textContent = openedCount;
             document.getElementById('stat-total').textContent = boxes.length;
             document.getElementById('header-box-count').textContent = boxes.length;
+
+            const myBadge = document.getElementById('my-boxes-badge');
+            if (myBadge) {
+                const myCount = playerName
+                    ? boxes.filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase()).length
+                    : 0;
+                myBadge.textContent = myCount;
+            }
         }
+
+        window.setHistoryFilter = function (filter) {
+            historyFilter = filter;
+            document.querySelectorAll('.history-filter-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-filter') === filter;
+                if (isActive) {
+                    btn.classList.add('bg-purple-600', 'border-purple-400', 'text-white');
+                    btn.classList.remove('bg-slate-900/80');
+                } else {
+                    btn.classList.remove('bg-purple-600', 'border-purple-400', 'text-white');
+                    btn.classList.add('bg-slate-900/80');
+                }
+            });
+            renderHistory();
+        };
 
         function renderBoxes() {
             const grid = document.getElementById('boxes-grid');
@@ -1102,17 +1240,29 @@
         function renderHistory() {
             const list = document.getElementById('history-list');
             const empty = document.getElementById('history-empty');
+            const emptyText = document.getElementById('history-empty-text');
             const badge = document.getElementById('history-count-badge');
 
-            const openedBoxes = boxes
+            const allOpened = boxes
                 .filter(b => b.opened)
                 .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
 
-            badge.textContent = `${openedBoxes.length} Entri`;
+            const openedBoxes = historyFilter === 'all'
+                ? allOpened
+                : allOpened.filter(b => b.category === historyFilter);
+
+            badge.textContent = historyFilter === 'all'
+                ? `${allOpened.length} Entri`
+                : `${openedBoxes.length} / ${allOpened.length} Entri`;
 
             if (openedBoxes.length === 0) {
                 empty.classList.remove('hidden');
                 list.classList.add('hidden');
+                if (emptyText) {
+                    emptyText.textContent = allOpened.length === 0
+                        ? 'Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!'
+                        : 'Tidak ada riwayat untuk kategori ini.';
+                }
                 return;
             }
 
@@ -1150,21 +1300,29 @@
             const box = boxes[index];
             if (!box) return;
 
-            // Jika sudah dibuka, cukup tampilkan ulang hasilnya
             if (box.opened) {
                 showRevealModal(box);
                 return;
             }
 
-            // Jika permainan dikunci Admin
             if (isLocked) {
                 showToast('Permainan sedang dijeda oleh Admin!', 'warn');
                 return;
             }
 
-            // Jika belum isi nama
+            if (!isStarted) {
+                showToast('Permainan belum dimulai oleh Admin!', 'warn');
+                return;
+            }
+
             if (!playerName) {
                 openLobby();
+                return;
+            }
+
+            const currentTurnName = getCurrentTurnPlayer();
+            if (currentTurnName && currentTurnName.toLowerCase() !== playerName.toLowerCase()) {
+                showToast(`Bukan giliranmu! Saat ini giliran ${currentTurnName}.`, 'warn');
                 return;
             }
 
@@ -1174,6 +1332,7 @@
                     ? { ...b, opened: true, openedBy: playerName, openedAt: now }
                     : b
             );
+            const nextTurnIndex = turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0;
 
             if (db && currentUser) {
                 try {
@@ -1188,6 +1347,7 @@
                     }
                     await updateDoc(roomRef, {
                         boxes: updatedBoxes,
+                        currentTurnIndex: nextTurnIndex,
                         lastReveal: {
                             boxId: box.id,
                             openedBy: playerName,
@@ -1201,6 +1361,7 @@
                 }
             } else {
                 boxes = updatedBoxes;
+                currentTurnIndex = nextTurnIndex;
                 renderAll();
                 showRevealModal(boxes[index]);
             }
@@ -1244,6 +1405,54 @@
             document.getElementById('lobby-overlay').classList.remove('hidden');
         };
 
+        window.openMyBoxesModal = function () {
+            const modal = document.getElementById('my-boxes-modal');
+            const list = document.getElementById('my-boxes-list');
+            const empty = document.getElementById('my-boxes-empty');
+
+            const myBoxes = playerName
+                ? boxes
+                    .filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase())
+                    .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0))
+                : [];
+
+            if (myBoxes.length === 0) {
+                empty.classList.remove('hidden');
+                list.classList.add('hidden');
+            } else {
+                empty.classList.add('hidden');
+                list.classList.remove('hidden');
+                list.innerHTML = myBoxes.map(box => {
+                    const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
+                    return `
+                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-900/80 border ${cat.cardBorder}">
+                            <div class="w-11 h-11 rounded-xl ${cat.iconBg} flex items-center justify-center text-2xl shrink-0">
+                                ${cat.emoji}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-2 mb-0.5">
+                                    <span class="text-xs font-bold text-amber-300">Kotak #${box.id}</span>
+                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${cat.badgeClass}">${cat.label}</span>
+                                </div>
+                                <div class="text-sm font-bold text-white">${escapeHtml(box.title)}</div>
+                                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(box.desc)}</div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeMyBoxesModal = function () {
+            const modal = document.getElementById('my-boxes-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
         // ==========================================
         // PANEL ADMIN & KEAMANAN PIN
         // ==========================================
@@ -1281,7 +1490,6 @@
             renderSettingsList();
             renderAdminMonitor();
             switchAdminTab('monitor');
-            // Jika admin masuk langsung dari lobby/URL tanpa daftar pemain, otomatis pantau room
             if (!unsubscribeRoom) {
                 const targetRoom = document.getElementById('join-room').value.trim() || roomCode;
                 joinRoom('Admin', targetRoom, false);
@@ -1295,39 +1503,106 @@
             view.classList.remove('flex');
         };
 
+        window.toggleRoomLock = async function () {
+            isLocked = !isLocked;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        isLocked,
+                        updatedAt: Date.now()
+                    });
+                } catch (e) {
+                    console.error('Error toggling lock:', e);
+                }
+            }
+            updateAdminLockUI();
+            renderAll();
+            showToast(isLocked ? 'Giliran permainan dikunci sementara' : 'Giliran permainan dibuka kembali!', isLocked ? 'warn' : 'success');
+        };
+
         function updateAdminLockUI() {
             const btn = document.getElementById('btn-toggle-lock');
-            if (!btn) return;
-            if (isLocked) {
-                btn.className = 'px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition flex items-center gap-1.5';
-                btn.innerHTML = '<i data-lucide="play-circle" class="w-4 h-4"></i><span>Buka Giliran</span>';
-            } else {
-                btn.className = 'px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5';
-                btn.innerHTML = '<i data-lucide="pause-circle" class="w-4 h-4"></i><span>Kunci Giliran</span>';
+            if (btn) {
+                if (isLocked) {
+                    btn.className = 'px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition flex items-center gap-1.5';
+                    btn.innerHTML = '<i data-lucide="play-circle" class="w-4 h-4"></i><span>Buka Giliran</span>';
+                } else {
+                    btn.className = 'px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5';
+                    btn.innerHTML = '<i data-lucide="pause-circle" class="w-4 h-4"></i><span>Kunci Giliran</span>';
+                }
+            }
+            const startBtn = document.getElementById('btn-start-game');
+            const nextBtn = document.getElementById('btn-next-turn');
+            if (startBtn) {
+                if (isStarted) {
+                    startBtn.className = 'px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold transition flex items-center gap-1.5';
+                    startBtn.innerHTML = '<i data-lucide="square" class="w-4 h-4"></i><span>Stop Game</span>';
+                } else {
+                    startBtn.className = 'px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 transition flex items-center gap-1.5';
+                    startBtn.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Mulai Game</span>';
+                }
+            }
+            if (nextBtn) {
+                if (isStarted) {
+                    nextBtn.classList.remove('hidden');
+                } else {
+                    nextBtn.classList.add('hidden');
+                }
             }
             lucide.createIcons();
         }
 
-        window.switchAdminTab = function (tab) {
-            const monitorTab = document.getElementById('admin-tab-monitor');
-            const settingsTab = document.getElementById('admin-tab-settings');
-            const btnMonitor = document.getElementById('tab-btn-monitor');
-            const btnSettings = document.getElementById('tab-btn-settings');
-
-            if (tab === 'monitor') {
-                monitorTab.classList.remove('hidden');
-                settingsTab.classList.add('hidden');
-                btnMonitor.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
-                btnSettings.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
-                renderAdminMonitor();
+        window.adminStartGame = async function () {
+            if (!isStarted) {
+                const names = onlinePlayers.map(p => p.name).filter(Boolean);
+                if (names.length === 0) {
+                    showToast('Belum ada peserta online untuk memulai game!', 'warn');
+                    return;
+                }
+                // Acak urutan giliran saat start
+                const shuffled = [...names];
+                for (let i = shuffled.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+                }
+                isStarted = true;
+                turnOrder = shuffled;
+                currentTurnIndex = 0;
+                if (db && currentUser) {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        isStarted: true,
+                        turnOrder: shuffled,
+                        currentTurnIndex: 0,
+                        updatedAt: Date.now()
+                    });
+                }
+                showToast(`Game dimulai! Giliran pertama: ${shuffled[0]}`, 'success');
             } else {
-                monitorTab.classList.add('hidden');
-                settingsTab.classList.remove('hidden');
-                btnSettings.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
-                btnMonitor.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
-                renderSettingsList();
+                isStarted = false;
+                if (db && currentUser) {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        isStarted: false,
+                        updatedAt: Date.now()
+                    });
+                }
+                showToast('Game dihentikan sementara oleh Admin.', 'info');
             }
-            lucide.createIcons();
+            updateAdminLockUI();
+            renderAll();
+        };
+
+        window.adminNextTurn = async function () {
+            if (!isStarted || turnOrder.length === 0) return;
+            const nextIdx = (currentTurnIndex + 1) % turnOrder.length;
+            currentTurnIndex = nextIdx;
+            if (db && currentUser) {
+                await updateDoc(getRoomDocRef(roomCode), {
+                    currentTurnIndex: nextIdx,
+                    updatedAt: Date.now()
+                });
+            }
+            renderAll();
+            showToast(`Giliran berpindah ke ${turnOrder[nextIdx]}`, 'info');
         };
 
         window.adminSwitchRoom = async function () {
@@ -1344,7 +1619,6 @@
             const openedBoxes = boxes.filter(b => b.opened);
             const remainingBoxes = boxes.length - openedBoxes.length;
 
-            // Gabungkan semua nama pemain yang online maupun yang sudah membuka kotak
             const nameSet = new Set();
             onlinePlayers.forEach(p => { if (p.name) nameSet.add(p.name); });
             openedBoxes.forEach(b => { if (b.openedBy) nameSet.add(b.openedBy); });
@@ -1465,14 +1739,21 @@
         window.adminResetAllBoxes = async function () {
             const updated = boxes.map(b => ({ ...b, opened: false, openedBy: '', openedAt: 0 }));
             boxes = updated;
+            isStarted = false;
+            turnOrder = [];
+            currentTurnIndex = 0;
             if (db && currentUser) {
                 await updateDoc(getRoomDocRef(roomCode), {
                     boxes: updated,
+                    isStarted: false,
+                    turnOrder: [],
+                    currentTurnIndex: 0,
                     lastReveal: null,
                     updatedAt: Date.now()
                 });
             }
             closeResetModal();
+            updateAdminLockUI();
             renderAll();
             showToast('Seluruh kotak & riwayat ruangan berhasil direset!', 'success');
         };
