@@ -198,18 +198,6 @@
     <!-- Canvas untuk Efek Confetti -->
     <canvas id="confetti-canvas"></canvas>
 
-    <!-- Layer Reaksi Emoji Live -->
-    <div id="emoji-float-layer" class="fixed inset-0 pointer-events-none z-[100] overflow-hidden"></div>
-
-    <!-- Bar Reaksi Emoji Melayang (Untuk Peserta) -->
-    <div id="emoji-reaction-bar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#120b2c]/90 border border-purple-500/40 backdrop-blur-md shadow-2xl">
-        <button type="button" onclick="sendReaction('😂')" class="w-9 h-9 rounded-full hover:bg-white/10 active:scale-125 transition text-lg flex items-center justify-center" title="Ketawa">😂</button>
-        <button type="button" onclick="sendReaction('🔥')" class="w-9 h-9 rounded-full hover:bg-white/10 active:scale-125 transition text-lg flex items-center justify-center" title="Keren">🔥</button>
-        <button type="button" onclick="sendReaction('👏')" class="w-9 h-9 rounded-full hover:bg-white/10 active:scale-125 transition text-lg flex items-center justify-center" title="Tepuk Tangan">👏</button>
-        <button type="button" onclick="sendReaction('😭')" class="w-9 h-9 rounded-full hover:bg-white/10 active:scale-125 transition text-lg flex items-center justify-center" title="Sedih / Zonk">😭</button>
-        <button type="button" onclick="sendReaction('🤯')" class="w-9 h-9 rounded-full hover:bg-white/10 active:scale-125 transition text-lg flex items-center justify-center" title="Kaget">🤯</button>
-    </div>
-
     <!-- Notifikasi Toast (Pengganti alert) -->
     <div id="toast-container" class="fixed top-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
@@ -1030,7 +1018,6 @@
         let turnTimerInterval = null;
 
         let lastRevealTimestamp = 0;
-        let lastReactionTimestamp = 0;
         let soundEnabled = true;
         let audioCtx = null;
         let currentAudio = null;
@@ -1193,14 +1180,6 @@
                         if (!isFirstLoad) {
                             const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
                             if (revealedBox) playDrumrollThenReveal(revealedBox);
-                        }
-                    }
-
-                    if (data.lastReaction && data.lastReaction.timestamp && data.lastReaction.timestamp > lastReactionTimestamp) {
-                        const isFirstLoad = lastReactionTimestamp === 0;
-                        lastReactionTimestamp = data.lastReaction.timestamp;
-                        if (!isFirstLoad && data.lastReaction.emoji) {
-                            spawnFloatingEmoji(data.lastReaction.emoji);
                         }
                     }
 
@@ -2297,7 +2276,6 @@
                         currentTurnIndex: 0,
                         turnStartedAt: 0,
                         lastReveal: null,
-                        lastReaction: null,
                         updatedAt: Date.now()
                     });
                 } catch (e) {}
@@ -2630,28 +2608,6 @@
                 showRevealModal(box);
             }, 1500);
         }
-
-        function spawnFloatingEmoji(emoji) {
-            const layer = document.getElementById('emoji-float-layer');
-            if (!layer) return;
-            const el = document.createElement('div');
-            el.className = 'flying-emoji';
-            el.textContent = emoji;
-            el.style.left = `${10 + Math.random() * 80}%`;
-            layer.appendChild(el);
-            setTimeout(() => el.remove(), 2900);
-        }
-
-        window.sendReaction = async function (emoji) {
-            spawnFloatingEmoji(emoji);
-            if (db && currentUser) {
-                try {
-                    await updateDoc(getRoomDocRef(roomCode), {
-                        lastReaction: { emoji, timestamp: Date.now() }
-                    });
-                } catch (e) {}
-            }
-        };
 
         function fireConfetti(isBig = true) {
             const canvas = document.getElementById('confetti-canvas');
