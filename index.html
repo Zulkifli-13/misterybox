@@ -498,6 +498,27 @@
         </div>
     </div>
 
+    <!-- ================= MODAL POPUP INFO GILIRAN (PESERTA & ADMIN) ================= -->
+    <div id="turn-popup-modal" class="fixed inset-0 z-[76] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#110a29] border-2 border-emerald-400/60 shadow-[0_0_50px_rgba(16,185,129,0.35)] p-6 text-center animate-pop-in">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 flex items-center justify-center text-3xl">
+                🎯
+            </div>
+            <div id="turn-popup-subtitle" class="inline-block px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold uppercase tracking-wider mb-2">
+                GILIRAN BERIKUTNYA
+            </div>
+            <h3 id="turn-popup-name" class="font-game text-2xl sm:text-3xl text-amber-300 mb-2 leading-tight">
+                -
+            </h3>
+            <p id="turn-popup-desc" class="text-xs sm:text-sm text-slate-300 mb-4">
+                Waktu memilih: <strong class="text-cyan-300">30 detik</strong>
+            </p>
+            <button type="button" onclick="closeTurnPopup()" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm transition">
+                Siap!
+            </button>
+        </div>
+    </div>
+
     <!-- ================= MODAL LOGIN PIN ADMIN ================= -->
     <div id="pin-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
         <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
@@ -584,7 +605,7 @@
                         <i data-lucide="activity" class="w-4 h-4"></i> Monitoring Peserta
                     </button>
                     <button id="tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
-                        <i data-lucide="edit-3" class="w-4 h-4"></i> Edit Kotak & PIN
+                        <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan
                     </button>
                 </div>
                 <div class="flex items-center gap-2 text-xs">
@@ -772,68 +793,64 @@
                     </div>
                 </div>
 
-                <!-- Daftar Edit Isi Kotak -->
-                <div>
-                    <!-- Import Excel / CSV & Download Template -->
-                    <div class="mb-4 p-4 rounded-2xl bg-slate-900/60 border border-emerald-500/25 flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i>
-                                Import Isi Kotak dari Excel / CSV
-                            </h4>
-                            <p class="text-xs text-slate-400">Kolom yang didukung: <code class="text-cyan-300">kategori</code> (hadiah/zonk/tantangan/takdir), <code class="text-cyan-300">judul</code>, <code class="text-cyan-300">deskripsi</code>.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="adminDownloadTemplate('xlsx')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Template Excel
-                            </button>
-                            <button type="button" onclick="adminDownloadTemplate('csv')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Template CSV
-                            </button>
-                            <label class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
-                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Excel/CSV
-                                <input type="file" accept=".xlsx,.xls,.csv" onchange="adminHandleExcelUpload(event)" class="hidden">
-                            </label>
-                        </div>
+                <!-- Pengaturan Durasi Memilih (Custom Detik) -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Durasi Memilih per Giliran</h4>
+                        <p class="text-xs text-slate-400">Atur batas waktu memilih kotak (5 sampai 300 detik).</p>
                     </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-                        <h4 class="text-sm font-bold text-white">Daftar Isi Kotak</h4>
-                        <button type="button" onclick="adminSaveBoxes()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
-                            <i data-lucide="save" class="w-4 h-4"></i> Simpan & Sinkronkan Semua
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="adminSaveTurnDuration(15)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">15s</button>
+                        <button type="button" onclick="adminSaveTurnDuration(30)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">30s</button>
+                        <button type="button" onclick="adminSaveTurnDuration(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">60s</button>
+                        <input id="admin-turn-duration-input" type="number" min="5" max="300" value="30"
+                            class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-amber-500/40 text-center text-sm font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button type="button" onclick="adminSaveTurnDuration()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
+                            Simpan Durasi
                         </button>
                     </div>
+                </div>
 
-                    <div id="settings-list" class="space-y-2.5">
-                        <!-- Daftar edit kotak dirender oleh JS -->
+                <!-- Import / Template Excel & CSV + Simpan Semua Kotak -->
+                <div class="p-4 rounded-2xl bg-slate-900/60 border border-purple-500/25 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h4 class="text-sm font-bold text-white">Import / Export Daftar Isi Kotak</h4>
+                        <p class="text-xs text-slate-400">Gunakan template Excel/CSV untuk mengisi kotak dengan cepat.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="adminDownloadTemplate('xlsx')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">
+                            Template Excel
+                        </button>
+                        <button type="button" onclick="adminDownloadTemplate('csv')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">
+                            Template CSV
+                        </button>
+                        <label class="px-3 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition cursor-pointer">
+                            Upload Excel/CSV
+                            <input type="file" accept=".xlsx,.xls,.csv" onchange="adminHandleExcelUpload(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="adminSaveBoxes()" class="px-4 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
+                            Simpan Semua Kotak
+                        </button>
                     </div>
                 </div>
+
+                <!-- Daftar Edit Kotak -->
+                <div id="settings-list" class="space-y-2.5"></div>
             </div>
         </div>
     </div>
 
-    <!-- ================= MODAL QR CODE UNDANGAN ================= -->
-    <div id="qr-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#110a29] border-2 border-emerald-400/50 shadow-2xl p-6 text-center animate-pop-in">
-            <button onclick="closeQrModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
-                <i data-lucide="x" class="w-5 h-5"></i>
-            </button>
-
-            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center">
-                <i data-lucide="qr-code" class="w-6 h-6"></i>
-            </div>
-            <h3 class="text-lg font-bold text-white mb-1">Scan untuk Bergabung</h3>
-            <p class="text-xs text-slate-400 mb-4">
-                Room: <strong id="qr-room-label" class="text-amber-300 tracking-wider">CDI</strong>
-            </p>
-
-            <div class="mx-auto mb-4 p-3 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg">
+    <!-- ================= MODAL QR CODE ================= -->
+    <div id="qr-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-emerald-500/40 p-6 text-center shadow-2xl animate-pop-in">
+            <h3 class="text-lg font-bold text-white mb-1">QR Code Undangan</h3>
+            <p class="text-xs text-slate-400 mb-4">Scan untuk langsung bergabung ke room <strong id="qr-room-label" class="text-amber-300">CDI</strong></p>
+            <div class="p-3 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg mb-4">
                 <div id="qr-code-container"></div>
             </div>
-
             <div class="flex gap-2">
-                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center justify-center gap-1.5">
-                    <i data-lucide="copy" class="w-4 h-4"></i> Salin Link
+                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition">
+                    Salin Link
                 </button>
                 <button type="button" onclick="closeQrModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
                     Tutup
@@ -842,74 +859,66 @@
         </div>
     </div>
 
-    <!-- ================= MODAL KONFIRMASI RESET ROOM ================= -->
-    <div id="reset-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/50 p-6 text-center shadow-2xl animate-pop-in">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center">
-                <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white mb-1">Reset Room & Peserta?</h3>
-            <p class="text-xs text-slate-400 mb-5">Semua kotak akan ditutup kembali, riwayat dikosongkan, dan seluruh peserta online akan dihapus dari room ini.</p>
-            <div class="flex gap-2.5">
-                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
-                    Batal
-                </button>
-                <button type="button" onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold shadow-lg shadow-rose-600/30 transition">
-                    Ya, Reset!
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- ================= MODAL TUKAR NASIB / KOTAK (ADMIN) ================= -->
-    <div id="swap-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="w-full max-w-md rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
-                <i data-lucide="arrow-left-right" class="w-7 h-7"></i>
-            </div>
-            <h3 class="text-xl font-bold text-white mb-1">Tukar Nasib / Kotak</h3>
+    <!-- ================= MODAL TUKAR NASIB (SWAP KOTAK) ================= -->
+    <div id="swap-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 shadow-2xl animate-pop-in">
+            <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
+                <i data-lucide="arrow-left-right" class="w-5 h-5 text-purple-400"></i>
+                Tukar Nasib Kotak
+            </h3>
             <p class="text-xs text-slate-400 mb-4">Pilih 2 kotak yang sudah dibuka untuk menukar pemiliknya secara live.</p>
-            <div class="space-y-3 text-left">
+            <div class="space-y-3 mb-5">
                 <div>
-                    <label for="swap-box-a" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Kotak Pertama</label>
-                    <select id="swap-box-a" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></select>
+                    <label for="swap-box-a" class="block text-xs font-bold text-slate-300 mb-1">Kotak Pertama (A)</label>
+                    <select id="swap-box-a" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
                 </div>
                 <div>
-                    <label for="swap-box-b" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1">Kotak Kedua</label>
-                    <select id="swap-box-b" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-xs text-white focus:outline-none focus:ring-2 focus:ring-cyan-400"></select>
+                    <label for="swap-box-b" class="block text-xs font-bold text-slate-300 mb-1">Kotak Kedua (B)</label>
+                    <select id="swap-box-b" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
                 </div>
             </div>
-            <div class="flex gap-2.5 mt-5">
-                <button type="button" onclick="closeSwapModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeSwapModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
                     Batal
                 </button>
-                <button type="button" onclick="adminSwapBoxes()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold shadow-lg shadow-purple-600/30 transition">
+                <button type="button" onclick="adminSwapBoxes()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm transition">
                     Tukar Sekarang
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ================= MODAL BUAT ROOM BARU (MANUAL / AUTO) ================= -->
-    <div id="new-room-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-cyan-500/40 p-6 text-center shadow-2xl animate-pop-in">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center">
-                <i data-lucide="plus-circle" class="w-7 h-7"></i>
+    <!-- ================= MODAL KONFIRMASI RESET ================= -->
+    <div id="reset-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/50 p-6 text-center shadow-2xl animate-pop-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center">
+                <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
             </div>
-            <h3 class="text-xl font-bold text-white mb-1">Buat Room Baru</h3>
-            <p class="text-xs text-slate-400 mb-4">Ketik kode ruangan secara manual atau buat otomatis.</p>
-            <form id="new-room-form" class="space-y-4 text-left">
-                <div>
-                    <label for="new-room-code-input" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
-                        Kode Ruangan
-                    </label>
-                    <div class="flex gap-2">
-                        <input id="new-room-code-input" type="text" maxlength="16" placeholder="Contoh: SERU2026"
-                            class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-amber-300 font-bold uppercase tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                        <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-cyan-300 text-xs font-bold transition flex items-center gap-1 shrink-0" title="Acak Kode Otomatis">
-                            <i data-lucide="dices" class="w-4 h-4"></i> Auto
-                        </button>
-                    </div>
+            <h3 class="text-lg font-bold text-white mb-1">Reset Room?</h3>
+            <p class="text-xs text-slate-400 mb-5">Semua kotak akan ditutup kembali dan daftar peserta online di room ini akan dibersihkan.</p>
+            <div class="flex gap-2.5">
+                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                    Batal
+                </button>
+                <button type="button" onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition">
+                    Ya, Reset!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL BUAT ROOM BARU ================= -->
+    <div id="new-room-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-cyan-500/40 p-6 shadow-2xl animate-pop-in">
+            <h3 class="text-lg font-bold text-white mb-1">Buat Room Baru</h3>
+            <p class="text-xs text-slate-400 mb-4">Masukkan kode room baru atau biarkan kosong untuk kode acak otomatis.</p>
+            <form id="new-room-form" class="space-y-4">
+                <div class="flex gap-2">
+                    <input id="new-room-code-input" type="text" maxlength="16" placeholder="Contoh: SERU2025"
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-amber-300 font-bold uppercase tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                    <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-cyan-300 transition">
+                        Acak
+                    </button>
                 </div>
                 <div class="flex gap-2.5 pt-1">
                     <button type="button" onclick="closeNewRoomModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
@@ -1040,11 +1049,13 @@
         let maxRounds = 1;
         let totalTurnsTaken = 0;
         let turnSecondsLeft = 30;
-        const TURN_DURATION_SEC = 30;
+        let turnDurationSec = 30;
         let turnTimerInterval = null;
 
         let lastRevealTimestamp = 0;
         let hasLoadedRoomSnapshot = false;
+        let lastAnnouncedTurnKey = '';
+        let turnPopupTimeout = null;
         let soundEnabled = true;
         let audioCtx = null;
         let currentAudio = null;
@@ -1163,6 +1174,7 @@
                         turnOrder: [],
                         currentTurnIndex: 0,
                         maxRounds: 1,
+                        turnDurationSec: 30,
                         totalTurnsTaken: 0,
                         turnStartedAt: 0,
                         createdAt: Date.now(),
@@ -1188,6 +1200,7 @@
                     turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
                     currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
                     maxRounds = typeof data.maxRounds === 'number' ? data.maxRounds : 1;
+                    turnDurationSec = typeof data.turnDurationSec === 'number' ? data.turnDurationSec : 30;
                     totalTurnsTaken = typeof data.totalTurnsTaken === 'number' ? data.totalTurnsTaken : 0;
 
                     if (isStarted && !isLocked && data.turnStartedAt) {
@@ -1338,6 +1351,11 @@
                         ? `Giliran ke-${totalTurnsTaken + 1} dari ${maxTotal}`
                         : `Giliran ke-${totalTurnsTaken + 1}`;
                 }
+                const turnKey = `${turnPlayer}|${totalTurnsTaken}|${currentTurnIndex}`;
+                if (hasLoadedRoomSnapshot && turnKey !== lastAnnouncedTurnKey) {
+                    lastAnnouncedTurnKey = turnKey;
+                    showTurnPopup(turnPlayer);
+                }
                 if (cardEl) {
                     const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
                     cardEl.className = isMyTurn
@@ -1351,31 +1369,69 @@
             }
         }
 
+        function showTurnPopup(turnPlayer) {
+            const modal = document.getElementById('turn-popup-modal');
+            const subEl = document.getElementById('turn-popup-subtitle');
+            const nameEl = document.getElementById('turn-popup-name');
+            const descEl = document.getElementById('turn-popup-desc');
+            if (!modal || !nameEl) return;
+
+            const isMe = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
+            if (subEl) subEl.textContent = isMe ? 'SEKARANG GILIRANMU!' : 'GILIRAN BERIKUTNYA';
+            nameEl.textContent = isMe ? `${turnPlayer} (Kamu!)` : turnPlayer;
+            if (descEl) {
+                descEl.innerHTML = isMe
+                    ? `Segera pilih 1 kotak misteri! Waktu memilih: <strong class="text-amber-300">${turnDurationSec} detik</strong>`
+                    : `Menunggu ${escapeHtml(turnPlayer)} memilih kotak (<strong class="text-cyan-300">${turnDurationSec} detik</strong>).`;
+            }
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (turnPopupTimeout) clearTimeout(turnPopupTimeout);
+            turnPopupTimeout = setTimeout(() => {
+                window.closeTurnPopup();
+            }, 3500);
+        }
+
+        window.closeTurnPopup = function () {
+            if (turnPopupTimeout) {
+                clearTimeout(turnPopupTimeout);
+                turnPopupTimeout = null;
+            }
+            const modal = document.getElementById('turn-popup-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
         function renderBoxes() {
             const grid = document.getElementById('boxes-grid');
             if (!grid) return;
             const turnPlayer = getCurrentTurnPlayer();
-            const isMyTurn = !isStarted || !turnPlayer || (playerName && turnPlayer.toLowerCase() === playerName.toLowerCase());
+            const isMyTurn = isStarted && turnPlayer && playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
 
             grid.innerHTML = boxes.map((box, idx) => {
                 const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
                 if (box.opened) {
                     return `
-                        <button type="button" onclick="handleBoxClick(${idx})" class="mystery-box opened w-full aspect-square rounded-2xl text-left focus:outline-none">
-                            <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center gap-1.5">
+                        <button type="button" onclick="showRevealModal(boxes[${idx}])" class="mystery-box opened w-full aspect-square rounded-2xl text-left focus:outline-none">
+                            <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center gap-1">
                                 <span class="text-2xl sm:text-3xl">${cat.emoji}</span>
-                                <span class="text-[11px] sm:text-xs font-bold text-slate-300 line-clamp-2 leading-tight">${escapeHtml(box.title)}</span>
-                                <span class="px-2 py-0.5 rounded-full bg-slate-800/90 text-[10px] font-semibold text-amber-300 truncate max-w-full">#${box.id} • ${escapeHtml(box.openedBy || 'Peserta')}</span>
+                                <span class="text-[10px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">#${box.id}</span>
+                                <span class="text-[10px] sm:text-xs font-bold text-slate-200 line-clamp-1">${escapeHtml(box.title)}</span>
+                                <span class="text-[9px] sm:text-[10px] text-cyan-300 truncate max-w-full">${escapeHtml(box.openedBy || '-')}</span>
                             </div>
                         </button>
                     `;
                 }
-                const lockedClass = (isLocked || !isStarted || !isMyTurn) ? 'locked' : '';
+                const lockedClass = (!isStarted || isLocked || !isMyTurn) ? 'locked' : 'cursor-pointer';
                 return `
                     <button type="button" onclick="handleBoxClick(${idx})" class="mystery-box ${lockedClass} w-full aspect-square rounded-2xl focus:outline-none">
-                        <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center">
-                            <span class="font-game text-3xl sm:text-4xl text-gold-gradient drop-shadow-lg">${box.id}</span>
-                            <span class="mt-1 text-[10px] font-bold uppercase tracking-widest text-purple-200/80">Misteri</span>
+                        <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center relative">
+                            <span class="font-game text-2xl sm:text-4xl text-gold-gradient drop-shadow-md">${box.id}</span>
+                            <span class="mt-1 text-[10px] sm:text-xs font-bold text-purple-200/80 uppercase tracking-widest">Misteri</span>
                         </div>
                     </button>
                 `;
@@ -1385,20 +1441,21 @@
         window.setHistoryFilter = function (filter) {
             historyFilter = filter;
             document.querySelectorAll('.history-filter-btn').forEach(btn => {
-                const active = btn.getAttribute('data-filter') === filter;
-                btn.className = active
-                    ? 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-purple-600 border-purple-400 text-white'
-                    : 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-purple-500/30 text-slate-300 hover:bg-purple-500/20';
+                const isActive = btn.getAttribute('data-filter') === filter;
+                if (isActive) {
+                    btn.className = 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-purple-600 border-purple-400 text-white';
+                } else {
+                    btn.className = 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-purple-500/30 text-slate-300 hover:bg-purple-500/20';
+                }
             });
             renderHistory();
         };
 
         function renderHistory() {
-            const listEl = document.getElementById('history-list');
             const emptyEl = document.getElementById('history-empty');
-            const emptyText = document.getElementById('history-empty-text');
+            const listEl = document.getElementById('history-list');
             const countBadge = document.getElementById('history-count-badge');
-            if (!listEl || !emptyEl) return;
+            if (!emptyEl || !listEl || !countBadge) return;
 
             let opened = boxes
                 .filter(b => b.opened)
@@ -1408,35 +1465,29 @@
                 opened = opened.filter(b => b.category === historyFilter);
             }
 
-            if (countBadge) countBadge.textContent = `${opened.length} Entri`;
+            countBadge.textContent = `${opened.length} Entri`;
 
             if (opened.length === 0) {
                 emptyEl.classList.remove('hidden');
                 listEl.classList.add('hidden');
-                if (emptyText) {
-                    emptyText.textContent = historyFilter === 'all'
-                        ? 'Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!'
-                        : 'Belum ada hasil untuk kategori ini.';
-                }
                 return;
             }
 
             emptyEl.classList.add('hidden');
             listEl.classList.remove('hidden');
-            listEl.innerHTML = opened.map(box => {
-                const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
+            listEl.innerHTML = opened.map(b => {
+                const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
                 return `
-                    <div class="flex items-start gap-3 p-3 rounded-2xl bg-slate-900/80 border ${cat.cardBorder}">
-                        <div class="w-10 h-10 rounded-xl ${cat.iconBg} flex items-center justify-center text-xl shrink-0">
+                    <div class="p-3 rounded-2xl bg-slate-950/70 border ${cat.cardBorder} flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl ${cat.iconBg} border flex items-center justify-center text-xl shrink-0">
                             ${cat.emoji}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-white truncate">${escapeHtml(box.openedBy || 'Peserta')}</span>
-                                <span class="text-[10px] font-bold text-amber-300 shrink-0">#${box.id}</span>
+                                <span class="text-xs font-bold text-white truncate">Kotak #${b.id} • ${escapeHtml(b.title)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cat.badgeClass} shrink-0">${cat.label}</span>
                             </div>
-                            <div class="text-xs font-semibold text-slate-200 truncate">${escapeHtml(box.title)}</div>
-                            <div class="text-[11px] text-slate-400 line-clamp-1">${escapeHtml(box.desc)}</div>
+                            <p class="text-[11px] text-cyan-300 mt-0.5 truncate">Oleh: <strong>${escapeHtml(b.openedBy || '-')}</strong></p>
                         </div>
                     </div>
                 `;
@@ -1445,201 +1496,185 @@
 
         window.handleBoxClick = async function (index) {
             const box = boxes[index];
-            if (!box) return;
-
-            if (box.opened) {
-                showRevealModal(box);
-                return;
-            }
-
-            if (isLocked) {
-                showToast('Permainan sedang dijeda sementara oleh Admin!', 'warn');
-                return;
-            }
-
+            if (!box || box.opened) return;
             if (!isStarted) {
-                showToast('Permainan belum dimulai oleh Admin!', 'warn');
+                showToast('Tunggu Admin menekan tombol Mulai Game ya!', 'warn');
                 return;
             }
-
-            if (!playerName) {
-                openLobby();
+            if (isLocked) {
+                showToast('Permainan sedang dijeda sementara oleh Admin.', 'warn');
                 return;
             }
-
-            const currentTurnName = getCurrentTurnPlayer();
-            if (currentTurnName && currentTurnName.toLowerCase() !== playerName.toLowerCase()) {
-                showToast(`Bukan giliranmu! Saat ini giliran ${currentTurnName}.`, 'warn');
+            const turnPlayer = getCurrentTurnPlayer();
+            if (turnPlayer && playerName && turnPlayer.toLowerCase() !== playerName.toLowerCase()) {
+                showToast(`Sekarang giliran ${turnPlayer}, tunggu giliranmu ya!`, 'warn');
                 return;
             }
 
             const now = Date.now();
-            const lowerTitle = (box.title || '').toLowerCase();
-            const isSwap = box.category === 'takdir' && lowerTitle.includes('tukar nasib');
-            const updatedBoxes = boxes.map((b, i) =>
-                i === index
-                    ? { ...b, opened: true, openedBy: playerName, openedAt: now }
-                    : b
-            );
+            const updatedBox = {
+                ...box,
+                opened: true,
+                openedBy: playerName || 'Peserta',
+                openedAt: now
+            };
+            const updatedBoxes = boxes.map((b, i) => (i === index ? updatedBox : b));
+            boxes = updatedBoxes;
 
             const nextTotalTurns = totalTurnsTaken + 1;
-            const maxTotalTurns = (maxRounds > 0 && turnOrder.length > 0) ? (maxRounds * turnOrder.length) : 0;
-            const reachedLimit = maxTotalTurns > 0 && nextTotalTurns >= maxTotalTurns;
             const nextTurnIndex = turnOrder.length > 0 ? (currentTurnIndex + 1) % turnOrder.length : 0;
+            const maxTotal = (maxRounds > 0 && turnOrder.length > 0) ? (maxRounds * turnOrder.length) : 0;
+            const shouldFinish = maxTotal > 0 && nextTotalTurns >= maxTotal;
+
+            totalTurnsTaken = nextTotalTurns;
+            currentTurnIndex = nextTurnIndex;
+            if (shouldFinish) isStarted = false;
 
             if (db && currentUser) {
                 try {
-                    const roomRef = getRoomDocRef(roomCode);
-                    const snap = await getDoc(roomRef);
-                    if (snap.exists()) {
-                        const latestBoxes = snap.data().boxes || [];
-                        if (latestBoxes[index]?.opened) {
-                            showToast('Wah, kotak ini baru saja dibuka pemain lain!', 'warn');
-                            return;
-                        }
-                    }
-                    await updateDoc(roomRef, {
+                    await updateDoc(getRoomDocRef(roomCode), {
                         boxes: updatedBoxes,
+                        lastReveal: { boxId: updatedBox.id, timestamp: now },
                         currentTurnIndex: nextTurnIndex,
                         totalTurnsTaken: nextTotalTurns,
-                        isStarted: reachedLimit ? false : isStarted,
-                        turnStartedAt: now,
-                        lastReveal: {
-                            boxId: box.id,
-                            openedBy: playerName,
-                            timestamp: now
-                        },
+                        isStarted: !shouldFinish,
+                        turnStartedAt: shouldFinish ? 0 : now,
                         updatedAt: now
                     });
-                    if (isSwap) {
-                        showToast('🔄 Dapat Tukar Nasib! Host bisa langsung menukar kotak melalui tombol Tukar Kotak.', 'info');
-                    } else if (reachedLimit) {
-                        showToast(`🏁 Semua putaran (${maxRounds}x) telah selesai!`, 'success');
-                    }
                 } catch (err) {
-                    console.error('Error opening box:', err);
-                    showToast('Gagal membuka kotak, coba lagi.', 'warn');
+                    console.warn('Gagal update kotak:', err);
+                    playDrumrollThenReveal(updatedBox);
                 }
             } else {
-                boxes = updatedBoxes;
-                currentTurnIndex = nextTurnIndex;
-                totalTurnsTaken = nextTotalTurns;
-                if (reachedLimit) {
-                    isStarted = false;
-                    stopTurnTimer();
-                }
-                renderAll();
-                playDrumrollThenReveal(boxes[index]);
-                if (isSwap) {
-                    showToast('🔄 Dapat Tukar Nasib! Host bisa langsung menukar kotak melalui tombol Tukar Kotak.', 'info');
-                } else if (reachedLimit) {
-                    showToast(`🏁 Semua putaran (${maxRounds}x) telah selesai!`, 'success');
-                }
+                playDrumrollThenReveal(updatedBox);
+                if (!shouldFinish) startTurnTimer(now);
+                else stopTurnTimer();
             }
-        }
 
-        function showRevealModal(box) {
+            if (updatedBox.category === 'takdir' && updatedBox.title.toLowerCase().includes('tukar nasib')) {
+                showToast('Tukar Nasib! Host bisa menukar kotak lewat tombol "Tukar Kotak" di Dashboard Admin.', 'info');
+            }
+            if (shouldFinish) {
+                showToast('Semua putaran telah selesai! Terima kasih sudah bermain!', 'success');
+            }
+
+            renderAll();
+            renderAdminMonitor();
+        };
+
+        window.showRevealModal = function (box) {
+            if (!box) return;
             const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
-
-            document.getElementById('modal-box-number').textContent = box.id;
-            const iconWrap = document.getElementById('modal-icon-wrapper');
-            iconWrap.className = `w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2 ${cat.iconBg}`;
-            iconWrap.textContent = cat.emoji;
-
-            const badge = document.getElementById('modal-category-badge');
-            badge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${cat.badgeClass}`;
-            badge.textContent = cat.label;
-
-            document.getElementById('modal-prize-title').textContent = box.title;
-            document.getElementById('modal-prize-desc').textContent = box.desc;
-            document.getElementById('modal-opener-name').textContent = box.openedBy || 'Peserta';
-
+            const numEl = document.getElementById('modal-box-number');
+            const iconEl = document.getElementById('modal-icon-wrapper');
+            const badgeEl = document.getElementById('modal-category-badge');
+            const titleEl = document.getElementById('modal-prize-title');
+            const descEl = document.getElementById('modal-prize-desc');
+            const openerEl = document.getElementById('modal-opener-name');
             const modal = document.getElementById('reveal-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
 
-            playSoundEffect(box.category);
-            if (box.category === 'hadiah' || box.category === 'takdir') {
+            if (numEl) numEl.textContent = box.id;
+            if (iconEl) {
+                iconEl.className = `w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2 ${cat.iconBg}`;
+                iconEl.textContent = cat.emoji;
+            }
+            if (badgeEl) {
+                badgeEl.className = `inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${cat.badgeClass}`;
+                badgeEl.textContent = cat.label;
+            }
+            if (titleEl) titleEl.textContent = box.title;
+            if (descEl) descEl.textContent = box.desc;
+            if (openerEl) openerEl.textContent = box.openedBy || '-';
+
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+
+            if (box.category === 'hadiah') {
+                playSoundEffect('hadiah');
                 fireConfetti(true);
-            } else if (box.category === 'tantangan') {
+            } else if (box.category === 'zonk') {
+                playSoundEffect('zonk');
+            } else {
+                playSoundEffect(box.category);
                 fireConfetti(false);
             }
-        }
+        };
 
         window.closeRevealModal = function () {
             stopCurrentSound();
             const modal = document.getElementById('reveal-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        window.openLobby = function () {
-            document.getElementById('lobby-overlay').classList.remove('hidden');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         };
 
         window.openMyBoxesModal = function () {
             const modal = document.getElementById('my-boxes-modal');
-            const list = document.getElementById('my-boxes-list');
-            const empty = document.getElementById('my-boxes-empty');
-
-            const myBoxes = playerName
-                ? boxes
-                    .filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase())
-                    .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0))
+            const emptyEl = document.getElementById('my-boxes-empty');
+            const listEl = document.getElementById('my-boxes-list');
+            const mine = playerName
+                ? boxes.filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase())
                 : [];
-
-            if (myBoxes.length === 0) {
-                empty.classList.remove('hidden');
-                list.classList.add('hidden');
+            if (mine.length === 0) {
+                emptyEl?.classList.remove('hidden');
+                listEl?.classList.add('hidden');
             } else {
-                empty.classList.add('hidden');
-                list.classList.remove('hidden');
-                list.innerHTML = myBoxes.map(box => {
-                    const cat = CATEGORIES[box.category] || CATEGORIES.hadiah;
-                    return `
-                        <div class="flex items-start gap-3 p-3.5 rounded-2xl bg-slate-900/80 border ${cat.cardBorder}">
-                            <div class="w-11 h-11 rounded-xl ${cat.iconBg} flex items-center justify-center text-2xl shrink-0">
-                                ${cat.emoji}
-                            </div>
-                            <div class="min-w-0 flex-1">
-                                <div class="flex items-center gap-2 mb-0.5">
-                                    <span class="text-xs font-bold text-amber-300">Kotak #${box.id}</span>
-                                    <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${cat.badgeClass}">${cat.label}</span>
+                emptyEl?.classList.add('hidden');
+                listEl?.classList.remove('hidden');
+                if (listEl) {
+                    listEl.innerHTML = mine.map(b => {
+                        const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
+                        return `
+                            <div class="p-3 rounded-2xl bg-slate-950/70 border ${cat.cardBorder} flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl ${cat.iconBg} border flex items-center justify-center text-xl shrink-0">${cat.emoji}</div>
+                                <div class="min-w-0 flex-1">
+                                    <div class="text-xs font-bold text-white">Kotak #${b.id} • ${escapeHtml(b.title)}</div>
+                                    <div class="text-[11px] text-slate-400 truncate">${escapeHtml(b.desc)}</div>
                                 </div>
-                                <div class="text-sm font-bold text-white">${escapeHtml(box.title)}</div>
-                                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(box.desc)}</div>
                             </div>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
             }
-
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
             lucide.createIcons();
         };
 
         window.closeMyBoxesModal = function () {
             const modal = document.getElementById('my-boxes-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         };
 
-        // ==========================================
-        // PANEL ADMIN & KEAMANAN PIN
-        // ==========================================
+        window.openLobby = function () {
+            document.getElementById('lobby-overlay')?.classList.remove('hidden');
+        };
+
         window.openPinModal = function () {
-            document.getElementById('pin-input').value = '';
             const modal = document.getElementById('pin-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            setTimeout(() => document.getElementById('pin-input').focus(), 100);
+            const input = document.getElementById('pin-input');
+            if (input) input.value = '';
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+                setTimeout(() => input?.focus(), 100);
+            }
         };
 
         window.closePinModal = function () {
             const modal = document.getElementById('pin-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
         };
 
         document.getElementById('pin-form').addEventListener('submit', (e) => {
@@ -1647,61 +1682,20 @@
             const val = document.getElementById('pin-input').value.trim();
             if (val === adminPin) {
                 closePinModal();
-                enterAdminMode();
+                const view = document.getElementById('admin-view');
+                if (view) {
+                    view.classList.remove('hidden');
+                    view.classList.add('flex');
+                }
+                renderAdminMonitor();
+                renderSettingsList();
+                renderAdminInlineQr();
+                updateAdminLockUI();
+                lucide.createIcons();
             } else {
                 showToast('PIN Admin salah!', 'warn');
-                document.getElementById('pin-input').value = '';
             }
         });
-
-        function updateAdminLockUI() {
-            const btnLock = document.getElementById('btn-toggle-lock');
-            if (btnLock) {
-                if (isLocked) {
-                    btnLock.innerHTML = '<i data-lucide="play-circle" class="w-4 h-4"></i><span>Buka Giliran</span>';
-                    btnLock.className = 'px-3 py-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition flex items-center gap-1.5';
-                } else {
-                    btnLock.innerHTML = '<i data-lucide="pause-circle" class="w-4 h-4"></i><span>Kunci Giliran</span>';
-                    btnLock.className = 'px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5';
-                }
-            }
-
-            const btnStart = document.getElementById('btn-start-game');
-            const btnNext = document.getElementById('btn-next-turn');
-            if (btnStart) {
-                if (isStarted) {
-                    btnStart.innerHTML = '<i data-lucide="square" class="w-4 h-4"></i><span>Hentikan</span>';
-                    btnStart.className = 'px-3 py-2 rounded-xl bg-rose-500 hover:bg-rose-400 text-white text-xs font-extrabold shadow-lg shadow-rose-500/25 transition flex items-center gap-1.5';
-                } else {
-                    btnStart.innerHTML = '<i data-lucide="play" class="w-4 h-4"></i><span>Mulai Game</span>';
-                    btnStart.className = 'px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 transition flex items-center gap-1.5';
-                }
-            }
-            if (btnNext) {
-                if (isStarted) {
-                    btnNext.classList.remove('hidden');
-                } else {
-                    btnNext.classList.add('hidden');
-                }
-            }
-            lucide.createIcons();
-        }
-
-        function enterAdminMode() {
-            const view = document.getElementById('admin-view');
-            view.classList.remove('hidden');
-            view.classList.add('flex');
-            updateAdminLockUI();
-            renderSettingsList();
-            renderAdminMonitor();
-            renderAdminInlineQr();
-            switchAdminTab('monitor');
-            if (!unsubscribeRoom) {
-                const targetRoom = document.getElementById('join-room').value.trim() || roomCode;
-                joinRoom('Admin', targetRoom, false);
-            }
-            lucide.createIcons();
-        }
 
         window.exitAdminMode = function () {
             const view = document.getElementById('admin-view');
@@ -1712,186 +1706,127 @@
         };
 
         window.switchAdminTab = function (tab) {
-            const monitorTab = document.getElementById('admin-tab-monitor');
-            const settingsTab = document.getElementById('admin-tab-settings');
-            const btnMonitor = document.getElementById('tab-btn-monitor');
-            const btnSettings = document.getElementById('tab-btn-settings');
-
+            const monTab = document.getElementById('admin-tab-monitor');
+            const setTab = document.getElementById('admin-tab-settings');
+            const monBtn = document.getElementById('tab-btn-monitor');
+            const setBtn = document.getElementById('tab-btn-settings');
             if (tab === 'settings') {
-                if (monitorTab) monitorTab.classList.add('hidden');
-                if (settingsTab) settingsTab.classList.remove('hidden');
-                if (btnSettings) btnSettings.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
-                if (btnMonitor) btnMonitor.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
+                monTab?.classList.add('hidden');
+                setTab?.classList.remove('hidden');
+                monBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
+                setBtn.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
                 renderSettingsList();
             } else {
-                if (settingsTab) settingsTab.classList.add('hidden');
-                if (monitorTab) monitorTab.classList.remove('hidden');
-                if (btnMonitor) btnMonitor.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
-                if (btnSettings) btnSettings.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
+                setTab?.classList.add('hidden');
+                monTab?.classList.remove('hidden');
+                setBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
+                monBtn.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
                 renderAdminMonitor();
             }
             lucide.createIcons();
         };
 
+        function updateAdminLockUI() {
+            const btnStart = document.getElementById('btn-start-game');
+            const btnNext = document.getElementById('btn-next-turn');
+            const btnLock = document.getElementById('btn-toggle-lock');
+            if (btnStart) {
+                btnStart.innerHTML = isStarted
+                    ? '<i data-lucide="square" class="w-4 h-4"></i><span>Stop Game</span>'
+                    : '<i data-lucide="play" class="w-4 h-4"></i><span>Mulai Game</span>';
+            }
+            if (btnNext) {
+                if (isStarted) btnNext.classList.remove('hidden');
+                else btnNext.classList.add('hidden');
+            }
+            if (btnLock) {
+                btnLock.innerHTML = isLocked
+                    ? '<i data-lucide="play-circle" class="w-4 h-4"></i><span>Buka Giliran</span>'
+                    : '<i data-lucide="pause-circle" class="w-4 h-4"></i><span>Kunci Giliran</span>';
+            }
+            lucide.createIcons();
+        }
+
         function renderAdminMonitor() {
-            const openedBoxes = boxes.filter(b => b.opened);
-            const totalOnline = onlinePlayers.length;
-            const totalOpened = openedBoxes.length;
-            const totalLeft = Math.max(0, boxes.length - totalOpened);
-
-            const pickedNames = new Set(openedBoxes.map(b => (b.openedBy || '').toLowerCase()).filter(Boolean));
-            const totalPicked = pickedNames.size;
-
             const statOnline = document.getElementById('dash-stat-online');
             const statPicked = document.getElementById('dash-stat-picked');
             const statOpened = document.getElementById('dash-stat-opened');
             const statLeft = document.getElementById('dash-stat-left');
-            if (statOnline) statOnline.textContent = totalOnline;
-            if (statPicked) statPicked.textContent = totalPicked;
-            if (statOpened) statOpened.textContent = totalOpened;
-            if (statLeft) statLeft.textContent = totalLeft;
-
             const tbody = document.getElementById('admin-monitor-tbody');
-            if (!tbody) return;
 
-            if (onlinePlayers.length === 0 && openedBoxes.length === 0) {
+            const openedBoxes = boxes.filter(b => b.opened);
+            const pickedNames = new Set(openedBoxes.map(b => (b.openedBy || '').toLowerCase()).filter(Boolean));
+            if (statOnline) statOnline.textContent = onlinePlayers.length;
+            if (statPicked) statPicked.textContent = pickedNames.size;
+            if (statOpened) statOpened.textContent = openedBoxes.length;
+            if (statLeft) statLeft.textContent = boxes.length - openedBoxes.length;
+
+            if (!tbody) return;
+            if (onlinePlayers.length === 0) {
                 tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
                 return;
             }
 
             const turnPlayer = getCurrentTurnPlayer();
-            const allNames = [];
-            const seen = new Set();
-
-            onlinePlayers.forEach(p => {
-                const n = (p.name || 'Anonim').trim();
-                const key = n.toLowerCase();
-                if (!seen.has(key)) {
-                    seen.add(key);
-                    allNames.push(n);
-                }
-            });
-            openedBoxes.forEach(b => {
-                const n = (b.openedBy || '').trim();
-                const key = n.toLowerCase();
-                if (n && !seen.has(key)) {
-                    seen.add(key);
-                    allNames.push(n);
-                }
-            });
-
-            tbody.innerHTML = allNames.map(name => {
-                const myOpened = openedBoxes
-                    .filter(b => (b.openedBy || '').toLowerCase() === name.toLowerCase())
-                    .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
-                const isTurn = isStarted && turnPlayer && turnPlayer.toLowerCase() === name.toLowerCase();
-                const remainTurns = maxRounds > 0 ? Math.max(0, maxRounds - myOpened.length) : null;
-                const remainBadge = remainTurns === null
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px] font-bold">∞</span>`
-                    : (remainTurns > 0
-                        ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-extrabold">${remainTurns}x</span>`
-                        : `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-bold">0x (Habis)</span>`);
-                const statusBadge = myOpened.length > 0
-                    ? `<span class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-400/40 text-cyan-200 text-[11px] font-bold">Sudah Pilih (${myOpened.length})</span>`
-                    : `<span class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px] font-semibold">Menunggu</span>`;
-                const boxesText = myOpened.length > 0
-                    ? myOpened.map(b => `#${b.id}`).join(', ')
-                    : '-';
-                const resultsText = myOpened.length > 0
-                    ? myOpened.map(b => {
-                        const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
-                        return `<span class="inline-block mr-1.5 mb-1 px-2 py-0.5 rounded-md bg-slate-800/90 border border-purple-500/25 text-xs">${cat.emoji} ${escapeHtml(b.title)}</span>`;
-                    }).join('')
-                    : '<span class="text-slate-500">-</span>';
-
+            tbody.innerHTML = onlinePlayers.map(p => {
+                const pName = p.name || 'Peserta';
+                const pBoxes = openedBoxes.filter(b => (b.openedBy || '').toLowerCase() === pName.toLowerCase());
+                const isTurn = isStarted && turnPlayer && turnPlayer.toLowerCase() === pName.toLowerCase();
+                const remain = maxRounds <= 0 ? '∞' : `${Math.max(0, maxRounds - pBoxes.length)}x`;
+                const statusBadge = isTurn
+                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold">Giliran</span>'
+                    : (pBoxes.length > 0
+                        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">Sudah Pilih</span>'
+                        : '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px]">Menunggu</span>');
+                const boxNums = pBoxes.length > 0 ? pBoxes.map(b => `#${b.id}`).join(', ') : '-';
+                const results = pBoxes.length > 0 ? pBoxes.map(b => escapeHtml(b.title)).join(', ') : '-';
                 return `
-                    <tr class="${isTurn ? 'bg-emerald-500/10' : 'hover:bg-slate-800/40'} transition">
-                        <td class="px-5 py-3 font-semibold text-white whitespace-nowrap">
-                            ${escapeHtml(name)}
-                            ${isTurn ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold uppercase tracking-wider">GILIRAN</span>' : ''}
-                        </td>
-                        <td class="px-5 py-3 whitespace-nowrap">${statusBadge}</td>
-                        <td class="px-5 py-3 whitespace-nowrap">${remainBadge}</td>
-                        <td class="px-5 py-3 text-amber-300 font-bold whitespace-nowrap">${boxesText}</td>
-                        <td class="px-5 py-3 text-slate-200">${resultsText}</td>
-                        <td class="px-5 py-3 text-right whitespace-nowrap">
-                            <button type="button" data-player-name="${escapeHtml(name)}" onclick="adminKickPlayer(this.getAttribute('data-player-name'))"
-                                class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-xs font-bold transition inline-flex items-center gap-1" title="Hapus Peserta">
-                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                                <span>Hapus</span>
-                            </button>
+                    <tr class="hover:bg-purple-900/15 transition">
+                        <td class="px-5 py-3 font-bold text-white">${escapeHtml(pName)}</td>
+                        <td class="px-5 py-3">${statusBadge}</td>
+                        <td class="px-5 py-3 font-extrabold text-cyan-300">${remain}</td>
+                        <td class="px-5 py-3 text-amber-300 font-semibold">${boxNums}</td>
+                        <td class="px-5 py-3 text-slate-300 text-xs max-w-[200px] truncate">${results}</td>
+                        <td class="px-5 py-3 text-right">
+                            <button type="button" onclick="adminKickPlayer('${escapeHtml(p.id)}', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-[11px] font-bold transition">Kick</button>
                         </td>
                     </tr>
                 `;
             }).join('');
-            lucide.createIcons();
         }
 
-        window.adminKickPlayer = async function (targetName) {
-            if (!targetName) return;
-            const key = targetName.trim().toLowerCase();
-
-            // Cari dokumen peserta yang cocok di onlinePlayers
-            const matches = onlinePlayers.filter(p => (p.name || '').trim().toLowerCase() === key);
-            onlinePlayers = onlinePlayers.filter(p => (p.name || '').trim().toLowerCase() !== key);
-
-            // Hapus juga dari urutan giliran agar permainan tidak macet
-            let turnChanged = false;
-            const newTurnOrder = turnOrder.filter(n => (n || '').trim().toLowerCase() !== key);
-            if (newTurnOrder.length !== turnOrder.length) {
-                turnOrder = newTurnOrder;
-                currentTurnIndex = turnOrder.length > 0 ? currentTurnIndex % turnOrder.length : 0;
-                turnChanged = true;
-            }
-
-            if (db && currentUser) {
+        window.adminKickPlayer = async function (playerId, name) {
+            onlinePlayers = onlinePlayers.filter(p => p.id !== playerId);
+            if (db && currentUser && playerId && !String(playerId).startsWith('local-')) {
                 try {
-                    for (const p of matches) {
-                        if (p.id && !String(p.id).startsWith('local-')) {
-                            const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', p.id);
-                            await deleteDoc(pRef);
-                        }
-                    }
-                    if (turnChanged) {
-                        await updateDoc(getRoomDocRef(roomCode), {
-                            turnOrder: newTurnOrder,
-                            currentTurnIndex,
-                            updatedAt: Date.now()
-                        });
-                    }
-                } catch (err) {
-                    console.warn('Gagal menghapus peserta:', err);
-                }
+                    const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', playerId);
+                    await deleteDoc(pRef);
+                } catch (e) {}
             }
-
             updateOnlinePlayersUI();
-            renderAll();
             renderAdminMonitor();
-            showToast(`Peserta "${targetName}" telah dihapus dari room.`, 'info');
+            showToast(`Peserta ${name} dikeluarkan dari room.`, 'info');
         };
 
         window.openSwapModal = function () {
-            const opened = boxes.filter(b => b.opened).sort((a, b) => a.id - b.id);
+            const opened = boxes.filter(b => b.opened);
             if (opened.length < 2) {
                 showToast('Minimal harus ada 2 kotak yang sudah dibuka untuk ditukar!', 'warn');
                 return;
             }
+            const opts = opened.map(b => `<option value="${b.id}">Kotak #${b.id} - ${escapeHtml(b.openedBy || '-')} (${escapeHtml(b.title)})</option>`).join('');
             const selA = document.getElementById('swap-box-a');
             const selB = document.getElementById('swap-box-b');
-            const optionsHtml = opened.map(b =>
-                `<option value="${b.id}">Kotak #${b.id} — ${escapeHtml(b.openedBy || 'Peserta')} (${escapeHtml(b.title)})</option>`
-            ).join('');
-            if (selA) selA.innerHTML = optionsHtml;
+            if (selA) selA.innerHTML = opts;
             if (selB) {
-                selB.innerHTML = optionsHtml;
-                if (opened.length >= 2) selB.selectedIndex = 1;
+                selB.innerHTML = opts;
+                selB.selectedIndex = 1;
             }
             const modal = document.getElementById('swap-modal');
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
-            lucide.createIcons();
         };
 
         window.closeSwapModal = function () {
@@ -2027,8 +1962,10 @@
             const container = document.getElementById('settings-list');
             const countInput = document.getElementById('admin-box-count-input');
             const roundsInput = document.getElementById('admin-max-rounds-input');
+            const durInput = document.getElementById('admin-turn-duration-input');
             if (countInput) countInput.value = boxes.length;
             if (roundsInput) roundsInput.value = maxRounds;
+            if (durInput) durInput.value = turnDurationSec;
             if (!container) return;
 
             container.innerHTML = boxes.map((box, idx) => `
@@ -2069,6 +2006,20 @@
             }
             updateTurnUI();
             showToast(cleanVal === 0 ? 'Batas putaran diubah ke Tanpa Batas.' : `Jumlah putaran diatur menjadi ${cleanVal}x per peserta!`, 'success');
+        };
+
+        window.adminSaveTurnDuration = async function (preset) {
+            const input = document.getElementById('admin-turn-duration-input');
+            const val = typeof preset === 'number' ? preset : parseInt(input?.value, 10);
+            const cleanVal = Number.isNaN(val) ? 30 : Math.max(5, Math.min(300, val));
+            turnDurationSec = cleanVal;
+            if (input) input.value = cleanVal;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), { turnDurationSec: cleanVal, updatedAt: Date.now() });
+                } catch (e) {}
+            }
+            showToast(`Durasi memilih diatur menjadi ${cleanVal} detik!`, 'success');
         };
 
         window.adminSaveBoxes = async function () {
@@ -2479,7 +2430,7 @@
             const adminBadge = document.getElementById('admin-turn-timer-badge');
             const update = () => {
                 const elapsed = Math.floor((Date.now() - turnStartedAt) / 1000);
-                turnSecondsLeft = Math.max(0, TURN_DURATION_SEC - elapsed);
+                turnSecondsLeft = Math.max(0, turnDurationSec - elapsed);
                 if (badge) {
                     badge.textContent = `${turnSecondsLeft}s`;
                     badge.classList.remove('hidden');
@@ -2493,6 +2444,7 @@
                 }
                 if (turnSecondsLeft <= 0) {
                     stopTurnTimer();
+                    showToast(`Waktu memilih ${turnDurationSec} detik sudah habis!`, 'warn');
                 }
             };
             update();
