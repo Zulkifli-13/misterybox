@@ -12,6 +12,8 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- SheetJS untuk Import / Export Excel & CSV -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <!-- QRCode.js untuk Generate QR Code Undangan -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
         /* Konfigurasi Font & Tema Dasar */
@@ -430,7 +432,7 @@
     </div>
 
     <!-- ================= MODAL HASIL BUKA KOTAK ================= -->
-    <div id="reveal-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+    <div id="reveal-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
         <div id="reveal-card" class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-[#1f1347] to-[#110a29] border-2 border-amber-400/60 shadow-[0_0_60px_rgba(139,92,246,0.45)] p-6 sm:p-8 text-center animate-pop-in">
             <button onclick="closeRevealModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
@@ -563,40 +565,59 @@
 
             <!-- TAB 1: DASHBOARD MONITORING LIVE -->
             <div id="admin-tab-monitor" class="space-y-6">
-                <!-- Kartu Statistik Ringkas -->
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-emerald-500/30">
-                        <div class="text-xs text-slate-400 font-semibold mb-1">Peserta Online</div>
-                        <div id="dash-stat-online" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+                <!-- Kartu Statistik Ringkas + QR Code Undangan -->
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                    <div class="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-emerald-500/30 flex flex-col justify-center">
+                            <div class="text-xs text-slate-400 font-semibold mb-1">Peserta Online</div>
+                            <div id="dash-stat-online" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30 flex flex-col justify-center">
+                            <div class="text-xs text-slate-400 font-semibold mb-1">Sudah Memilih</div>
+                            <div id="dash-stat-picked" class="text-2xl sm:text-3xl font-extrabold text-cyan-400">0</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-amber-500/30 flex flex-col justify-center">
+                            <div class="text-xs text-slate-400 font-semibold mb-1">Kotak Terbuka</div>
+                            <div id="dash-stat-opened" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0</div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-purple-500/30 flex flex-col justify-center">
+                            <div class="text-xs text-slate-400 font-semibold mb-1">Sisa Kotak</div>
+                            <div id="dash-stat-left" class="text-2xl sm:text-3xl font-extrabold text-purple-300">20</div>
+                        </div>
                     </div>
-                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30">
-                        <div class="text-xs text-slate-400 font-semibold mb-1">Sudah Memilih</div>
-                        <div id="dash-stat-picked" class="text-2xl sm:text-3xl font-extrabold text-cyan-400">0</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-amber-500/30">
-                        <div class="text-xs text-slate-400 font-semibold mb-1">Kotak Terbuka</div>
-                        <div id="dash-stat-opened" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0</div>
-                    </div>
-                    <div class="p-4 rounded-2xl bg-slate-900/70 border border-purple-500/30">
-                        <div class="text-xs text-slate-400 font-semibold mb-1">Sisa Kotak</div>
-                        <div id="dash-stat-left" class="text-2xl sm:text-3xl font-extrabold text-purple-300">20</div>
+
+                    <!-- Card QR Code Langsung di Halaman Utama Admin -->
+                    <div class="lg:col-span-4 p-4 rounded-2xl bg-slate-900/70 border border-emerald-400/35 flex flex-col sm:flex-row lg:flex-col items-center justify-center gap-3 text-center">
+                        <div class="p-2.5 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg shrink-0">
+                            <div id="admin-inline-qr"></div>
+                        </div>
+                        <div class="space-y-1.5">
+                            <div class="text-xs font-bold text-white flex items-center justify-center gap-1.5">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i>
+                                <span>Scan untuk Bergabung</span>
+                            </div>
+                            <div class="text-[11px] text-slate-400">
+                                Room: <strong id="admin-inline-qr-room" class="text-amber-300 tracking-wider">CDIPARTY</strong>
+                            </div>
+                            <button type="button" onclick="copyInviteLink()" class="mt-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition inline-flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Link
+                            </button>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Tabel Monitoring Peserta & Pilihannya -->
-                <div class="rounded-2xl bg-slate-900/70 border border-purple-500/25 overflow-hidden">
-                    <div class="px-5 py-3.5 bg-purple-950/40 border-b border-purple-500/20 flex items-center justify-between">
-                        <h4 class="text-sm font-bold text-white flex items-center gap-2">
-                            <i data-lucide="list-checks" class="w-4 h-4 text-cyan-300"></i>
-                            Daftar Peserta & Pilihan Kotak (Live)
-                        </h4>
-                        <span class="text-[11px] text-emerald-300 font-semibold flex items-center gap-1.5">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Update Otomatis
-                        </span>
+                <!-- Tabel Monitoring Peserta Live -->
+                <div class="rounded-2xl bg-slate-900/70 border border-purple-500/30 overflow-hidden shadow-xl">
+                    <div class="px-5 py-3.5 bg-gradient-to-r from-purple-900/40 to-slate-900/70 border-b border-purple-500/20 flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                            <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
+                            Pantauan Peserta & Pilihan Live
+                        </h3>
+                        <span class="text-[11px] text-slate-400">Update otomatis real-time</span>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs sm:text-sm">
-                            <thead class="bg-slate-950/60 text-slate-400 uppercase text-[11px] tracking-wider border-b border-purple-500/15">
+                            <thead class="bg-slate-950/70 text-slate-400 uppercase text-[11px] tracking-wider border-b border-purple-500/20">
                                 <tr>
                                     <th class="px-5 py-3">Peserta</th>
                                     <th class="px-5 py-3">Status</th>
@@ -604,7 +625,7 @@
                                     <th class="px-5 py-3">Hasil / Isi</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-monitor-tbody" class="divide-y divide-purple-500/10 text-slate-200">
+                            <tbody id="admin-monitor-tbody" class="divide-y divide-purple-500/10">
                                 <tr>
                                     <td colspan="4" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
                                 </tr>
@@ -614,25 +635,23 @@
                 </div>
             </div>
 
-            <!-- TAB 2: EDIT ISI KOTAK & PIN -->
+            <!-- TAB 2: EDIT KOTAK & PIN -->
             <div id="admin-tab-settings" class="hidden space-y-6">
                 <!-- Pengaturan Jumlah Kotak Custom -->
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-cyan-500/25 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-bold text-white">Jumlah Kotak Misteri (Custom)</h4>
-                        <p class="text-xs text-slate-400">Tentukan jumlah kotak bebas (1–60) sesuai kebutuhan acaramu.</p>
+                        <p class="text-xs text-slate-400">Atur jumlah kotak bebas antara 1 sampai 60 kotak.</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="adminChangeBoxCount(17)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">17</button>
+                        <button type="button" onclick="adminChangeBoxCount(20)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">20</button>
+                        <button type="button" onclick="adminChangeBoxCount(24)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">24</button>
                         <input id="admin-box-count-input" type="number" min="1" max="60" value="20"
-                            class="px-3 py-2 rounded-xl bg-slate-950 border border-cyan-500/30 text-sm text-cyan-300 font-bold text-center focus:outline-none focus:ring-2 focus:ring-cyan-400 w-24">
-                        <button onclick="adminApplyCustomBoxCount()" class="px-4 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition">
+                            class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-center text-sm font-bold text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-400">
+                        <button type="button" onclick="adminApplyCustomBoxCount()" class="px-3.5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition">
                             Terapkan
                         </button>
-                        <div class="flex items-center gap-1 ml-1">
-                            <button type="button" onclick="adminChangeBoxCount(17)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">17</button>
-                            <button type="button" onclick="adminChangeBoxCount(20)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">20</button>
-                            <button type="button" onclick="adminChangeBoxCount(24)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">24</button>
-                        </div>
                     </div>
                 </div>
 
@@ -663,32 +682,60 @@
                             <p class="text-xs text-slate-400">Kolom yang didukung: <code class="text-cyan-300">kategori</code> (hadiah/zonk/tantangan/spesial), <code class="text-cyan-300">judul</code>, <code class="text-cyan-300">deskripsi</code>.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="adminDownloadTemplate('xlsx')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
-                                <i data-lucide="download" class="w-4 h-4"></i>
-                                Template Excel
+                            <button type="button" onclick="adminDownloadTemplate('xlsx')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-emerald-500/30 text-emerald-300 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Template Excel
                             </button>
-                            <button type="button" onclick="adminDownloadTemplate('csv')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
-                                <i data-lucide="file-text" class="w-4 h-4"></i>
-                                Template CSV
+                            <button type="button" onclick="adminDownloadTemplate('csv')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/30 text-cyan-300 text-xs font-bold transition flex items-center gap-1.5">
+                                <i data-lucide="download" class="w-3.5 h-3.5"></i> Template CSV
                             </button>
-                            <label for="excel-upload-input" class="cursor-pointer px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
-                                <i data-lucide="upload" class="w-4 h-4"></i>
-                                Upload Excel/CSV
+                            <label class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold cursor-pointer transition flex items-center gap-1.5 shadow-lg shadow-emerald-500/20">
+                                <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload Excel/CSV
+                                <input type="file" accept=".xlsx,.xls,.csv" onchange="adminHandleExcelUpload(event)" class="hidden">
                             </label>
-                            <input id="excel-upload-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="adminHandleExcelUpload(event)">
                         </div>
                     </div>
 
-                    <div class="flex items-center justify-between mb-3">
-                        <h4 class="text-sm font-bold text-white uppercase tracking-wider">Edit Isi Setiap Kotak</h4>
-                        <button onclick="adminSaveBoxes()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-xs sm:text-sm font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h4 class="text-sm font-bold text-white">Daftar Isi Kotak</h4>
+                        <button type="button" onclick="adminSaveBoxes()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-400 hover:to-blue-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-cyan-500/25 transition flex items-center gap-1.5">
                             <i data-lucide="save" class="w-4 h-4"></i> Simpan & Sinkronkan Semua
                         </button>
                     </div>
+
                     <div id="settings-list" class="space-y-2.5">
-                        <!-- Item form di-generate oleh JS -->
+                        <!-- Daftar edit kotak dirender oleh JS -->
                     </div>
                 </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL QR CODE UNDANGAN ================= -->
+    <div id="qr-modal" class="fixed inset-0 z-[80] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
+        <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#110a29] border-2 border-emerald-400/50 shadow-2xl p-6 text-center animate-pop-in">
+            <button onclick="closeQrModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 flex items-center justify-center">
+                <i data-lucide="qr-code" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white mb-1">Scan untuk Bergabung</h3>
+            <p class="text-xs text-slate-400 mb-4">
+                Room: <strong id="qr-room-label" class="text-amber-300 tracking-wider">CDIPARTY</strong>
+            </p>
+
+            <div class="mx-auto mb-4 p-3 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg">
+                <div id="qr-code-container"></div>
+            </div>
+
+            <div class="flex gap-2">
+                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-xs sm:text-sm transition flex items-center justify-center gap-1.5">
+                    <i data-lucide="copy" class="w-4 h-4"></i> Salin Link
+                </button>
+                <button type="button" onclick="closeQrModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition">
+                    Tutup
+                </button>
             </div>
         </div>
     </div>
@@ -849,7 +896,7 @@
             document.getElementById('admin-room-badge').textContent = roomCode;
             const adminInput = document.getElementById('admin-room-input');
             if (adminInput) adminInput.value = roomCode;
-
+            renderAdminInlineQr();
             if (!db || !currentUser) {
                 renderAll();
                 renderAdminMonitor();
@@ -905,7 +952,7 @@
                 if (data.lastReveal && data.lastReveal.timestamp > lastOpenedTimestamp) {
                     const isFirstLoad = lastOpenedTimestamp === 0;
                     lastOpenedTimestamp = data.lastReveal.timestamp;
-                    if (!isFirstLoad && registerAsPlayer) {
+                    if (!isFirstLoad) {
                         const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
                         if (revealedBox) {
                             showRevealModal(revealedBox);
@@ -1517,6 +1564,7 @@
             updateAdminLockUI();
             renderSettingsList();
             renderAdminMonitor();
+            renderAdminInlineQr();
             switchAdminTab('monitor');
             if (!unsubscribeRoom) {
                 const targetRoom = document.getElementById('join-room').value.trim() || roomCode;
@@ -1902,26 +1950,66 @@
         };
 
         window.adminCreateNewRoom = async function () {
-            const randomCode = 'BOX' + Math.floor(100 + Math.random() * 900);
-            document.getElementById('join-room').value = randomCode;
-            await joinRoom(playerName || 'Host', randomCode);
-            renderSettingsList();
-            showToast(`Room baru ${randomCode} berhasil dibuat!`, 'success');
+            const randomSuffix = Math.random().toString(36).substring(2, 6).toUpperCase();
+            const newCode = `CDI${randomSuffix}`;
+            await joinRoom(playerName || 'Admin', newCode, false);
+            showToast(`Room baru ${newCode} berhasil dibuat!`, 'success');
         };
 
-        window.copyInviteLink = function () {
+        function renderAdminInlineQr() {
+            const container = document.getElementById('admin-inline-qr');
+            const roomLabel = document.getElementById('admin-inline-qr-room');
+            if (roomLabel) roomLabel.textContent = roomCode;
+            if (!container) return;
+
             const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
-            const ta = document.createElement('textarea');
-            ta.value = url;
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast(`Link undangan Room ${roomCode} berhasil disalin!`, 'success');
-            } catch (e) {
-                showToast(`Kode Room: ${roomCode}`, 'info');
+            container.innerHTML = '';
+            if (typeof QRCode !== 'undefined') {
+                new QRCode(container, {
+                    text: url,
+                    width: 120,
+                    height: 120,
+                    colorDark: '#090615',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } else {
+                container.innerHTML = '<div class="text-[10px] text-slate-700 p-2">QR belum siap</div>';
             }
-            document.body.removeChild(ta);
+        }
+
+        window.openQrModal = function () {
+            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+            const container = document.getElementById('qr-code-container');
+            const roomLabel = document.getElementById('qr-room-label');
+            if (roomLabel) roomLabel.textContent = roomCode;
+
+            if (container) {
+                container.innerHTML = '';
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(container, {
+                        text: url,
+                        width: 200,
+                        height: 200,
+                        colorDark: '#090615',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    container.innerHTML = '<div class="text-xs text-slate-700 p-4">Library QR Code belum termuat.</div>';
+                }
+            }
+
+            const modal = document.getElementById('qr-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        };
+
+        window.closeQrModal = function () {
+            const modal = document.getElementById('qr-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         };
 
         window.adminSavePin = async function () {
