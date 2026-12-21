@@ -352,13 +352,13 @@
             </div>
 
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-medium">
-                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Hadiah / Poin
+                <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Hadiah
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 font-medium">
                 <i data-lucide="skull" class="w-3.5 h-3.5"></i> Zonk
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-300 font-medium">
-                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tantangan Lucu
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tantangan
             </span>
             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-medium">
                 <i data-lucide="zap" class="w-3.5 h-3.5"></i> Takdir
@@ -408,7 +408,7 @@
                         Semua
                     </button>
                     <button type="button" onclick="setHistoryFilter('hadiah')" data-filter="hadiah" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-amber-400/30 text-amber-300 hover:bg-amber-500/20">
-                        🏆 Hadiah / Poin
+                        🏆 Hadiah
                     </button>
                     <button type="button" onclick="setHistoryFilter('zonk')" data-filter="zonk" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-rose-400/30 text-rose-300 hover:bg-rose-500/20">
                         💀 Zonk
@@ -908,7 +908,7 @@
         // ==========================================
         const CATEGORIES = {
             hadiah: {
-                label: 'Hadiah / Poin',
+                label: 'Hadiah',
                 emoji: '🏆',
                 iconBg: 'bg-amber-500/20 border-amber-400/50 text-amber-300',
                 badgeClass: 'bg-amber-500/20 text-amber-300 border border-amber-400/40',
@@ -922,7 +922,7 @@
                 cardBorder: 'border-rose-500/30'
             },
             tantangan: {
-                label: 'Tantangan Lucu',
+                label: 'Tantangan',
                 emoji: '🎭',
                 iconBg: 'bg-purple-500/20 border-purple-400/50 text-purple-300',
                 badgeClass: 'bg-purple-500/20 text-purple-300 border border-purple-400/40',
@@ -1940,9 +1940,9 @@
                     </div>
                     <div class="md:col-span-3">
                         <select id="edit-cat-${idx}" class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-purple-500/30 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                            <option value="hadiah" ${box.category === 'hadiah' ? 'selected' : ''}>🏆 Hadiah / Poin</option>
+                            <option value="hadiah" ${box.category === 'hadiah' ? 'selected' : ''}>🏆 Hadiah</option>
                             <option value="zonk" ${box.category === 'zonk' ? 'selected' : ''}>💀 Zonk</option>
-                            <option value="tantangan" ${box.category === 'tantangan' ? 'selected' : ''}>🎭 Tantangan Lucu</option>
+                            <option value="tantangan" ${box.category === 'tantangan' ? 'selected' : ''}>🎭 Tantangan</option>
                             <option value="takdir" ${box.category === 'takdir' ? 'selected' : ''}>⚡ Takdir</option>
                         </select>
                     </div>
