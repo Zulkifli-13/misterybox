@@ -231,7 +231,9 @@
                         MISTERI BOX
                     </h1>
                     <p class="text-[11px] sm:text-xs text-cyan-300 font-semibold tracking-wider uppercase flex items-center justify-center md:justify-start gap-1.5">
-                        <span id="conn-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="conn-label" class="text-amber-300 font-bold">Mengecek...</span>
+                        <span class="text-slate-500">•</span>
                         <span>Room: <strong id="header-room-code" class="text-amber-300">SERU17</strong></span>
                         <span class="text-slate-500">•</span>
                         <span><span id="header-box-count">20</span> Kotak</span>
@@ -603,8 +605,21 @@
         // ==========================================
         // INISIALISASI FIREBASE
         // ==========================================
+        // Jika kamu meng-upload file ini ke hosting luar (Netlify/Vercel/GitHub Pages),
+        // isi objek di bawah dengan konfigurasi dari Firebase Console milikmu.
+        const MANUAL_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyCZeNxhibdHPCXhLqADwX92mEt12CqVq6A",
+            authDomain: "mystery-game-f6090.firebaseapp.com",
+            projectId: "mystery-game-f6090",
+            storageBucket: "mystery-game-f6090.firebasestorage.app",
+            messagingSenderId: "919162058158",
+            appId: "1:919162058158:web:9587f9c0f62229904ac43f"
+        };
+
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'misteri-box-app';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : MANUAL_FIREBASE_CONFIG;
 
         let db = null;
         let auth = null;
@@ -622,9 +637,25 @@
         let soundEnabled = true;
         let audioCtx = null;
 
+        function setConnectionStatus(isOnline) {
+            const dot = document.getElementById('conn-dot');
+            const label = document.getElementById('conn-label');
+            if (!dot || !label) return;
+            if (isOnline) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                label.className = 'text-emerald-300 font-bold';
+                label.textContent = 'LIVE CLOUD';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+                label.className = 'text-rose-400 font-bold';
+                label.textContent = 'OFFLINE';
+            }
+        }
+
         async function initFirebase() {
             if (!firebaseConfig) {
-                showToast('Mode offline aktif (konfigurasi cloud tidak ditemukan)', 'warn');
+                setConnectionStatus(false);
+                showToast('Mode offline aktif (konfigurasi cloud belum diisi)', 'warn');
                 return false;
             }
             try {
@@ -639,9 +670,11 @@
                     const cred = await signInAnonymously(auth);
                     currentUser = cred.user;
                 }
+                setConnectionStatus(true);
                 return true;
             } catch (err) {
                 console.error('Firebase init error:', err);
+                setConnectionStatus(false);
                 showToast('Gagal terhubung ke server multiplayer', 'warn');
                 return false;
             }
