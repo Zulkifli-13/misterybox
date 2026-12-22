@@ -698,9 +698,6 @@
                             <button type="button" onclick="adminExportResults('xlsx')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold transition flex items-center gap-1">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
                             </button>
-                            <button type="button" onclick="adminExportResults('csv')" class="px-2.5 py-1 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-300 text-[11px] font-bold transition flex items-center gap-1">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i> CSV
-                            </button>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
@@ -2422,7 +2419,7 @@
                     });
                     boxes = imported;
                     if (db && currentUser) {
-                        await updateDoc(getRoomDocRef(roomCode), { boxes: imported, updatedAt: Date.now() });
+                        await setDoc(getRoomDocRef(roomCode), { boxes: imported, updatedAt: Date.now() }, { merge: true });
                     }
                     renderAll();
                     renderSettingsList();
@@ -2462,30 +2459,45 @@
                 showToast('Library Excel belum termuat.', 'warn');
                 return;
             }
-            const opened = boxes
-                .filter(b => b.opened)
-                .sort((a, b) => (b.openedAt || 0) - (a.openedAt || 0));
-            if (opened.length === 0) {
-                showToast('Belum ada hasil kotak yang dibuka untuk di-export.', 'warn');
+            if (onlinePlayers.length === 0) {
+                showToast('Belum ada peserta untuk di-export.', 'warn');
                 return;
             }
-            const rows = opened.map(b => ({
-                kotak: b.id,
-                peserta: b.openedBy || '-',
-                kategori: (CATEGORIES[b.category]?.label || b.category),
-                judul: b.title,
-                deskripsi: b.desc,
-                waktu: b.openedAt ? new Date(b.openedAt).toLocaleString('id-ID') : '-'
-            }));
+            const openedBoxes = boxes.filter(b => b.opened);
+            const rows = onlinePlayers.map(p => {
+                const pName = p.name || 'Peserta';
+                const pBoxes = openedBoxes.filter(b => (b.openedBy || '').toLowerCase() === pName.toLowerCase());
+                const autoTotalRp = pBoxes
+                    .filter(b => b.category === 'hadiah')
+                    .reduce((sum, b) => sum + extractRupiah(b.title), 0);
+                const hasOffset = typeof p.prizeOffset === 'number' && !Number.isNaN(p.prizeOffset);
+                const displayTotalRp = hasOffset
+                    ? Math.max(0, autoTotalRp + p.prizeOffset)
+                    : (typeof p.manualPrize === 'number' && !Number.isNaN(p.manualPrize) ? p.manualPrize : autoTotalRp);
+
+                const boxNums = pBoxes.length > 0 ? pBoxes.map(b => `#${b.id}`).join(', ') : '-';
+                const results = pBoxes.length > 0
+                    ? pBoxes.map(b => `#${b.id} ${b.title}`).join('\n')
+                    : '-';
+
+                return {
+                    'Peserta': pName,
+                    'Kotak': boxNums,
+                    'Hasil / Isi': results,
+                    'Total Hadiah (Rp)': displayTotalRp
+                };
+            });
             const ws = XLSX.utils.json_to_sheet(rows);
+            ws['!cols'] = [
+                { wch: 22 },
+                { wch: 14 },
+                { wch: 42 },
+                { wch: 20 }
+            ];
             const wb = XLSX.utils.book_new();
             XLSX.utils.book_append_sheet(wb, ws, 'HasilMisteriBox');
-            if (format === 'csv') {
-                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.csv`, { bookType: 'csv' });
-            } else {
-                XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.xlsx`);
-            }
-            showToast(`Hasil berhasil di-export ke ${format.toUpperCase()}!`, 'success');
+            XLSX.writeFile(wb, `hasil_misteri_box_${roomCode}.xlsx`);
+            showToast('Hasil per peserta berhasil di-export ke Excel!', 'success');
         };
 
         // ==========================================
