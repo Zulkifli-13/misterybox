@@ -346,7 +346,7 @@
         </div>
 
         <!-- Panel Bawah: Pemain Online & Riwayat -->
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div id="bottom-panels" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <!-- Daftar Pemain Online -->
             <section class="lg:col-span-1 rounded-3xl bg-[#110c24]/90 border border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col">
                 <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-900/40 to-slate-900/70 border-b border-emerald-500/20 flex items-center justify-between">
@@ -435,6 +435,13 @@
             <div id="my-boxes-empty" class="py-10 text-center text-slate-400">
                 <i data-lucide="gift" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
                 <p class="text-sm">Kamu belum membuka kotak apa pun.</p>
+            </div>
+
+            <div id="my-boxes-total-bar" class="hidden mb-3 px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-between text-xs sm:text-sm">
+                <span class="text-amber-200 font-semibold flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i> Total Hadiahmu:
+                </span>
+                <span id="my-boxes-total-rp" class="font-extrabold text-amber-300">Rp0</span>
             </div>
 
             <div id="my-boxes-list" class="hidden space-y-2.5 overflow-y-auto pr-1 flex-1">
@@ -568,6 +575,10 @@
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span>Reset</span>
                 </button>
+                <button id="btn-admin-projector" onclick="toggleAdminProjectorMode()" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1.5" title="Mode Layar Besar (Proyektor/TV)">
+                    <i id="icon-admin-projector" data-lucide="maximize-2" class="w-4 h-4"></i>
+                    <span id="label-admin-projector">Layar Besar</span>
+                </button>
                 <button onclick="exitAdminMode()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center gap-1.5">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     <span>Kembali</span>
@@ -576,9 +587,9 @@
         </div>
 
         <!-- Body Admin: Dashboard Monitoring & Pengaturan -->
-        <div class="flex-1 overflow-y-auto p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
+        <div id="admin-body" class="flex-1 overflow-y-auto p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
             <!-- Navigasi Tab Admin -->
-            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 pb-3">
+            <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 pb-3">
                 <div class="flex gap-2">
                     <button id="tab-btn-monitor" onclick="switchAdminTab('monitor')" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25">
                         <i data-lucide="activity" class="w-4 h-4"></i> Monitoring Peserta
@@ -611,34 +622,24 @@
                     </div>
                 </div>
 
-                <!-- Soundboard Efek Suara Host & Export Rekap -->
-                <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-                    <div class="md:col-span-8 p-3.5 rounded-2xl bg-slate-900/70 border border-purple-500/30 flex flex-wrap items-center gap-2">
-                        <span class="text-xs font-bold text-slate-300 mr-1 flex items-center gap-1.5">
-                            <i data-lucide="music" class="w-4 h-4 text-amber-400"></i> Efek Suara Host:
-                        </span>
-                        <button type="button" onclick="triggerHostSfx('drumroll')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
-                            🥁 Drumroll
-                        </button>
-                        <button type="button" onclick="triggerHostSfx('applause')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
-                            👏 Tepuk Tangan
-                        </button>
-                        <button type="button" onclick="triggerHostSfx('zonkadmin')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold transition">
-                            📯 Zonk / Gagal
-                        </button>
-                    </div>
-                    <div class="md:col-span-4 p-3.5 rounded-2xl bg-slate-900/70 border border-cyan-500/30 flex items-center justify-center gap-2">
-                        <button type="button" onclick="adminExportResults('xlsx')" class="flex-1 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition flex items-center justify-center gap-1.5">
-                            <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5"></i> Export Excel
-                        </button>
-                        <button type="button" onclick="adminExportResults('csv')" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition">
-                            CSV
-                        </button>
-                    </div>
+                <!-- Soundboard Efek Suara Host -->
+                <div id="admin-sfx-bar" class="p-3.5 rounded-2xl bg-slate-900/70 border border-purple-500/30 flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-bold text-slate-300 mr-1 flex items-center gap-1.5">
+                        <i data-lucide="music" class="w-4 h-4 text-amber-400"></i> Efek Suara Host:
+                    </span>
+                    <button type="button" onclick="triggerHostSfx('drumroll')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+                        🥁 Drumroll
+                    </button>
+                    <button type="button" onclick="triggerHostSfx('applause')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+                        👏 Tepuk Tangan
+                    </button>
+                    <button type="button" onclick="triggerHostSfx('zonkadmin')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold transition">
+                        📯 Zonk / Gagal
+                    </button>
                 </div>
 
                 <!-- Kartu Statistik Ringkas + QR Code Undangan -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+                <div id="admin-stats-qr" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                     <div class="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-4">
                         <div class="p-4 rounded-2xl bg-slate-900/70 border border-emerald-500/30 flex flex-col justify-center">
                             <div class="text-xs text-slate-400 font-semibold mb-1">Peserta Online</div>
@@ -686,6 +687,11 @@
                             Pantauan Peserta & Pilihan Live
                         </h3>
                         <div class="flex flex-wrap items-center gap-2">
+                            <div class="relative">
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                                <input id="admin-search-player" type="text" oninput="renderAdminMonitor()" placeholder="Cari peserta..."
+                                    class="pl-8 pr-3 py-1 rounded-lg bg-slate-950/80 border border-purple-500/40 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 w-36 sm:w-44">
+                            </div>
                             <button type="button" onclick="openSwapModal()" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/40 text-purple-200 text-[11px] font-bold transition flex items-center gap-1">
                                 <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Tukar Kotak
                             </button>
@@ -701,17 +707,16 @@
                         <table class="w-full text-left text-xs sm:text-sm">
                             <thead class="bg-slate-950/70 text-slate-400 uppercase text-[11px] tracking-wider border-b border-purple-500/20">
                                 <tr>
-                                    <th class="px-5 py-3">Peserta</th>
-                                    <th class="px-5 py-3">Status</th>
-                                    <th class="px-5 py-3">Sisa Giliran</th>
-                                    <th class="px-5 py-3">Kotak Dipilih</th>
-                                    <th class="px-5 py-3">Hasil / Isi</th>
-                                    <th class="px-5 py-3 text-right">Aksi</th>
+                                    <th class="px-4 py-3 whitespace-nowrap">Peserta</th>
+                                    <th class="px-3 py-3 whitespace-nowrap">Kotak</th>
+                                    <th class="px-4 py-3 w-[44%] min-w-[260px]">Hasil / Isi</th>
+                                    <th class="px-3 py-3 whitespace-nowrap">Total Hadiah (Rp)</th>
+                                    <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-monitor-tbody" class="divide-y divide-purple-500/10">
                                 <tr>
-                                    <td colspan="6" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
+                                    <td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1038,6 +1043,43 @@
         let currentAudio = null;
         let currentAudioKey = null;
         let historyFilter = 'all';
+        let isProjectorMode = false;
+
+        function extractRupiah(text) {
+            if (!text) return 0;
+            const match = String(text).match(/rp\s*([\d.,]+)/i);
+            if (!match) return 0;
+            const digits = match[1].replace(/[.,]/g, '');
+            const val = parseInt(digits, 10);
+            return Number.isNaN(val) ? 0 : val;
+        }
+
+        function formatRupiah(num) {
+            return 'Rp' + (Number(num) || 0).toLocaleString('id-ID');
+        }
+
+        window.toggleAdminProjectorMode = function () {
+            isProjectorMode = !isProjectorMode;
+            const adminBody = document.getElementById('admin-body');
+            const tabsBar = document.getElementById('admin-tabs-bar');
+            const statsQr = document.getElementById('admin-stats-qr');
+            const icon = document.getElementById('icon-admin-projector');
+            const label = document.getElementById('label-admin-projector');
+
+            if (tabsBar) tabsBar.classList.toggle('hidden', isProjectorMode);
+            if (statsQr) statsQr.classList.toggle('hidden', isProjectorMode);
+            if (adminBody) {
+                adminBody.className = isProjectorMode
+                    ? 'flex-1 overflow-y-auto p-3 sm:p-5 w-full max-w-full mx-auto space-y-4'
+                    : 'flex-1 overflow-y-auto p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6';
+            }
+            if (label) label.textContent = isProjectorMode ? 'Normal' : 'Layar Besar';
+            if (icon) {
+                icon.setAttribute('data-lucide', isProjectorMode ? 'minimize-2' : 'maximize-2');
+                lucide.createIcons();
+            }
+            showToast(isProjectorMode ? 'Mode Proyektor Admin aktif!' : 'Mode normal kembali.', 'info');
+        };
 
         function setConnStatus(status) {
             const dot = document.getElementById('conn-dot');
@@ -1553,15 +1595,25 @@
         function renderMyBoxesList() {
             const emptyEl = document.getElementById('my-boxes-empty');
             const listEl = document.getElementById('my-boxes-list');
+            const totalBar = document.getElementById('my-boxes-total-bar');
+            const totalRpEl = document.getElementById('my-boxes-total-rp');
             const mine = playerName
                 ? boxes.filter(b => b.opened && (b.openedBy || '').toLowerCase() === playerName.toLowerCase())
                 : [];
             if (mine.length === 0) {
                 emptyEl?.classList.remove('hidden');
                 listEl?.classList.add('hidden');
+                totalBar?.classList.add('hidden');
             } else {
                 emptyEl?.classList.add('hidden');
                 listEl?.classList.remove('hidden');
+                const myTotalRp = mine
+                    .filter(b => b.category === 'hadiah')
+                    .reduce((sum, b) => sum + extractRupiah(b.title), 0);
+                if (totalBar && totalRpEl) {
+                    totalRpEl.textContent = formatRupiah(myTotalRp);
+                    totalBar.classList.remove('hidden');
+                }
                 if (listEl) {
                     listEl.innerHTML = mine.map(b => {
                         const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
@@ -1696,9 +1748,11 @@
             const statOpened = document.getElementById('dash-stat-opened');
             const statLeft = document.getElementById('dash-stat-left');
             const tbody = document.getElementById('admin-monitor-tbody');
+            const searchQuery = (document.getElementById('admin-search-player')?.value || '').trim().toLowerCase();
 
             const openedBoxes = boxes.filter(b => b.opened);
             const pickedNames = new Set(openedBoxes.map(b => (b.openedBy || '').toLowerCase()).filter(Boolean));
+
             if (statOnline) statOnline.textContent = onlinePlayers.length;
             if (statPicked) statPicked.textContent = pickedNames.size;
             if (statOpened) statOpened.textContent = openedBoxes.length;
@@ -1706,21 +1760,32 @@
 
             if (!tbody) return;
             if (onlinePlayers.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="6" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td></tr>';
+                return;
+            }
+
+            const filteredPlayers = searchQuery
+                ? onlinePlayers.filter(p => (p.name || '').toLowerCase().includes(searchQuery))
+                : onlinePlayers;
+
+            if (filteredPlayers.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Tidak ada peserta dengan nama tersebut.</td></tr>';
                 return;
             }
 
             const turnPlayer = getCurrentTurnPlayer();
-            tbody.innerHTML = onlinePlayers.map(p => {
+            tbody.innerHTML = filteredPlayers.map((p, idx) => {
                 const pName = p.name || 'Peserta';
                 const pBoxes = openedBoxes.filter(b => (b.openedBy || '').toLowerCase() === pName.toLowerCase());
+                const autoTotalRp = pBoxes
+                    .filter(b => b.category === 'hadiah')
+                    .reduce((sum, b) => sum + extractRupiah(b.title), 0);
+                const displayTotalRp = (typeof p.manualPrize === 'number' && !Number.isNaN(p.manualPrize))
+                    ? p.manualPrize
+                    : autoTotalRp;
                 const isTurn = isStarted && turnPlayer && turnPlayer.toLowerCase() === pName.toLowerCase();
                 const remain = maxRounds <= 0 ? '∞' : `${Math.max(0, maxRounds - pBoxes.length)}x`;
-                const statusBadge = isTurn
-                    ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[11px] font-bold">Giliran</span>'
-                    : (pBoxes.length > 0
-                        ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">Sudah Pilih</span>'
-                        : '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px]">Menunggu</span>');
+                const nameColor = isTurn ? 'text-emerald-400' : 'text-rose-400';
                 const boxNums = pBoxes.length > 0 ? pBoxes.map(b => `#${b.id}`).join(', ') : '-';
                 const results = pBoxes.length > 0
                     ? `<ul class="space-y-1">${pBoxes.map(b => {
@@ -1730,12 +1795,27 @@
                     : '-';
                 return `
                     <tr class="hover:bg-purple-900/15 transition align-top">
-                        <td class="px-5 py-3 font-bold text-white">${escapeHtml(pName)}</td>
-                        <td class="px-5 py-3">${statusBadge}</td>
-                        <td class="px-5 py-3 font-extrabold text-cyan-300">${remain}</td>
-                        <td class="px-5 py-3 text-amber-300 font-semibold">${boxNums}</td>
-                        <td class="px-5 py-3 text-slate-200 text-xs">${results}</td>
-                        <td class="px-5 py-3 text-right">
+                        <td class="px-4 py-3 whitespace-nowrap">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="font-bold ${nameColor}">${escapeHtml(pName)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600/40 text-cyan-300 text-[10px] font-bold">Sisa: ${remain}</span>
+                            </div>
+                        </td>
+                        <td class="px-3 py-3 text-amber-300 font-semibold whitespace-nowrap">${boxNums}</td>
+                        <td class="px-4 py-3 text-slate-200 text-xs">${results}</td>
+                        <td class="px-3 py-3 whitespace-nowrap">
+                            <div class="flex items-center gap-1">
+                                <input id="manual-prize-${idx}" type="number" min="0" max="165000" step="1000" value="${displayTotalRp}"
+                                    onkeydown="if(event.key==='Enter'){adminSaveManualPrize('${escapeHtml(p.id)}', '${escapeHtml(pName)}', ${idx})}"
+                                    class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-amber-500/40 text-amber-300 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <button type="button" onclick="adminSaveManualPrize('${escapeHtml(p.id)}', '${escapeHtml(pName)}', ${idx})"
+                                    class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold transition" title="Simpan Nominal">
+                                    OK
+                                </button>
+                            </div>
+                            <div class="mt-0.5 text-[10px] text-slate-400">Auto: ${formatRupiah(autoTotalRp)}</div>
+                        </td>
+                        <td class="px-4 py-3 text-right whitespace-nowrap">
                             <button type="button" onclick="adminKickPlayer('${escapeHtml(p.id)}', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-[11px] font-bold transition">Kick</button>
                         </td>
                     </tr>
@@ -1743,17 +1823,22 @@
             }).join('');
         }
 
-        window.adminKickPlayer = async function (playerId, name) {
-            onlinePlayers = onlinePlayers.filter(p => p.id !== playerId);
+        window.adminSaveManualPrize = async function (playerId, name, idx) {
+            const input = document.getElementById(`manual-prize-${idx}`);
+            const val = parseInt(input?.value, 10);
+            const cleanVal = Number.isNaN(val) ? 0 : Math.max(0, val);
+            const p = onlinePlayers.find(pl => pl.id === playerId);
+            if (p) p.manualPrize = cleanVal;
             if (db && currentUser && playerId && !String(playerId).startsWith('local-')) {
                 try {
                     const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', playerId);
-                    await deleteDoc(pRef);
-                } catch (e) {}
+                    await updateDoc(pRef, { manualPrize: cleanVal });
+                } catch (e) {
+                    console.warn('Gagal simpan manualPrize:', e);
+                }
             }
-            updateOnlinePlayersUI();
             renderAdminMonitor();
-            showToast(`Peserta ${name} dikeluarkan dari room.`, 'info');
+            showToast(`Total hadiah ${name} diatur menjadi ${formatRupiah(cleanVal)}!`, 'success');
         };
 
         window.openSwapModal = function () {
