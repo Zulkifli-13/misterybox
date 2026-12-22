@@ -786,7 +786,7 @@
                         <button type="button" onclick="adminSaveMaxRounds(1)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">1x</button>
                         <button type="button" onclick="adminSaveMaxRounds(2)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">2x</button>
                         <button type="button" onclick="adminSaveMaxRounds(3)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">3x</button>
-                        <input id="admin-max-rounds-input" type="number" min="0" max="20" value="1"
+                        <input id="admin-max-rounds-input" type="number" min="0" max="20" value="2"
                             class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-emerald-500/40 text-center text-sm font-bold text-emerald-300 focus:outline-none focus:ring-2 focus:ring-emerald-400">
                         <button type="button" onclick="adminSaveMaxRounds()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition">
                             Simpan Putaran
@@ -798,13 +798,14 @@
                 <div class="p-4 rounded-2xl bg-slate-900/60 border border-amber-500/25 flex flex-wrap items-center justify-between gap-3">
                     <div>
                         <h4 class="text-sm font-bold text-white">Durasi Memilih per Giliran</h4>
-                        <p class="text-xs text-slate-400">Atur batas waktu memilih kotak (5 sampai 300 detik).</p>
+                        <p class="text-xs text-slate-400">Atur batas waktu memilih kotak (0 = tanpa batas waktu / mati, atau 5–300 detik).</p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="adminSaveTurnDuration(0)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">Mati</button>
                         <button type="button" onclick="adminSaveTurnDuration(15)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">15s</button>
                         <button type="button" onclick="adminSaveTurnDuration(30)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">30s</button>
                         <button type="button" onclick="adminSaveTurnDuration(60)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-slate-200 transition">60s</button>
-                        <input id="admin-turn-duration-input" type="number" min="5" max="300" value="30"
+                        <input id="admin-turn-duration-input" type="number" min="0" max="300" value="0"
                             class="w-20 px-3 py-1.5 rounded-xl bg-slate-950 border border-amber-500/40 text-center text-sm font-bold text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400">
                         <button type="button" onclick="adminSaveTurnDuration()" class="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition">
                             Simpan Durasi
@@ -1040,17 +1041,17 @@
 
         let roomCode = 'CDI';
         let playerName = '';
-        let adminPin = '130996';
+        let adminPin = '131313';
         let boxes = createDefaultBoxes(30);
         let onlinePlayers = [];
         let isLocked = false;
         let isStarted = false;
         let turnOrder = [];
         let currentTurnIndex = 0;
-        let maxRounds = 1;
+        let maxRounds = 2;
         let totalTurnsTaken = 0;
-        let turnSecondsLeft = 30;
-        let turnDurationSec = 30;
+        let turnSecondsLeft = 0;
+        let turnDurationSec = 0;
         let turnTimerInterval = null;
 
         let lastRevealTimestamp = 0;
@@ -1209,8 +1210,8 @@
                         isStarted: false,
                         turnOrder: [],
                         currentTurnIndex: 0,
-                        maxRounds: 1,
-                        turnDurationSec: 30,
+                        maxRounds: 2,
+                        turnDurationSec: 0,
                         totalTurnsTaken: 0,
                         turnStartedAt: 0,
                         createdAt: Date.now(),
@@ -1230,16 +1231,16 @@
                     if (!docSnap.exists()) return;
                     const data = docSnap.data();
                     boxes = Array.isArray(data.boxes) ? data.boxes : createDefaultBoxes(30);
-                    adminPin = data.adminPin || '130996';
+                    adminPin = data.adminPin || '131313';
                     isLocked = !!data.isLocked;
                     isStarted = !!data.isStarted;
                     turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
                     currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
-                    maxRounds = typeof data.maxRounds === 'number' ? data.maxRounds : 1;
-                    turnDurationSec = typeof data.turnDurationSec === 'number' ? data.turnDurationSec : 30;
+                    maxRounds = typeof data.maxRounds === 'number' ? data.maxRounds : 2;
+                    turnDurationSec = typeof data.turnDurationSec === 'number' ? data.turnDurationSec : 0;
                     totalTurnsTaken = typeof data.totalTurnsTaken === 'number' ? data.totalTurnsTaken : 0;
 
-                    if (isStarted && !isLocked && data.turnStartedAt) {
+                    if (isStarted && !isLocked && data.turnStartedAt && turnDurationSec > 0) {
                         startTurnTimer(data.turnStartedAt);
                     } else {
                         stopTurnTimer();
@@ -1725,14 +1726,14 @@
             if (tab === 'settings') {
                 monTab?.classList.add('hidden');
                 setTab?.classList.remove('hidden');
-                monBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
-                setBtn.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
+                monBtn.className = 'px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs sm:text-sm font-black flex items-center gap-2 transition shadow-[3px_3px_0_#0f0f0f]';
+                setBtn.className = 'px-4 py-2 rounded-xl bg-[#5E17EB] border-[2px] border-[#0f0f0f] text-white text-xs sm:text-sm font-black flex items-center gap-2 transition shadow-[3px_3px_0_#0f0f0f]';
                 renderSettingsList();
             } else {
                 setTab?.classList.add('hidden');
                 monTab?.classList.remove('hidden');
-                setBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition';
-                monBtn.className = 'px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25';
+                setBtn.className = 'px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs sm:text-sm font-black flex items-center gap-2 transition shadow-[3px_3px_0_#0f0f0f]';
+                monBtn.className = 'px-4 py-2 rounded-xl bg-[#5E17EB] border-[2px] border-[#0f0f0f] text-white text-xs sm:text-sm font-black flex items-center gap-2 transition shadow-[3px_3px_0_#0f0f0f]';
                 renderAdminMonitor();
             }
             lucide.createIcons();
@@ -1804,48 +1805,48 @@
                     : (typeof p.manualPrize === 'number' && !Number.isNaN(p.manualPrize) ? p.manualPrize : autoTotalRp);
                 const isTurn = isStarted && turnPlayer && turnPlayer.toLowerCase() === pName.toLowerCase();
                 const remain = maxRounds <= 0 ? '∞' : `${Math.max(0, maxRounds - pBoxes.length)}x`;
-                const nameColor = isTurn ? 'text-emerald-400' : 'text-rose-400';
+                const nameColor = isTurn ? 'text-emerald-700' : 'text-rose-600';
                 const boxNums = pBoxes.length > 0 ? pBoxes.map(b => `#${b.id}`).join(', ') : '-';
                 const results = pBoxes.length > 0
                     ? `<ul class="space-y-1">${pBoxes.map(b => {
                         const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
-                        return `<li class="flex items-start gap-1.5 text-xs leading-snug"><span class="shrink-0">${cat.emoji}</span><span><strong class="text-amber-300">#${b.id}</strong> ${escapeHtml(b.title)}</span></li>`;
+                        return `<li class="flex items-start gap-1.5 text-xs leading-snug"><span class="shrink-0">${cat.emoji}</span><span><strong class="text-[#5E17EB]">#${b.id}</strong> <span class="font-semibold text-slate-900">${escapeHtml(b.title)}</span></span></li>`;
                     }).join('')}</ul>`
                     : '-';
                 return `
-                    <tr class="hover:bg-purple-900/15 transition align-top">
+                    <tr class="hover:bg-[#FFE600]/25 transition align-top">
                         <td class="px-4 py-3 whitespace-nowrap">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="font-bold ${nameColor}">${escapeHtml(pName)}</span>
-                                <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600/40 text-cyan-300 text-[10px] font-bold">Sisa: ${remain}</span>
+                                <span class="font-black ${nameColor}">${escapeHtml(pName)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-[#FFE600] border border-[#0f0f0f] text-[#0f0f0f] text-[10px] font-black">Sisa: ${remain}</span>
                             </div>
                         </td>
-                        <td class="px-3 py-3 text-amber-300 font-semibold whitespace-nowrap">${boxNums}</td>
-                        <td class="px-4 py-3 text-slate-200 text-xs">${results}</td>
+                        <td class="px-3 py-3 text-[#5E17EB] font-black whitespace-nowrap">${boxNums}</td>
+                        <td class="px-4 py-3 text-slate-900 text-xs">${results}</td>
                         <td class="px-3 py-3 whitespace-nowrap">
                             <div id="prize-view-${idx}" class="flex items-center gap-1.5">
-                                <span class="text-sm sm:text-base font-extrabold text-amber-300 tabular-nums">${formatRupiah(displayTotalRp)}</span>
-                                <button type="button" onclick="togglePrizeEdit(${idx})" class="p-1 rounded-lg bg-slate-800 hover:bg-purple-600/40 border border-purple-500/30 text-slate-300 hover:text-amber-300 transition" title="Edit nominal hadiah">
+                                <span class="text-sm sm:text-base font-black text-slate-900 tabular-nums">${formatRupiah(displayTotalRp)}</span>
+                                <button type="button" onclick="togglePrizeEdit(${idx})" class="p-1 rounded-lg bg-[#FFE600] hover:bg-yellow-300 border border-[#0f0f0f] text-[#0f0f0f] transition" title="Edit nominal hadiah">
                                     <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
                                 </button>
                             </div>
                             <div id="prize-edit-${idx}" class="hidden items-center gap-1">
                                 <input id="manual-prize-${idx}" type="number" min="0" max="165000" step="1000" value="${displayTotalRp}"
                                     onkeydown="if(event.key==='Enter'){adminSaveManualPrize('${escapeHtml(p.id)}', '${escapeHtml(pName)}', ${idx}, ${autoTotalRp})}else if(event.key==='Escape'){togglePrizeEdit(${idx}, false)}"
-                                    class="w-20 px-2 py-1 rounded-lg bg-slate-950 border border-amber-500/40 text-amber-300 text-xs font-bold tabular-nums focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                    class="w-20 px-2 py-1 rounded-lg bg-white border-2 border-[#0f0f0f] text-slate-900 text-xs font-black tabular-nums focus:outline-none">
                                 <button type="button" onclick="adminSaveManualPrize('${escapeHtml(p.id)}', '${escapeHtml(pName)}', ${idx}, ${autoTotalRp})"
-                                    class="px-2 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/40 border border-emerald-400/40 text-emerald-300 text-[10px] font-bold transition" title="Simpan Nominal">
+                                    class="px-2 py-1 rounded-lg bg-[#7CB518] hover:bg-[#6da014] border border-[#0f0f0f] text-[#0f0f0f] text-[10px] font-black transition" title="Simpan Nominal">
                                     OK
                                 </button>
                                 <button type="button" onclick="togglePrizeEdit(${idx}, false)"
-                                    class="px-1.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 text-[10px] font-bold transition" title="Batal">
+                                    class="px-1.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 border border-[#0f0f0f] text-slate-800 text-[10px] font-black transition" title="Batal">
                                     ✕
                                 </button>
                             </div>
-                            ${hasOffset && p.prizeOffset !== 0 ? `<div class="mt-0.5 text-[10px] text-slate-400">Auto: ${formatRupiah(autoTotalRp)} (${p.prizeOffset > 0 ? '+' : ''}${formatRupiah(p.prizeOffset)})</div>` : ''}
+                            ${hasOffset && p.prizeOffset !== 0 ? `<div class="mt-0.5 text-[10px] font-bold text-slate-600">Auto: ${formatRupiah(autoTotalRp)} (${p.prizeOffset > 0 ? '+' : ''}${formatRupiah(p.prizeOffset)})</div>` : ''}
                         </td>
                         <td class="px-4 py-3 text-right whitespace-nowrap">
-                            <button type="button" onclick="adminKickPlayer('${escapeHtml(p.id)}', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-[11px] font-bold transition">Kick</button>
+                            <button type="button" onclick="adminKickPlayer('${escapeHtml(p.id)}', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-lg bg-[#FF2E93] hover:bg-pink-500 border border-[#0f0f0f] text-white text-[11px] font-black shadow-[2px_2px_0_#0f0f0f] transition">Kick</button>
                         </td>
                     </tr>
                 `;
@@ -1892,25 +1893,56 @@
             showToast(`Total hadiah ${name} diatur menjadi ${formatRupiah(cleanVal)}!`, 'success');
         };
 
+        window.adminKickPlayer = async function (playerId, name) {
+            onlinePlayers = onlinePlayers.filter(p => p.id !== playerId);
+            const lowerName = (name || '').toLowerCase();
+            turnOrder = turnOrder.filter(n => (n || '').toLowerCase() !== lowerName);
+            if (currentTurnIndex >= turnOrder.length) {
+                currentTurnIndex = 0;
+            }
+            if (db && currentUser) {
+                try {
+                    if (playerId && !String(playerId).startsWith('local-')) {
+                        const pRef = doc(db, 'artifacts', appId, 'public', 'data', 'rooms', roomCode, 'players', playerId);
+                        await deleteDoc(pRef);
+                    }
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        turnOrder,
+                        currentTurnIndex,
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    console.warn('Gagal kick peserta:', err);
+                }
+            }
+            updateOnlinePlayersUI();
+            renderAll();
+            renderAdminMonitor();
+            showToast(`Peserta ${name} berhasil dikeluarkan dari room.`, 'info');
+        };
+
         window.openSwapModal = function () {
-            const opened = boxes.filter(b => b.opened);
-            if (opened.length < 2) {
+            const openedBoxes = boxes.filter(b => b.opened);
+            if (openedBoxes.length < 2) {
                 showToast('Minimal harus ada 2 kotak yang sudah dibuka untuk ditukar!', 'warn');
                 return;
             }
-            const opts = opened.map(b => `<option value="${b.id}">Kotak #${b.id} - ${escapeHtml(b.openedBy || '-')} (${escapeHtml(b.title)})</option>`).join('');
             const selA = document.getElementById('swap-box-a');
             const selB = document.getElementById('swap-box-b');
-            if (selA) selA.innerHTML = opts;
+            const optionsHtml = openedBoxes.map(b =>
+                `<option value="${b.id}">Kotak #${b.id} (${escapeHtml(b.openedBy || '-')}) — ${escapeHtml(b.title)}</option>`
+            ).join('');
+            if (selA) selA.innerHTML = optionsHtml;
             if (selB) {
-                selB.innerHTML = opts;
-                selB.selectedIndex = 1;
+                selB.innerHTML = optionsHtml;
+                if (openedBoxes.length > 1) selB.selectedIndex = 1;
             }
             const modal = document.getElementById('swap-modal');
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
             }
+            lucide.createIcons();
         };
 
         window.closeSwapModal = function () {
@@ -1978,41 +2010,68 @@
             if (roomLabel) roomLabel.textContent = roomCode;
             if (!container) return;
 
-            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+            const baseUrl = (window.location.origin && window.location.origin !== 'null')
+                ? `${window.location.origin}${window.location.pathname}`
+                : window.location.href.split('?')[0];
+            const url = `${baseUrl}?room=${encodeURIComponent(roomCode)}`;
+
             container.innerHTML = '';
-            if (typeof QRCode !== 'undefined') {
-                new QRCode(container, {
-                    text: url,
-                    width: 120,
-                    height: 120,
-                    colorDark: '#090615',
-                    colorLight: '#ffffff',
-                    correctLevel: QRCode.CorrectLevel.H
-                });
-            } else {
-                container.innerHTML = '<div class="text-[10px] text-slate-700 p-2">QR belum siap</div>';
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(container, {
+                        text: url,
+                        width: 120,
+                        height: 120,
+                        colorDark: '#0f0f0f',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } else {
+                    throw new Error('QRCode library unavailable');
+                }
+            } catch (e) {
+                const img = document.createElement('img');
+                img.src = `https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=${encodeURIComponent(url)}`;
+                img.alt = `QR Room ${roomCode}`;
+                img.width = 120;
+                img.height = 120;
+                img.className = 'block';
+                container.appendChild(img);
             }
         }
 
         window.openQrModal = function () {
-            const url = `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomCode)}`;
+            const baseUrl = (window.location.origin && window.location.origin !== 'null')
+                ? `${window.location.origin}${window.location.pathname}`
+                : window.location.href.split('?')[0];
+            const url = `${baseUrl}?room=${encodeURIComponent(roomCode)}`;
             const container = document.getElementById('qr-code-container');
             const roomLabel = document.getElementById('qr-room-label');
             if (roomLabel) roomLabel.textContent = roomCode;
 
             if (container) {
                 container.innerHTML = '';
-                if (typeof QRCode !== 'undefined') {
-                    new QRCode(container, {
-                        text: url,
-                        width: 200,
-                        height: 200,
-                        colorDark: '#090615',
-                        colorLight: '#ffffff',
-                        correctLevel: QRCode.CorrectLevel.H
-                    });
-                } else {
-                    container.innerHTML = '<div class="text-xs text-slate-700 p-4">Library QR Code belum termuat.</div>';
+                try {
+                    if (typeof QRCode !== 'undefined') {
+                        new QRCode(container, {
+                            text: url,
+                            width: 200,
+                            height: 200,
+                            colorDark: '#0f0f0f',
+                            colorLight: '#ffffff',
+                            correctLevel: QRCode.CorrectLevel.H
+                        });
+                    } else {
+                        throw new Error('QRCode library unavailable');
+                    }
+                } catch (e) {
+                    const img = document.createElement('img');
+                    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}`;
+                    img.alt = `QR Room ${roomCode}`;
+                    img.width = 200;
+                    img.height = 200;
+                    img.className = 'block';
+                    container.appendChild(img);
                 }
             }
 
@@ -2095,15 +2154,23 @@
         window.adminSaveTurnDuration = async function (preset) {
             const input = document.getElementById('admin-turn-duration-input');
             const val = typeof preset === 'number' ? preset : parseInt(input?.value, 10);
-            const cleanVal = Number.isNaN(val) ? 30 : Math.max(5, Math.min(300, val));
+            let cleanVal = Number.isNaN(val) ? 0 : val;
+            if (cleanVal <= 0) {
+                cleanVal = 0;
+            } else {
+                cleanVal = Math.max(5, Math.min(300, cleanVal));
+            }
             turnDurationSec = cleanVal;
             if (input) input.value = cleanVal;
+            if (cleanVal === 0) {
+                stopTurnTimer();
+            }
             if (db && currentUser) {
                 try {
                     await updateDoc(getRoomDocRef(roomCode), { turnDurationSec: cleanVal, updatedAt: Date.now() });
                 } catch (e) {}
             }
-            showToast(`Durasi memilih diatur menjadi ${cleanVal} detik!`, 'success');
+            showToast(cleanVal === 0 ? 'Batas waktu memilih dimatikan (Tanpa Batas).' : `Durasi memilih diatur menjadi ${cleanVal} detik!`, 'success');
         };
 
         window.adminSaveBoxes = async function () {
@@ -2525,6 +2592,7 @@
         // ==========================================
         function startTurnTimer(turnStartedAt) {
             stopTurnTimer();
+            if (!turnDurationSec || turnDurationSec <= 0) return;
             const badge = document.getElementById('turn-timer-badge');
             const adminBadge = document.getElementById('admin-turn-timer-badge');
             const update = () => {
