@@ -16,16 +16,15 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 
     <style>
-        /* Konfigurasi Font & Tema Dasar */
+        /* Konfigurasi Font & Tema Neo-Brutalism / Retro Arcade Pop */
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #090615;
-            background-image: 
-                radial-gradient(circle at 15% 15%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
-                radial-gradient(circle at 85% 20%, rgba(6, 182, 212, 0.15) 0%, transparent 45%),
-                radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.12) 0%, transparent 50%);
-            background-attachment: fixed;
-            color: #f8fafc;
+            background-color: #ffe600;
+            background-image:
+                linear-gradient(to right, rgba(0, 0, 0, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0.08) 1px, transparent 1px);
+            background-size: 36px 36px;
+            color: #111827;
             overflow-x: hidden;
         }
 
@@ -33,25 +32,43 @@
             font-family: 'Fredoka', sans-serif;
         }
 
-        /* Efek 3D Kotak Misteri */
+        /* Utilitas Neo-Brutalism */
+        .neo-card {
+            border: 3px solid #0f0f0f !important;
+            box-shadow: 6px 6px 0px #0f0f0f !important;
+        }
+
+        .neo-btn {
+            border: 2.5px solid #0f0f0f !important;
+            box-shadow: 3px 3px 0px #0f0f0f !important;
+            transition: transform 0.12s ease, box-shadow 0.12s ease !important;
+        }
+        .neo-btn:hover {
+            transform: translate(-1px, -1px);
+            box-shadow: 4px 4px 0px #0f0f0f !important;
+        }
+        .neo-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0px #0f0f0f !important;
+        }
+
+        /* Efek 3D Kotak Misteri (Neo-Brutalism Arcade) */
         .mystery-box {
             perspective: 1000px;
-            transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.25s ease;
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease;
         }
 
         .mystery-box-inner {
             position: relative;
-            background: linear-gradient(145deg, #2e1a66 0%, #1a0f3d 100%);
-            border: 2px solid rgba(251, 191, 36, 0.4);
-            box-shadow: 
-                0 10px 0 #100829,
-                0 16px 25px rgba(0, 0, 0, 0.6),
-                inset 0 2px 10px rgba(167, 139, 250, 0.35);
-            transition: all 0.25s ease;
+            background: linear-gradient(145deg, #6d28d9 0%, #5e17eb 100%);
+            border: 3px solid #0f0f0f;
+            box-shadow: 5px 5px 0px #0f0f0f;
+            transition: all 0.18s ease;
             overflow: hidden;
+            color: #ffffff;
         }
 
-        /* Pita Emas Dekoratif di Kotak */
+        /* Pita Kuning Dekoratif di Kotak */
         .mystery-box-inner::before {
             content: '';
             position: absolute;
@@ -60,7 +77,7 @@
             transform: translateX(-50%);
             width: 18px;
             height: 100%;
-            background: linear-gradient(90deg, rgba(245,158,11,0.15), rgba(251,191,36,0.35), rgba(245,158,11,0.15));
+            background: rgba(255, 230, 0, 0.22);
             pointer-events: none;
         }
 
@@ -72,43 +89,40 @@
             transform: translateY(-50%);
             width: 100%;
             height: 18px;
-            background: linear-gradient(180deg, rgba(245,158,11,0.15), rgba(251,191,36,0.35), rgba(245,158,11,0.15));
+            background: rgba(255, 230, 0, 0.22);
             pointer-events: none;
         }
 
-        /* Animasi Goyang saat Hover */
+        /* Animasi Hover & Tekan Kotak */
         .mystery-box:not(.opened):not(.locked):hover {
-            transform: translateY(-8px) scale(1.03);
+            transform: translate(-3px, -4px) scale(1.02);
             z-index: 10;
         }
 
         .mystery-box:not(.opened):not(.locked):hover .mystery-box-inner {
-            border-color: #fbbf24;
-            box-shadow: 
-                0 14px 0 #100829,
-                0 20px 35px rgba(139, 92, 246, 0.45),
-                0 0 20px rgba(251, 191, 36, 0.35),
-                inset 0 2px 12px rgba(251, 191, 36, 0.4);
-            animation: wobble 0.6s ease-in-out infinite alternate;
+            background: linear-gradient(145deg, #ff2e93 0%, #e11d74 100%);
+            box-shadow: 8px 8px 0px #0f0f0f;
+            animation: wobble 0.55s ease-in-out infinite alternate;
         }
 
         .mystery-box:not(.opened):not(.locked):active .mystery-box-inner {
-            transform: translateY(6px);
-            box-shadow: 0 4px 0 #100829, 0 8px 15px rgba(0, 0, 0, 0.5);
+            transform: translate(3px, 3px);
+            box-shadow: 2px 2px 0px #0f0f0f;
         }
 
         .mystery-box.locked:not(.opened) {
             cursor: not-allowed;
-            filter: grayscale(0.35);
-            opacity: 0.78;
+            filter: saturate(0.75);
+            opacity: 0.88;
         }
 
         /* Status Kotak Sudah Dibuka */
         .mystery-box.opened .mystery-box-inner {
-            background: linear-gradient(145deg, #161829 0%, #0f101d 100%);
-            border-color: rgba(148, 163, 184, 0.25);
-            box-shadow: 0 4px 0 #07070e, inset 0 2px 8px rgba(0,0,0,0.6);
-            opacity: 0.82;
+            background: #ffffff;
+            color: #111827;
+            border: 3px solid #0f0f0f;
+            box-shadow: 3px 3px 0px #0f0f0f;
+            opacity: 1;
         }
         .mystery-box.opened .mystery-box-inner::before,
         .mystery-box.opened .mystery-box-inner::after {
@@ -116,26 +130,31 @@
         }
 
         @keyframes wobble {
-            0% { transform: rotate(-2deg); }
-            100% { transform: rotate(2deg); }
+            0% { transform: rotate(-1.5deg); }
+            100% { transform: rotate(1.5deg); }
         }
 
         /* Animasi Modal Masuk */
         @keyframes popIn {
-            0% { opacity: 0; transform: scale(0.75) translateY(20px); }
-            70% { transform: scale(1.03) translateY(-4px); }
+            0% { opacity: 0; transform: scale(0.8) translateY(16px); }
+            70% { transform: scale(1.02) translateY(-3px); }
             100% { opacity: 1; transform: scale(1) translateY(0); }
         }
 
         .animate-pop-in {
-            animation: popIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            animation: popIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
-        /* Shine Efek Teks Emas */
+        /* Teks Judul Arcade Ungu/Kuning dengan Outline Hitam */
         .text-gold-gradient {
-            background: linear-gradient(135deg, #fde68a 0%, #f59e0b 50%, #fbbf24 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
+            color: #5e17eb;
+            -webkit-text-fill-color: #5e17eb;
+            text-shadow: 2px 2px 0px #0f0f0f;
+        }
+        .mystery-box-inner .text-gold-gradient {
+            color: #ffe600;
+            -webkit-text-fill-color: #ffe600;
+            text-shadow: 2.5px 2.5px 0px #0f0f0f;
         }
 
         /* Animasi Drumroll / Getar Kotak */
@@ -166,14 +185,15 @@
             height: 8px;
         }
         ::-webkit-scrollbar-track {
-            background: #0f0a21;
+            background: #ffe600;
         }
         ::-webkit-scrollbar-thumb {
-            background: #4c1d95;
+            background: #5e17eb;
+            border: 2px solid #0f0f0f;
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: #7c3aed;
+            background: #ff2e93;
         }
     </style>
 </head>
@@ -186,45 +206,45 @@
     <div id="toast-container" class="fixed top-5 right-5 z-[120] flex flex-col gap-2 pointer-events-none"></div>
 
     <!-- ================= OVERLAY LOBBY / GABUNG RUANGAN ================= -->
-    <div id="lobby-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090615]/95 backdrop-blur-md">
-        <div class="w-full max-w-md rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#100926] border-2 border-purple-500/40 shadow-[0_0_60px_rgba(139,92,246,0.3)] p-6 sm:p-8 text-center animate-pop-in">
-            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50">
-                <i data-lucide="gift" class="w-9 h-9 text-slate-950"></i>
+    <div id="lobby-overlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#ff2e93]/95 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#ffe600] neo-card p-6 sm:p-8 text-center animate-pop-in">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#5e17eb] flex items-center justify-center neo-btn">
+                <i data-lucide="gift" class="w-9 h-9 text-[#ffe600]"></i>
             </div>
-            <h1 class="font-game text-3xl text-gold-gradient tracking-wide mb-6">MISTERI BOX</h1>
+            <h1 class="font-game text-4xl text-[#5e17eb] tracking-wide mb-6" style="text-shadow: 3px 3px 0px #0f0f0f;">MISTERI BOX</h1>
 
             <form id="join-form" class="space-y-4 text-left">
                 <div>
-                    <label for="join-name" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                    <label for="join-name" class="block text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-1.5">
                         Nama Kamu
                     </label>
                     <div class="relative">
-                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i data-lucide="user" class="w-4 h-4 text-slate-700 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input id="join-name" type="text" required maxlength="24" placeholder="Contoh: Budi, Siti, Andi..."
-                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-purple-500/40 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 text-sm">
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border-[2.5px] border-black text-slate-900 font-bold placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5e17eb] text-sm shadow-[3px_3px_0_#0f0f0f]">
                     </div>
                 </div>
 
                 <div>
-                    <label for="join-room" class="block text-xs font-bold text-slate-300 uppercase tracking-wider mb-1.5">
+                    <label for="join-room" class="block text-xs font-extrabold text-slate-900 uppercase tracking-wider mb-1.5">
                         Kode Ruangan (Room Code)
                     </label>
                     <div class="relative">
-                        <i data-lucide="hash" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <i data-lucide="hash" class="w-4 h-4 text-slate-700 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
                         <input id="join-room" type="text" required maxlength="16" value="" placeholder="Masukkan kode ruangan"
-                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-slate-950/80 border border-purple-500/40 text-amber-300 font-bold uppercase tracking-widest placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400 text-sm">
+                            class="w-full pl-10 pr-4 py-3 rounded-xl bg-white border-[2.5px] border-black text-[#5e17eb] font-extrabold uppercase tracking-widest placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#5e17eb] text-sm shadow-[3px_3px_0_#0f0f0f]">
                     </div>
                 </div>
 
-                <button type="submit" id="btn-join-submit" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition flex items-center justify-center gap-2">
+                <button type="submit" id="btn-join-submit" class="w-full py-3.5 rounded-xl bg-[#7cb518] hover:bg-[#6ca114] text-white font-extrabold text-sm sm:text-base neo-btn flex items-center justify-center gap-2">
                     <i data-lucide="play" class="w-5 h-5"></i>
                     <span>Gabung Permainan</span>
                 </button>
             </form>
 
-            <div class="mt-5 pt-4 border-t border-purple-500/20 flex items-center justify-between text-xs">
-                <span class="text-slate-400">Kamu adalah Host / Panitia?</span>
-                <button type="button" onclick="openPinModal()" class="text-purple-300 hover:text-amber-300 font-bold flex items-center gap-1 transition">
+            <div class="mt-5 pt-4 border-t-2 border-black/15 flex items-center justify-between text-xs">
+                <span class="text-slate-900 font-bold">Kamu adalah Host / Panitia?</span>
+                <button type="button" onclick="openPinModal()" class="text-[#5e17eb] hover:text-[#ff2e93] font-extrabold flex items-center gap-1 transition">
                     <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Masuk Admin
                 </button>
             </div>
@@ -232,23 +252,23 @@
     </div>
 
     <!-- Header Game Show -->
-    <header class="w-full border-b border-purple-500/20 bg-[#0d0821]/85 backdrop-blur-md sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col md:flex-row items-center justify-between gap-3">
+    <header class="w-full border-b-[3px] border-black bg-[#ffe600] sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
             <!-- Judul -->
             <div class="flex items-center gap-3 text-center md:text-left">
-                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/30 border border-amber-200/50 shrink-0">
-                    <i data-lucide="gift" class="w-6 h-6 text-slate-950"></i>
+                <div class="w-11 h-11 rounded-2xl bg-[#ff2e93] flex items-center justify-center neo-btn shrink-0">
+                    <i data-lucide="gift" class="w-6 h-6 text-white"></i>
                 </div>
                 <div>
-                    <h1 class="font-game text-xl sm:text-2xl tracking-wide text-gold-gradient leading-tight">
+                    <h1 class="font-game text-2xl sm:text-3xl tracking-wide text-[#5e17eb] leading-tight" style="text-shadow: 2px 2px 0px #0f0f0f;">
                         MISTERI BOX
                     </h1>
-                    <p class="text-[11px] sm:text-xs text-cyan-300 font-semibold tracking-wider uppercase flex items-center justify-center md:justify-start gap-1.5">
-                        <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-                        <span id="conn-label" class="text-amber-300 font-bold">Mengecek...</span>
-                        <span class="text-slate-500">•</span>
-                        <span>Room: <strong id="header-room-code" class="text-amber-300">CDI</strong></span>
-                        <span class="text-slate-500">•</span>
+                    <p class="text-[11px] sm:text-xs text-slate-900 font-extrabold tracking-wider uppercase flex items-center justify-center md:justify-start gap-1.5">
+                        <span id="conn-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-black"></span>
+                        <span id="conn-label" class="text-slate-900 font-extrabold">Mengecek...</span>
+                        <span class="text-black/40">•</span>
+                        <span>Room: <strong id="header-room-code" class="text-[#5e17eb]">CDI</strong></span>
+                        <span class="text-black/40">•</span>
                         <span><span id="header-box-count">30</span> Kotak</span>
                     </p>
                 </div>
@@ -256,39 +276,39 @@
 
             <!-- Kontrol Utama & Statistik (Mode Pemain Bersih) -->
             <div class="flex flex-wrap items-center justify-center gap-2">
-                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-cyan-500/30 text-xs sm:text-sm" title="Nama Kamu">
-                    <i data-lucide="user-circle" class="w-4 h-4 text-cyan-300"></i>
-                    <span id="header-player-name" class="font-bold text-white max-w-[110px] truncate">-</span>
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0_#0f0f0f] text-xs sm:text-sm" title="Nama Kamu">
+                    <i data-lucide="user-circle" class="w-4 h-4 text-[#5e17eb]"></i>
+                    <span id="header-player-name" class="font-extrabold text-slate-900 max-w-[110px] truncate">-</span>
                 </div>
 
-                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-emerald-500/30 text-xs sm:text-sm" title="Pemain Online">
-                    <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
-                    <span id="stat-online" class="font-bold text-emerald-300">0</span>
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#7cb518] border-2 border-black shadow-[2px_2px_0_#0f0f0f] text-xs sm:text-sm" title="Pemain Online">
+                    <i data-lucide="users" class="w-4 h-4 text-white"></i>
+                    <span id="stat-online" class="font-extrabold text-white">0</span>
                 </div>
 
-                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/80 border border-purple-500/30 text-xs sm:text-sm">
-                    <span class="text-slate-400">Terbuka:</span>
-                    <span id="stat-opened" class="font-bold text-amber-400">0</span>
-                    <span class="text-slate-500">/</span>
-                    <span id="stat-total" class="font-bold text-white">30</span>
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border-2 border-black shadow-[2px_2px_0_#0f0f0f] text-xs sm:text-sm font-bold text-slate-900">
+                    <span class="text-slate-600">Terbuka:</span>
+                    <span id="stat-opened" class="font-extrabold text-[#ff2e93]">0</span>
+                    <span class="text-slate-400">/</span>
+                    <span id="stat-total" class="font-extrabold text-slate-900">30</span>
                 </div>
 
-                <button onclick="openMyBoxesModal()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Lihat Kotak yang Kamu Peroleh">
+                <button onclick="openMyBoxesModal()" class="px-3 py-2 rounded-xl bg-[#ff2e93] hover:bg-[#e11d74] text-white text-xs sm:text-sm font-extrabold neo-btn flex items-center gap-1.5" title="Lihat Kotak yang Kamu Peroleh">
                     <i data-lucide="package-open" class="w-4 h-4"></i>
                     <span>Kotak Saya</span>
-                    <span id="my-boxes-badge" class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 text-[10px] font-extrabold leading-none">0</span>
+                    <span id="my-boxes-badge" class="px-1.5 py-0.5 rounded-full bg-[#ffe600] text-slate-950 border border-black text-[10px] font-extrabold leading-none">0</span>
                 </button>
 
-                <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-900/80 hover:bg-purple-900/50 border border-purple-500/30 text-cyan-300 transition flex items-center gap-1 text-xs sm:text-sm font-medium" title="Nyalakan/Matikan Suara">
+                <button id="btn-sound" onclick="toggleSound()" class="p-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 neo-btn flex items-center gap-1 text-xs sm:text-sm font-medium" title="Nyalakan/Matikan Suara">
                     <i id="icon-sound" data-lucide="volume-2" class="w-4 h-4"></i>
                 </button>
 
-                <button onclick="openLobby()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5" title="Ganti Nama atau Ruangan">
+                <button onclick="openLobby()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-900 text-xs sm:text-sm font-extrabold neo-btn flex items-center gap-1.5" title="Ganti Nama atau Ruangan">
                     <i data-lucide="log-out" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Ganti</span>
                 </button>
 
-                <button onclick="openPinModal()" class="px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-600 border border-purple-400/50 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-purple-700/25 transition flex items-center gap-1.5">
+                <button onclick="openPinModal()" class="px-3 py-2 rounded-xl bg-[#5e17eb] hover:bg-[#4c12bf] text-white text-xs sm:text-sm font-extrabold neo-btn flex items-center gap-1.5">
                     <i data-lucide="lock" class="w-4 h-4"></i>
                     <span>Admin</span>
                 </button>
@@ -299,13 +319,13 @@
     <!-- Konten Utama -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
         <!-- Banner Jika Admin Mengunci Permainan -->
-        <div id="locked-banner" class="hidden mb-5 px-4 py-3 rounded-2xl bg-amber-500/15 border border-amber-400/50 text-amber-200 text-sm font-semibold flex items-center justify-center gap-2 text-center animate-pop-in">
+        <div id="locked-banner" class="hidden mb-5 px-4 py-3 rounded-2xl bg-[#ff2e93] border-[3px] border-black shadow-[4px_4px_0_#0f0f0f] text-white text-sm font-extrabold flex items-center justify-center gap-2 text-center animate-pop-in">
             <i data-lucide="pause-circle" class="w-5 h-5 shrink-0"></i>
             <span>Permainan sedang dijeda sementara oleh Admin. Tunggu giliran dibuka ya!</span>
         </div>
 
         <!-- Banner Jika Game Belum Dimulai oleh Admin -->
-        <div id="waiting-start-banner" class="mb-5 px-4 py-3 rounded-2xl bg-cyan-500/15 border border-cyan-400/50 text-cyan-200 text-sm font-semibold flex items-center justify-center gap-2 text-center animate-pop-in">
+        <div id="waiting-start-banner" class="mb-5 px-4 py-3 rounded-2xl bg-[#7cb518] border-[3px] border-black shadow-[4px_4px_0_#0f0f0f] text-white text-sm font-extrabold flex items-center justify-center gap-2 text-center animate-pop-in">
             <i data-lucide="clock" class="w-5 h-5 shrink-0"></i>
             <span>Menunggu Admin / Host menekan tombol <strong>Mulai Game</strong>...</span>
         </div>
@@ -313,29 +333,29 @@
         <!-- Baris Info Giliran & Legenda Kategori -->
         <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-6 text-xs sm:text-sm">
             <!-- Card Informasi Giliran (Sebelum Hadiah / Poin) -->
-            <div id="turn-info-card" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 text-emerald-200 font-bold shadow-lg shadow-emerald-500/15">
-                <i data-lucide="arrow-right-circle" class="w-4 h-4 text-emerald-400"></i>
-                <span class="text-slate-300 font-medium">Giliran:</span>
-                <span id="current-turn-name" class="text-amber-300">Menunggu Start...</span>
-                <span id="turn-timer-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 text-xs font-extrabold tabular-nums">30s</span>
+            <div id="turn-info-card" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#5e17eb] border-[2.5px] border-black text-white font-extrabold shadow-[3px_3px_0_#0f0f0f]">
+                <i data-lucide="arrow-right-circle" class="w-4 h-4 text-[#ffe600]"></i>
+                <span class="text-white/90 font-bold">Giliran:</span>
+                <span id="current-turn-name" class="text-[#ffe600]">Menunggu Start...</span>
+                <span id="turn-timer-badge" class="hidden ml-1 px-2 py-0.5 rounded-full bg-white border border-black text-slate-900 text-xs font-extrabold tabular-nums">30s</span>
             </div>
 
-            <div id="my-remaining-turns-card" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-900/80 border border-cyan-400/40 text-cyan-200 font-semibold">
-                <i data-lucide="repeat" class="w-3.5 h-3.5 text-cyan-400"></i>
-                <span class="text-slate-300 font-medium">Sisa Giliranmu:</span>
-                <span id="my-remaining-turns-val" class="text-amber-300 font-extrabold">-</span>
+            <div id="my-remaining-turns-card" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border-[2.5px] border-black text-slate-900 font-extrabold shadow-[3px_3px_0_#0f0f0f]">
+                <i data-lucide="repeat" class="w-3.5 h-3.5 text-[#5e17eb]"></i>
+                <span class="text-slate-600 font-bold">Sisa Giliranmu:</span>
+                <span id="my-remaining-turns-val" class="text-[#ff2e93] font-extrabold">-</span>
             </div>
 
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 font-medium">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-300 border-2 border-black text-slate-950 font-extrabold shadow-[2px_2px_0_#0f0f0f]">
                 <i data-lucide="trophy" class="w-3.5 h-3.5"></i> Hadiah
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/15 border border-rose-400/40 text-rose-300 font-medium">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-400 border-2 border-black text-white font-extrabold shadow-[2px_2px_0_#0f0f0f]">
                 <i data-lucide="skull" class="w-3.5 h-3.5"></i> Zonk
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-500/15 border border-purple-400/40 text-purple-300 font-medium">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-400 border-2 border-black text-white font-extrabold shadow-[2px_2px_0_#0f0f0f]">
                 <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Tantangan
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 font-medium">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-300 border-2 border-black text-slate-950 font-extrabold shadow-[2px_2px_0_#0f0f0f]">
                 <i data-lucide="zap" class="w-3.5 h-3.5"></i> Takdir
             </span>
         </div>
@@ -348,58 +368,58 @@
         <!-- Panel Bawah: Pemain Online & Riwayat -->
         <div id="bottom-panels" class="grid grid-cols-1 lg:grid-cols-4 gap-6">
             <!-- Daftar Pemain Online -->
-            <section class="lg:col-span-1 rounded-3xl bg-[#110c24]/90 border border-emerald-500/30 shadow-2xl overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 bg-gradient-to-r from-emerald-900/40 to-slate-900/70 border-b border-emerald-500/20 flex items-center justify-between">
+            <section class="lg:col-span-1 rounded-3xl bg-[#5e17eb] neo-card overflow-hidden flex flex-col">
+                <div class="px-5 py-3.5 bg-[#4c12bf] border-b-[3px] border-black flex items-center justify-between">
                     <div class="flex items-center gap-2">
-                        <i data-lucide="users" class="w-4 h-4 text-emerald-400"></i>
-                        <h2 class="text-sm font-bold text-white">Pemain Online</h2>
+                        <i data-lucide="users" class="w-4 h-4 text-[#ffe600]"></i>
+                        <h2 class="text-sm font-extrabold text-white">Pemain Online</h2>
                     </div>
-                    <span id="online-count-badge" class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+                    <span id="online-count-badge" class="px-2.5 py-0.5 rounded-full bg-[#ffe600] border-2 border-black text-slate-950 text-xs font-extrabold">
                         0
                     </span>
                 </div>
                 <div id="players-list" class="p-4 flex flex-wrap gap-2 max-h-60 overflow-y-auto">
-                    <span class="text-xs text-slate-500 italic">Menunggu peserta...</span>
+                    <span class="text-xs text-white/70 italic">Menunggu peserta...</span>
                 </div>
             </section>
 
             <!-- Daftar Riwayat Peserta & Pemenang -->
-            <section class="lg:col-span-3 rounded-3xl bg-[#110c24]/90 border border-purple-500/30 shadow-2xl overflow-hidden">
-                <div class="px-6 py-3.5 bg-gradient-to-r from-purple-900/50 via-slate-900/70 to-cyan-900/40 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-3">
+            <section class="lg:col-span-3 rounded-3xl bg-[#5e17eb] neo-card overflow-hidden">
+                <div class="px-6 py-3.5 bg-[#4c12bf] border-b-[3px] border-black flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5">
-                        <div class="p-1.5 rounded-xl bg-cyan-500/20 text-cyan-300">
+                        <div class="p-1.5 rounded-xl bg-[#ffe600] border-2 border-black text-slate-950">
                             <i data-lucide="history" class="w-4 h-4"></i>
                         </div>
-                        <h2 class="text-base font-bold text-white">Riwayat Live Peserta & Pemenang</h2>
+                        <h2 class="text-base font-extrabold text-white">Riwayat Live Peserta & Pemenang</h2>
                     </div>
-                    <span id="history-count-badge" class="px-3 py-1 rounded-full bg-purple-500/20 border border-purple-400/30 text-purple-200 text-xs font-semibold">
+                    <span id="history-count-badge" class="px-3 py-1 rounded-full bg-[#ff2e93] border-2 border-black text-white text-xs font-extrabold">
                         0 Entri
                     </span>
                 </div>
 
                 <!-- Filter Kategori Riwayat -->
                 <div class="px-4 sm:px-5 pt-4 flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="setHistoryFilter('all')" data-filter="all" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-purple-600 border-purple-400 text-white">
+                    <button type="button" onclick="setHistoryFilter('all')" data-filter="all" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-[#ffe600] text-slate-950">
                         Semua
                     </button>
-                    <button type="button" onclick="setHistoryFilter('hadiah')" data-filter="hadiah" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-amber-400/30 text-amber-300 hover:bg-amber-500/20">
+                    <button type="button" onclick="setHistoryFilter('hadiah')" data-filter="hadiah" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-white text-slate-900 hover:bg-amber-200">
                         🏆 Hadiah
                     </button>
-                    <button type="button" onclick="setHistoryFilter('zonk')" data-filter="zonk" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-rose-400/30 text-rose-300 hover:bg-rose-500/20">
+                    <button type="button" onclick="setHistoryFilter('zonk')" data-filter="zonk" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-white text-slate-900 hover:bg-rose-200">
                         💀 Zonk
                     </button>
-                    <button type="button" onclick="setHistoryFilter('tantangan')" data-filter="tantangan" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-purple-400/30 text-purple-300 hover:bg-purple-500/20">
+                    <button type="button" onclick="setHistoryFilter('tantangan')" data-filter="tantangan" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-white text-slate-900 hover:bg-purple-200">
                         🎭 Tantangan
                     </button>
-                    <button type="button" onclick="setHistoryFilter('takdir')" data-filter="takdir" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-cyan-400/30 text-cyan-300 hover:bg-cyan-500/20">
+                    <button type="button" onclick="setHistoryFilter('takdir')" data-filter="takdir" class="history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-white text-slate-900 hover:bg-cyan-200">
                         ⚡ Takdir
                     </button>
                 </div>
 
                 <div class="p-4 sm:p-5">
-                    <div id="history-empty" class="text-center py-8 text-slate-400">
-                        <i data-lucide="inbox" class="w-9 h-9 mx-auto mb-2 opacity-40"></i>
-                        <p id="history-empty-text" class="text-sm">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
+                    <div id="history-empty" class="text-center py-8 text-white/80">
+                        <i data-lucide="inbox" class="w-9 h-9 mx-auto mb-2 opacity-70"></i>
+                        <p id="history-empty-text" class="text-sm font-bold">Belum ada kotak yang dibuka. Pilih salah satu kotak di atas untuk memulai!</p>
                     </div>
 
                     <div id="history-list" class="hidden grid grid-cols-1 md:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1">
@@ -411,7 +431,7 @@
     </main>
 
     <!-- Footer -->
-    <footer class="py-4 text-center text-xs text-slate-500 border-t border-purple-500/10">
+    <footer class="py-4 text-center text-xs font-bold text-slate-900 border-t-[3px] border-black bg-[#ffe600]">
         Mode Multiplayer Real-Time • Aman & Sinkron untuk 17+ Peserta
     </footer>
 
@@ -506,21 +526,21 @@
     </div>
 
     <!-- ================= MODAL LOGIN PIN ADMIN ================= -->
-    <div id="pin-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 text-center shadow-2xl animate-pop-in">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center">
-                <i data-lucide="shield-check" class="w-7 h-7"></i>
+    <div id="pin-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 text-center animate-pop-in">
+            <div class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-[#5E17EB] border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] text-white flex items-center justify-center">
+                <i data-lucide="shield-check" class="w-8 h-8"></i>
             </div>
-            <h3 class="text-xl font-bold text-white mb-1">Akses Admin / Host</h3>
-            <p class="text-xs text-slate-400 mb-4">Masukkan PIN untuk membuka Dashboard Monitoring & Pengaturan.</p>
+            <h3 class="font-game text-2xl font-bold text-[#0f0f0f] mb-1">Akses Admin / Host</h3>
+            <p class="text-xs text-[#0f0f0f]/80 font-bold mb-4">Masukkan PIN untuk membuka Dashboard Monitoring & Pengaturan.</p>
             <form id="pin-form" class="space-y-4">
                 <input id="pin-input" type="password" inputmode="numeric" maxlength="12" placeholder="Masukkan PIN"
-                    class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-purple-500/40 text-center text-white text-lg tracking-[0.4em] font-bold focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    class="w-full px-4 py-3 rounded-xl bg-white border-[3px] border-[#0f0f0f] text-center text-[#0f0f0f] text-lg tracking-[0.4em] font-black focus:outline-none focus:ring-0 shadow-[4px_4px_0_#0f0f0f]">
                 <div class="flex gap-2.5">
-                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-semibold transition">
+                    <button type="button" onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-[3px] border-[#0f0f0f] text-[#0f0f0f] text-sm font-black shadow-[3px_3px_0_#0f0f0f] transition">
                         Batal
                     </button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-sm font-bold shadow-lg shadow-purple-600/30 transition">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#5E17EB] hover:bg-[#4c12c4] border-[3px] border-[#0f0f0f] text-white text-sm font-black shadow-[3px_3px_0_#0f0f0f] transition">
                         Masuk
                     </button>
                 </div>
@@ -529,57 +549,57 @@
     </div>
 
     <!-- ================= HALAMAN PENUH ADMIN / DASHBOARD MONITORING ================= -->
-    <div id="admin-view" class="fixed inset-0 z-[65] hidden flex-col bg-[#090615]/98 backdrop-blur-lg">
+    <div id="admin-view" class="fixed inset-0 z-[65] hidden flex-col bg-[#FFE600]" style="background-image: linear-gradient(to right, rgba(15, 15, 15, 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(15, 15, 15, 0.08) 1px, transparent 1px); background-size: 32px 32px;">
         <!-- Header Admin -->
-        <div class="w-full border-b border-purple-500/30 bg-[#120b2c] px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="w-full border-b-[3px] border-[#0f0f0f] bg-[#5E17EB] px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 shadow-[0_4px_0_#0f0f0f]">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-purple-600/30 border border-purple-400/50 text-purple-200 flex items-center justify-center">
-                    <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                <div class="w-11 h-11 rounded-xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[3px_3px_0_#0f0f0f] text-[#0f0f0f] flex items-center justify-center">
+                    <i data-lucide="layout-dashboard" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h2 class="text-base sm:text-lg font-bold text-white leading-tight">Dashboard Admin & Host</h2>
-                    <p class="text-[11px] text-slate-400 flex items-center gap-2">
-                        <span>Room: <strong id="admin-room-badge" class="text-amber-300">CDI</strong></span>
-                        <span class="text-slate-600">•</span>
-                        <span>Online: <strong id="admin-online-badge" class="text-emerald-400">0</strong></span>
+                    <h2 class="font-game text-lg sm:text-xl font-bold text-white leading-tight drop-shadow-[2px_2px_0_#0f0f0f]">Dashboard Admin & Host</h2>
+                    <p class="text-[11px] text-white/90 font-bold flex items-center gap-2">
+                        <span>Room: <strong id="admin-room-badge" class="text-[#FFE600]">CDI</strong></span>
+                        <span>•</span>
+                        <span>Online: <strong id="admin-online-badge" class="text-[#a3e635]">0</strong></span>
                     </p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <button id="btn-start-game" onclick="adminStartGame()" class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-lg shadow-emerald-500/25 transition flex items-center gap-1.5">
+                <button id="btn-start-game" onclick="adminStartGame()" class="px-3 py-2 rounded-xl bg-[#7CB518] hover:bg-[#6da014] border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="play" class="w-4 h-4"></i>
                     <span>Mulai Game</span>
                 </button>
-                <button id="btn-next-turn" onclick="adminNextTurn()" class="hidden px-3 py-2 rounded-xl bg-cyan-600/30 hover:bg-cyan-600/40 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1.5">
+                <button id="btn-next-turn" onclick="adminNextTurn()" class="hidden px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="skip-forward" class="w-4 h-4"></i>
                     <span>Giliran Berikutnya</span>
                 </button>
-                <button id="btn-toggle-lock" onclick="toggleRoomLock()" class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition flex items-center gap-1.5">
+                <button id="btn-toggle-lock" onclick="toggleRoomLock()" class="px-3 py-2 rounded-xl bg-[#FFE600] hover:bg-yellow-300 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="pause-circle" class="w-4 h-4"></i>
                     <span>Kunci Giliran</span>
                 </button>
-                <button onclick="copyInviteLink()" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1.5">
+                <button onclick="copyInviteLink()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="share-2" class="w-4 h-4"></i>
                     <span>Salin Link</span>
                 </button>
-                <button onclick="adminCreateNewRoom()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                <button onclick="adminCreateNewRoom()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>Room Baru</span>
                 </button>
-                <button onclick="adminShuffleBoxes()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/50 text-slate-200 text-xs font-bold transition flex items-center gap-1.5">
+                <button onclick="adminShuffleBoxes()" class="px-3 py-2 rounded-xl bg-[#FFE600] hover:bg-yellow-300 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="shuffle" class="w-4 h-4"></i>
                     <span>Acak Isi</span>
                 </button>
-                <button onclick="openConfirmReset()" class="px-3 py-2 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/40 text-rose-300 text-xs font-bold transition flex items-center gap-1.5">
+                <button onclick="openConfirmReset()" class="px-3 py-2 rounded-xl bg-[#FF2E93] hover:bg-pink-500 border-[2px] border-[#0f0f0f] text-white text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5">
                     <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
                     <span>Reset</span>
                 </button>
-                <button id="btn-admin-projector" onclick="toggleAdminProjectorMode()" class="px-3 py-2 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition flex items-center gap-1.5" title="Mode Layar Besar (Proyektor/TV)">
+                <button id="btn-admin-projector" onclick="toggleAdminProjectorMode()" class="px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition flex items-center gap-1.5" title="Mode Layar Besar (Proyektor/TV)">
                     <i id="icon-admin-projector" data-lucide="maximize-2" class="w-4 h-4"></i>
                     <span id="label-admin-projector">Layar Besar</span>
                 </button>
-                <button onclick="exitAdminMode()" class="px-3 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center gap-1.5">
+                <button onclick="exitAdminMode()" class="px-3 py-2 rounded-xl bg-[#0f0f0f] hover:bg-slate-800 border-[2px] border-[#0f0f0f] text-[#FFE600] text-xs font-black shadow-[3px_3px_0_#FFE600] transition flex items-center gap-1.5">
                     <i data-lucide="arrow-left" class="w-4 h-4"></i>
                     <span>Kembali</span>
                 </button>
@@ -589,51 +609,51 @@
         <!-- Body Admin: Dashboard Monitoring & Pengaturan -->
         <div id="admin-body" class="flex-1 overflow-y-auto p-4 sm:p-8 max-w-6xl w-full mx-auto space-y-6">
             <!-- Navigasi Tab Admin -->
-            <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3 border-b border-purple-500/20 pb-3">
+            <div id="admin-tabs-bar" class="flex flex-wrap items-center justify-between gap-3 border-b-[3px] border-[#0f0f0f] pb-3">
                 <div class="flex gap-2">
-                    <button id="tab-btn-monitor" onclick="switchAdminTab('monitor')" class="px-4 py-2 rounded-xl bg-purple-600 text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition shadow-lg shadow-purple-600/25">
+                    <button id="tab-btn-monitor" onclick="switchAdminTab('monitor')" class="px-4 py-2 rounded-xl bg-[#5E17EB] border-[2px] border-[#0f0f0f] text-white text-xs sm:text-sm font-black flex items-center gap-2 transition shadow-[3px_3px_0_#0f0f0f]">
                         <i data-lucide="activity" class="w-4 h-4"></i> Monitoring Peserta
                     </button>
-                    <button id="tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs sm:text-sm font-bold flex items-center gap-2 transition">
+                    <button id="tab-btn-settings" onclick="switchAdminTab('settings')" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs sm:text-sm font-black flex items-center gap-2 transition shadow-[3px_3px_0_#0f0f0f]">
                         <i data-lucide="settings" class="w-4 h-4"></i> Pengaturan
                     </button>
                 </div>
-                <div class="flex items-center gap-2 text-xs">
-                    <span class="text-slate-400">Ganti Room Pantauan:</span>
-                    <input id="admin-room-input" type="text" value="CDI" maxlength="16" class="w-28 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-purple-500/40 text-amber-300 font-bold uppercase text-xs focus:outline-none focus:ring-2 focus:ring-amber-400">
-                    <button onclick="adminSwitchRoom()" class="px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-bold transition">Pantau</button>
+                <div class="flex items-center gap-2 text-xs font-bold text-[#0f0f0f]">
+                    <span>Ganti Room Pantauan:</span>
+                    <input id="admin-room-input" type="text" value="CDI" maxlength="16" class="w-28 px-2.5 py-1.5 rounded-lg bg-white border-[2px] border-[#0f0f0f] text-[#5E17EB] font-black uppercase text-xs focus:outline-none shadow-[2px_2px_0_#0f0f0f]">
+                    <button onclick="adminSwitchRoom()" class="px-3 py-1.5 rounded-lg bg-[#FF2E93] hover:bg-pink-500 border-[2px] border-[#0f0f0f] text-white font-black transition shadow-[2px_2px_0_#0f0f0f]">Pantau</button>
                 </div>
             </div>
 
             <!-- TAB 1: DASHBOARD MONITORING LIVE -->
             <div id="admin-tab-monitor" class="space-y-6">
                 <!-- Info Giliran Aktif di Dashboard Admin -->
-                <div class="px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-slate-900/80 to-cyan-500/15 border border-emerald-400/40 flex flex-wrap items-center justify-between gap-3">
+                <div class="px-5 py-3.5 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-2.5 text-sm sm:text-base">
-                        <i data-lucide="arrow-right-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
-                        <span class="text-slate-300 font-semibold">Giliran Saat Ini:</span>
-                        <span id="admin-current-turn-name" class="font-extrabold text-amber-300">Menunggu Start...</span>
-                        <span id="admin-turn-timer-badge" class="hidden px-2.5 py-0.5 rounded-full bg-slate-950/80 border border-amber-400/40 text-amber-300 text-xs font-extrabold tabular-nums">30s</span>
+                        <i data-lucide="arrow-right-circle" class="w-5 h-5 text-[#5E17EB] shrink-0"></i>
+                        <span class="text-[#0f0f0f] font-bold">Giliran Saat Ini:</span>
+                        <span id="admin-current-turn-name" class="font-black text-[#FF2E93]">Menunggu Start...</span>
+                        <span id="admin-turn-timer-badge" class="hidden px-2.5 py-0.5 rounded-full bg-[#FFE600] border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black tabular-nums">30s</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <span id="admin-turn-progress" class="px-3 py-1 rounded-full bg-slate-950/70 border border-emerald-400/30 text-xs font-bold text-emerald-300">
+                        <span id="admin-turn-progress" class="px-3 py-1 rounded-full bg-[#7CB518] border-[2px] border-[#0f0f0f] text-xs font-black text-[#0f0f0f]">
                             Belum dimulai
                         </span>
                     </div>
                 </div>
 
                 <!-- Soundboard Efek Suara Host -->
-                <div id="admin-sfx-bar" class="p-3.5 rounded-2xl bg-slate-900/70 border border-purple-500/30 flex flex-wrap items-center gap-2">
-                    <span class="text-xs font-bold text-slate-300 mr-1 flex items-center gap-1.5">
-                        <i data-lucide="music" class="w-4 h-4 text-amber-400"></i> Efek Suara Host:
+                <div id="admin-sfx-bar" class="p-3.5 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-wrap items-center gap-2">
+                    <span class="text-xs font-black text-[#0f0f0f] mr-1 flex items-center gap-1.5">
+                        <i data-lucide="music" class="w-4 h-4 text-[#5E17EB]"></i> Efek Suara Host:
                     </span>
-                    <button type="button" onclick="triggerHostSfx('drumroll')" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-xs font-bold transition">
+                    <button type="button" onclick="triggerHostSfx('drumroll')" class="px-3 py-1.5 rounded-xl bg-[#FFE600] hover:bg-yellow-300 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[2px_2px_0_#0f0f0f] transition">
                         🥁 Drumroll
                     </button>
-                    <button type="button" onclick="triggerHostSfx('applause')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-200 text-xs font-bold transition">
+                    <button type="button" onclick="triggerHostSfx('applause')" class="px-3 py-1.5 rounded-xl bg-[#7CB518] hover:bg-[#6da014] border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[2px_2px_0_#0f0f0f] transition">
                         👏 Tepuk Tangan
                     </button>
-                    <button type="button" onclick="triggerHostSfx('zonkadmin')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 text-xs font-bold transition">
+                    <button type="button" onclick="triggerHostSfx('zonkadmin')" class="px-3 py-1.5 rounded-xl bg-[#FF2E93] hover:bg-pink-500 border-[2px] border-[#0f0f0f] text-white text-xs font-black shadow-[2px_2px_0_#0f0f0f] transition">
                         📯 Zonk / Gagal
                     </button>
                 </div>
@@ -641,38 +661,38 @@
                 <!-- Kartu Statistik Ringkas + QR Code Undangan -->
                 <div id="admin-stats-qr" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
                     <div class="lg:col-span-8 grid grid-cols-2 gap-3 sm:gap-4">
-                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-emerald-500/30 flex flex-col justify-center">
-                            <div class="text-xs text-slate-400 font-semibold mb-1">Peserta Online</div>
-                            <div id="dash-stat-online" class="text-2xl sm:text-3xl font-extrabold text-emerald-400">0</div>
+                        <div class="p-4 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-col justify-center">
+                            <div class="text-xs text-[#0f0f0f]/70 font-black uppercase mb-1">Peserta Online</div>
+                            <div id="dash-stat-online" class="text-2xl sm:text-4xl font-black text-[#7CB518]">0</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-cyan-500/30 flex flex-col justify-center">
-                            <div class="text-xs text-slate-400 font-semibold mb-1">Sudah Memilih</div>
-                            <div id="dash-stat-picked" class="text-2xl sm:text-3xl font-extrabold text-cyan-400">0</div>
+                        <div class="p-4 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-col justify-center">
+                            <div class="text-xs text-[#0f0f0f]/70 font-black uppercase mb-1">Sudah Memilih</div>
+                            <div id="dash-stat-picked" class="text-2xl sm:text-4xl font-black text-[#5E17EB]">0</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-amber-500/30 flex flex-col justify-center">
-                            <div class="text-xs text-slate-400 font-semibold mb-1">Kotak Terbuka</div>
-                            <div id="dash-stat-opened" class="text-2xl sm:text-3xl font-extrabold text-amber-400">0</div>
+                        <div class="p-4 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-col justify-center">
+                            <div class="text-xs text-[#0f0f0f]/70 font-black uppercase mb-1">Kotak Terbuka</div>
+                            <div id="dash-stat-opened" class="text-2xl sm:text-4xl font-black text-[#FF2E93]">0</div>
                         </div>
-                        <div class="p-4 rounded-2xl bg-slate-900/70 border border-purple-500/30 flex flex-col justify-center">
-                            <div class="text-xs text-slate-400 font-semibold mb-1">Sisa Kotak</div>
-                            <div id="dash-stat-left" class="text-2xl sm:text-3xl font-extrabold text-purple-300">30</div>
+                        <div class="p-4 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-col justify-center">
+                            <div class="text-xs text-[#0f0f0f]/70 font-black uppercase mb-1">Sisa Kotak</div>
+                            <div id="dash-stat-left" class="text-2xl sm:text-4xl font-black text-[#0f0f0f]">30</div>
                         </div>
                     </div>
 
                     <!-- Card QR Code Langsung di Halaman Utama Admin -->
-                    <div class="lg:col-span-4 p-4 rounded-2xl bg-slate-900/70 border border-emerald-400/35 flex flex-col sm:flex-row lg:flex-col items-center justify-center gap-3 text-center">
-                        <div class="p-2.5 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg shrink-0">
+                    <div class="lg:col-span-4 p-4 rounded-2xl bg-[#5E17EB] border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] flex flex-col sm:flex-row lg:flex-col items-center justify-center gap-3 text-center">
+                        <div class="p-2.5 rounded-2xl bg-white border-[3px] border-[#0f0f0f] inline-flex items-center justify-center shadow-[3px_3px_0_#0f0f0f] shrink-0">
                             <div id="admin-inline-qr"></div>
                         </div>
                         <div class="space-y-1.5">
-                            <div class="text-xs font-bold text-white flex items-center justify-center gap-1.5">
-                                <i data-lucide="qr-code" class="w-4 h-4 text-emerald-400"></i>
+                            <div class="text-xs font-black text-white flex items-center justify-center gap-1.5">
+                                <i data-lucide="qr-code" class="w-4 h-4 text-[#FFE600]"></i>
                                 <span>Scan untuk Bergabung</span>
                             </div>
-                            <div class="text-[11px] text-slate-400">
-                                Room: <strong id="admin-inline-qr-room" class="text-amber-300 tracking-wider">CDI</strong>
+                            <div class="text-[11px] text-white/90 font-bold">
+                                Room: <strong id="admin-inline-qr-room" class="text-[#FFE600] tracking-wider">CDI</strong>
                             </div>
-                            <button type="button" onclick="copyInviteLink()" class="mt-1 px-3 py-1.5 rounded-lg bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition inline-flex items-center gap-1.5">
+                            <button type="button" onclick="copyInviteLink()" class="mt-1 px-3 py-1.5 rounded-lg bg-[#FFE600] hover:bg-yellow-300 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[2px_2px_0_#0f0f0f] transition inline-flex items-center gap-1.5">
                                 <i data-lucide="copy" class="w-3.5 h-3.5"></i> Salin Link
                             </button>
                         </div>
@@ -680,29 +700,29 @@
                 </div>
 
                 <!-- Tabel Monitoring Peserta Live -->
-                <div class="rounded-2xl bg-slate-900/70 border border-purple-500/30 overflow-hidden shadow-xl">
-                    <div class="px-5 py-3.5 bg-gradient-to-r from-purple-900/40 to-slate-900/70 border-b border-purple-500/20 flex flex-wrap items-center justify-between gap-2">
-                        <h3 class="text-sm font-bold text-white flex items-center gap-2">
-                            <i data-lucide="monitor" class="w-4 h-4 text-cyan-400"></i>
+                <div class="rounded-2xl bg-white border-[3px] border-[#0f0f0f] overflow-hidden shadow-[6px_6px_0_#0f0f0f]">
+                    <div class="px-5 py-3.5 bg-[#5E17EB] border-b-[3px] border-[#0f0f0f] flex flex-wrap items-center justify-between gap-2">
+                        <h3 class="text-sm font-black text-white flex items-center gap-2">
+                            <i data-lucide="monitor" class="w-4 h-4 text-[#FFE600]"></i>
                             Pantauan Peserta & Pilihan Live
                         </h3>
                         <div class="flex flex-wrap items-center gap-2">
                             <div class="relative">
-                                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
+                                <i data-lucide="search" class="w-3.5 h-3.5 text-[#0f0f0f] absolute left-2.5 top-1/2 -translate-y-1/2"></i>
                                 <input id="admin-search-player" type="text" oninput="renderAdminMonitor()" placeholder="Cari peserta..."
-                                    class="pl-8 pr-3 py-1 rounded-lg bg-slate-950/80 border border-purple-500/40 text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 w-36 sm:w-44">
+                                    class="pl-8 pr-3 py-1 rounded-lg bg-white border-[2px] border-[#0f0f0f] text-xs font-bold text-[#0f0f0f] placeholder-slate-500 focus:outline-none w-36 sm:w-44">
                             </div>
-                            <button type="button" onclick="openSwapModal()" class="px-2.5 py-1 rounded-lg bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/40 text-purple-200 text-[11px] font-bold transition flex items-center gap-1">
+                            <button type="button" onclick="openSwapModal()" class="px-2.5 py-1 rounded-lg bg-[#FFE600] hover:bg-yellow-300 border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-[11px] font-black shadow-[2px_2px_0_#0f0f0f] transition flex items-center gap-1">
                                 <i data-lucide="arrow-left-right" class="w-3.5 h-3.5"></i> Tukar Kotak
                             </button>
-                            <button type="button" onclick="adminExportResults('xlsx')" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold transition flex items-center gap-1">
+                            <button type="button" onclick="adminExportResults('xlsx')" class="px-2.5 py-1 rounded-lg bg-[#7CB518] hover:bg-[#6da014] border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-[11px] font-black shadow-[2px_2px_0_#0f0f0f] transition flex items-center gap-1">
                                 <i data-lucide="download" class="w-3.5 h-3.5"></i> Export Excel
                             </button>
                         </div>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left text-xs sm:text-sm">
-                            <thead class="bg-slate-950/70 text-slate-400 uppercase text-[11px] tracking-wider border-b border-purple-500/20">
+                            <thead class="bg-[#FFE600] text-[#0f0f0f] uppercase text-[11px] font-black tracking-wider border-b-[3px] border-[#0f0f0f]">
                                 <tr>
                                     <th class="px-4 py-3 whitespace-nowrap">Peserta</th>
                                     <th class="px-3 py-3 whitespace-nowrap">Kotak</th>
@@ -711,9 +731,9 @@
                                     <th class="px-4 py-3 text-right whitespace-nowrap">Aksi</th>
                                 </tr>
                             </thead>
-                            <tbody id="admin-monitor-tbody" class="divide-y divide-purple-500/10">
+                            <tbody id="admin-monitor-tbody" class="divide-y-2 divide-[#0f0f0f]/15 bg-white text-[#0f0f0f]">
                                 <tr>
-                                    <td colspan="5" class="px-5 py-8 text-center text-slate-500 italic">Menunggu peserta bergabung...</td>
+                                    <td colspan="5" class="px-5 py-8 text-center text-slate-500 italic font-semibold">Menunggu peserta bergabung...</td>
                                 </tr>
                             </tbody>
                         </table>
