@@ -476,35 +476,35 @@
 
     <!-- ================= MODAL HASIL BUKA KOTAK ================= -->
     <div id="reveal-modal" class="fixed inset-0 z-[75] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div id="reveal-card" class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-[#1f1347] to-[#110a29] border-2 border-amber-400/60 shadow-[0_0_60px_rgba(139,92,246,0.45)] p-6 sm:p-8 text-center animate-pop-in">
-            <button onclick="closeRevealModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
+        <div id="reveal-card" class="relative w-full max-w-md rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 sm:p-8 text-center animate-pop-in">
+            <button onclick="closeRevealModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white hover:bg-slate-100 border-2 border-[#0f0f0f] text-[#0f0f0f] shadow-[2px_2px_0_#0f0f0f] transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
-            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 text-xs sm:text-sm font-bold tracking-widest uppercase mb-4">
+            <div class="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-[#5E17EB] border-2 border-[#0f0f0f] shadow-[2px_2px_0_#0f0f0f] text-[#FFE600] text-xs sm:text-sm font-black tracking-widest uppercase mb-4">
                 KOTAK #<span id="modal-box-number">1</span>
             </div>
 
-            <div id="modal-icon-wrapper" class="w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2">
+            <div id="modal-icon-wrapper" class="w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f]">
                 🎁
             </div>
 
-            <div id="modal-category-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3">
+            <div id="modal-category-badge" class="inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 border-2 border-[#0f0f0f] shadow-[2px_2px_0_#0f0f0f] bg-amber-300 text-slate-950">
                 HADIAH BESAR
             </div>
 
-            <h3 id="modal-prize-title" class="font-game text-2xl sm:text-4xl text-white mb-2 leading-snug">
+            <h3 id="modal-prize-title" class="font-game text-2xl sm:text-4xl text-[#0f0f0f] mb-2 leading-snug">
                 +100 POIN!
             </h3>
-            <p id="modal-prize-desc" class="text-sm sm:text-base text-slate-300 mb-5">
+            <p id="modal-prize-desc" class="text-sm sm:text-base font-bold text-[#0f0f0f]/80 mb-5">
                 Selamat! Kamu mendapatkan poin besar!
             </p>
 
-            <div class="mb-6 px-4 py-2.5 rounded-xl bg-cyan-500/15 border border-cyan-400/40 text-cyan-200 text-sm font-semibold">
-                Dibuka oleh: <span id="modal-opener-name" class="text-white font-extrabold">-</span>
+            <div class="mb-6 px-4 py-2.5 rounded-xl bg-white border-2 border-[#0f0f0f] shadow-[3px_3px_0_#0f0f0f] text-slate-700 text-sm font-bold">
+                Dibuka oleh: <span id="modal-opener-name" class="text-[#5E17EB] font-black">-</span>
             </div>
 
-            <button onclick="closeRevealModal()" class="w-full py-3.5 px-5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg shadow-amber-500/30 transition">
+            <button onclick="closeRevealModal()" class="w-full py-3.5 px-5 rounded-xl bg-[#7CB518] hover:bg-[#6da014] border-[3px] border-[#0f0f0f] text-white font-black text-sm sm:text-base shadow-[4px_4px_0_#0f0f0f] transition">
                 Keren! Tutup
             </button>
         </div>
@@ -843,18 +843,18 @@
     </div>
 
     <!-- ================= MODAL QR CODE ================= -->
-    <div id="qr-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-emerald-500/40 p-6 text-center shadow-2xl animate-pop-in">
-            <h3 class="text-lg font-bold text-white mb-1">QR Code Undangan</h3>
-            <p class="text-xs text-slate-400 mb-4">Scan untuk langsung bergabung ke room <strong id="qr-room-label" class="text-amber-300">CDI</strong></p>
-            <div class="p-3 rounded-2xl bg-white inline-flex items-center justify-center shadow-lg mb-4">
+    <div id="qr-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 text-center animate-pop-in">
+            <h3 class="font-game text-xl font-bold text-[#0f0f0f] mb-1">QR Code Undangan</h3>
+            <p class="text-xs text-[#0f0f0f]/80 font-bold mb-4">Scan untuk langsung bergabung ke room <strong id="qr-room-label" class="text-[#5E17EB]">CDI</strong></p>
+            <div class="p-3 rounded-2xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] inline-flex items-center justify-center mb-4">
                 <div id="qr-code-container"></div>
             </div>
-            <div class="flex gap-2">
-                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-cyan-500/20 hover:bg-cyan-500/30 border border-cyan-400/40 text-cyan-200 text-xs font-bold transition">
+            <div class="flex gap-2.5">
+                <button type="button" onclick="copyInviteLink()" class="flex-1 py-2.5 rounded-xl bg-[#5E17EB] hover:bg-[#4c12c4] border-[3px] border-[#0f0f0f] text-white text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition">
                     Salin Link
                 </button>
-                <button type="button" onclick="closeQrModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition">
+                <button type="button" onclick="closeQrModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-[3px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black shadow-[3px_3px_0_#0f0f0f] transition">
                     Tutup
                 </button>
             </div>
@@ -862,28 +862,28 @@
     </div>
 
     <!-- ================= MODAL TUKAR NASIB (SWAP KOTAK) ================= -->
-    <div id="swap-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="w-full max-w-md rounded-3xl bg-[#160f30] border border-purple-500/50 p-6 shadow-2xl animate-pop-in">
-            <h3 class="text-lg font-bold text-white mb-1 flex items-center gap-2">
-                <i data-lucide="arrow-left-right" class="w-5 h-5 text-purple-400"></i>
+    <div id="swap-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-md rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 animate-pop-in">
+            <h3 class="font-game text-xl font-bold text-[#0f0f0f] mb-1 flex items-center gap-2">
+                <i data-lucide="arrow-left-right" class="w-5 h-5 text-[#5E17EB]"></i>
                 Tukar Nasib Kotak
             </h3>
-            <p class="text-xs text-slate-400 mb-4">Pilih 2 kotak yang sudah dibuka untuk menukar pemiliknya secara live.</p>
+            <p class="text-xs text-[#0f0f0f]/80 font-bold mb-4">Pilih 2 kotak yang sudah dibuka untuk menukar pemiliknya secara live.</p>
             <div class="space-y-3 mb-5">
                 <div>
-                    <label for="swap-box-a" class="block text-xs font-bold text-slate-300 mb-1">Kotak Pertama (A)</label>
-                    <select id="swap-box-a" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+                    <label for="swap-box-a" class="block text-xs font-black text-[#0f0f0f] mb-1">Kotak Pertama (A)</label>
+                    <select id="swap-box-a" class="w-full px-3 py-2.5 rounded-xl bg-white border-[3px] border-[#0f0f0f] text-[#0f0f0f] font-bold text-xs shadow-[3px_3px_0_#0f0f0f] focus:outline-none"></select>
                 </div>
                 <div>
-                    <label for="swap-box-b" class="block text-xs font-bold text-slate-300 mb-1">Kotak Kedua (B)</label>
-                    <select id="swap-box-b" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-purple-500/40 text-white text-xs focus:outline-none focus:ring-2 focus:ring-purple-400"></select>
+                    <label for="swap-box-b" class="block text-xs font-black text-[#0f0f0f] mb-1">Kotak Kedua (B)</label>
+                    <select id="swap-box-b" class="w-full px-3 py-2.5 rounded-xl bg-white border-[3px] border-[#0f0f0f] text-[#0f0f0f] font-bold text-xs shadow-[3px_3px_0_#0f0f0f] focus:outline-none"></select>
                 </div>
             </div>
             <div class="flex gap-2.5">
-                <button type="button" onclick="closeSwapModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                <button type="button" onclick="closeSwapModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-[3px] border-[#0f0f0f] text-[#0f0f0f] font-black text-sm shadow-[3px_3px_0_#0f0f0f] transition">
                     Batal
                 </button>
-                <button type="button" onclick="adminSwapBoxes()" class="flex-1 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-extrabold text-sm transition">
+                <button type="button" onclick="adminSwapBoxes()" class="flex-1 py-2.5 rounded-xl bg-[#5E17EB] hover:bg-[#4c12c4] border-[3px] border-[#0f0f0f] text-white font-black text-sm shadow-[3px_3px_0_#0f0f0f] transition">
                     Tukar Sekarang
                 </button>
             </div>
@@ -891,18 +891,18 @@
     </div>
 
     <!-- ================= MODAL KONFIRMASI RESET ================= -->
-    <div id="reset-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-rose-500/50 p-6 text-center shadow-2xl animate-pop-in">
-            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center">
+    <div id="reset-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 text-center animate-pop-in">
+            <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-[#FF2E93] border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f] text-white flex items-center justify-center">
                 <i data-lucide="rotate-ccw" class="w-7 h-7"></i>
             </div>
-            <h3 class="text-lg font-bold text-white mb-1">Reset Room?</h3>
-            <p class="text-xs text-slate-400 mb-5">Semua kotak akan ditutup kembali dan daftar peserta online di room ini akan dibersihkan.</p>
+            <h3 class="font-game text-xl font-bold text-[#0f0f0f] mb-1">Reset Room?</h3>
+            <p class="text-xs text-[#0f0f0f]/80 font-bold mb-5">Semua kotak akan ditutup kembali dan daftar peserta online di room ini akan dibersihkan.</p>
             <div class="flex gap-2.5">
-                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-[3px] border-[#0f0f0f] text-[#0f0f0f] font-black text-sm shadow-[3px_3px_0_#0f0f0f] transition">
                     Batal
                 </button>
-                <button type="button" onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm transition">
+                <button type="button" onclick="adminResetAllBoxes()" class="flex-1 py-2.5 rounded-xl bg-[#FF2E93] hover:bg-pink-500 border-[3px] border-[#0f0f0f] text-white font-black text-sm shadow-[3px_3px_0_#0f0f0f] transition">
                     Ya, Reset!
                 </button>
             </div>
@@ -910,23 +910,26 @@
     </div>
 
     <!-- ================= MODAL BUAT ROOM BARU ================= -->
-    <div id="new-room-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/85 backdrop-blur-sm">
-        <div class="w-full max-w-sm rounded-3xl bg-[#160f30] border border-cyan-500/40 p-6 shadow-2xl animate-pop-in">
-            <h3 class="text-lg font-bold text-white mb-1">Buat Room Baru</h3>
-            <p class="text-xs text-slate-400 mb-4">Masukkan kode room baru atau biarkan kosong untuk kode acak otomatis.</p>
+    <div id="new-room-modal" class="fixed inset-0 z-[72] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="w-full max-w-sm rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 animate-pop-in">
+            <h3 class="font-game text-xl font-bold text-[#0f0f0f] mb-1 flex items-center gap-2">
+                <i data-lucide="plus-circle" class="w-5 h-5 text-[#5E17EB]"></i>
+                Buat Room Baru
+            </h3>
+            <p class="text-xs text-[#0f0f0f]/80 font-bold mb-4">Masukkan kode room baru atau biarkan kosong untuk kode acak otomatis.</p>
             <form id="new-room-form" class="space-y-4">
                 <div class="flex gap-2">
                     <input id="new-room-code-input" type="text" maxlength="16" placeholder="Contoh: SERU2025"
-                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 text-amber-300 font-bold uppercase tracking-widest text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400">
-                    <button type="button" onclick="generateRandomRoomCode()" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600/40 text-xs font-bold text-cyan-300 transition">
+                        class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border-[3px] border-[#0f0f0f] text-[#5E17EB] font-black uppercase tracking-widest text-sm focus:outline-none shadow-[3px_3px_0_#0f0f0f]">
+                    <button type="button" onclick="generateRandomRoomCode()" class="px-3.5 py-2.5 rounded-xl bg-[#5E17EB] hover:bg-[#4c12c4] border-[3px] border-[#0f0f0f] text-xs font-black text-white shadow-[3px_3px_0_#0f0f0f] transition">
                         Acak
                     </button>
                 </div>
                 <div class="flex gap-2.5 pt-1">
-                    <button type="button" onclick="closeNewRoomModal()" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm transition">
+                    <button type="button" onclick="closeNewRoomModal()" class="flex-1 py-2.5 rounded-xl bg-white hover:bg-slate-100 border-[3px] border-[#0f0f0f] text-[#0f0f0f] font-black text-sm shadow-[3px_3px_0_#0f0f0f] transition">
                         Batal
                     </button>
-                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-extrabold text-sm shadow-lg shadow-cyan-500/25 transition">
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-[#7CB518] hover:bg-[#6da014] border-[3px] border-[#0f0f0f] text-[#0f0f0f] font-black text-sm shadow-[3px_3px_0_#0f0f0f] transition">
                         Buat Room
                     </button>
                 </div>
@@ -1395,8 +1398,8 @@
                 if (cardEl) {
                     const isMyTurn = playerName && turnPlayer.toLowerCase() === playerName.toLowerCase();
                     cardEl.className = isMyTurn
-                        ? 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/30 to-emerald-500/30 border-2 border-amber-400 text-amber-200 font-bold shadow-lg shadow-amber-500/20 animate-pulse'
-                        : 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-emerald-500/20 to-cyan-500/20 border border-emerald-400/50 text-emerald-200 font-bold shadow-lg shadow-emerald-500/15';
+                        ? 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#7cb518] border-[2.5px] border-[#0f0f0f] text-white font-extrabold shadow-[3px_3px_0_#0f0f0f] animate-pulse'
+                        : 'inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#5e17eb] border-[2.5px] border-[#0f0f0f] text-white font-extrabold shadow-[3px_3px_0_#0f0f0f]';
                 }
             } else {
                 if (nameEl) nameEl.textContent = 'Menunggu Start...';
@@ -1581,12 +1584,18 @@
             const modal = document.getElementById('reveal-modal');
 
             if (numEl) numEl.textContent = box.id;
+            const neoModalBadges = {
+                hadiah: 'bg-amber-300 text-slate-950',
+                zonk: 'bg-rose-400 text-white',
+                tantangan: 'bg-purple-400 text-white',
+                takdir: 'bg-cyan-300 text-slate-950'
+            };
             if (iconEl) {
-                iconEl.className = `w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl shadow-xl border-2 ${cat.iconBg}`;
+                iconEl.className = 'w-24 h-24 mx-auto mb-4 rounded-3xl flex items-center justify-center text-5xl bg-white border-[3px] border-[#0f0f0f] shadow-[4px_4px_0_#0f0f0f]';
                 iconEl.textContent = cat.emoji;
             }
             if (badgeEl) {
-                badgeEl.className = `inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-3 ${cat.badgeClass}`;
+                badgeEl.className = `inline-block px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider mb-3 border-2 border-[#0f0f0f] shadow-[2px_2px_0_#0f0f0f] ${neoModalBadges[box.category] || neoModalBadges.hadiah}`;
                 badgeEl.textContent = cat.label;
             }
             if (titleEl) titleEl.textContent = box.title;
@@ -2243,6 +2252,23 @@
                     const j = Math.floor(Math.random() * (i + 1));
                     [uniqueNames[i], uniqueNames[j]] = [uniqueNames[j], uniqueNames[i]];
                 }
+
+                // Acak isi kotak yang belum dibuka 1x otomatis saat mulai game
+                const closedContents = boxes
+                    .filter(b => !b.opened)
+                    .map(b => ({ category: b.category, title: b.title, desc: b.desc }));
+                for (let i = closedContents.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [closedContents[i], closedContents[j]] = [closedContents[j], closedContents[i]];
+                }
+                let ptr = 0;
+                const shuffledBoxes = boxes.map(b => {
+                    if (b.opened) return b;
+                    const c = closedContents[ptr++];
+                    return { ...b, ...c };
+                });
+                boxes = shuffledBoxes;
+
                 const now = Date.now();
                 isStarted = true;
                 isLocked = false;
@@ -2253,6 +2279,7 @@
                 if (db && currentUser) {
                     try {
                         await updateDoc(getRoomDocRef(roomCode), {
+                            boxes: shuffledBoxes,
                             isStarted: true,
                             isLocked: false,
                             turnOrder: uniqueNames,
@@ -2268,9 +2295,10 @@
                     startTurnTimer(now);
                 }
                 renderAll();
+                renderSettingsList();
                 updateAdminLockUI();
                 renderAdminMonitor();
-                showToast(`Game dimulai! Giliran pertama: ${uniqueNames[0]}`, 'success');
+                showToast(`Game dimulai & kotak diacak! Giliran pertama: ${uniqueNames[0]}`, 'success');
             } else {
                 isStarted = false;
                 stopTurnTimer();
@@ -2278,6 +2306,7 @@
                     try {
                         await updateDoc(getRoomDocRef(roomCode), {
                             isStarted: false,
+                            turnStartedAt: 0,
                             updatedAt: Date.now()
                         });
                     } catch (e) {}
@@ -2285,7 +2314,7 @@
                 renderAll();
                 updateAdminLockUI();
                 renderAdminMonitor();
-                showToast('Game dihentikan sementara.', 'info');
+                showToast('Game dihentikan.', 'info');
             }
         };
 
