@@ -507,6 +507,10 @@
             <button onclick="closeRevealModal()" class="w-full py-3.5 px-5 rounded-xl bg-[#7CB518] hover:bg-[#6da014] border-[3px] border-[#0f0f0f] text-white font-black text-sm sm:text-base shadow-[4px_4px_0_#0f0f0f] transition">
                 Keren! Tutup
             </button>
+            <button id="btn-modal-admin-ok" type="button" onclick="adminApproveNextTurn()" class="hidden mt-2.5 w-full py-3.5 px-5 rounded-xl bg-[#5E17EB] hover:bg-[#4c12c4] border-[3px] border-[#0f0f0f] text-[#FFE600] font-black text-sm sm:text-base shadow-[4px_4px_0_#0f0f0f] transition flex items-center justify-center gap-2">
+                <i data-lucide="check-circle" class="w-5 h-5"></i>
+                <span>OK & Lanjut Giliran</span>
+            </button>
         </div>
     </div>
 
@@ -636,6 +640,10 @@
                         <span id="admin-turn-timer-badge" class="hidden px-2.5 py-0.5 rounded-full bg-[#FFE600] border-[2px] border-[#0f0f0f] text-[#0f0f0f] text-xs font-black tabular-nums">30s</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
+                        <button id="btn-admin-ok-next" type="button" onclick="adminApproveNextTurn()" class="hidden px-3.5 py-1.5 rounded-full bg-[#7CB518] hover:bg-[#6da014] border-[2px] border-[#0f0f0f] text-xs font-black text-white shadow-[2px_2px_0_#0f0f0f] transition flex items-center gap-1.5 animate-pulse">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>
+                            <span>OK & Lanjut Giliran</span>
+                        </button>
                         <span id="admin-turn-progress" class="px-3 py-1 rounded-full bg-[#7CB518] border-[2px] border-[#0f0f0f] text-xs font-black text-[#0f0f0f]">
                             Belum dimulai
                         </span>
@@ -1049,6 +1057,7 @@
         let onlinePlayers = [];
         let isLocked = false;
         let isStarted = false;
+        let awaitingAdminOk = false;
         let turnOrder = [];
         let currentTurnIndex = 0;
         let maxRounds = 2;
@@ -1211,6 +1220,7 @@
                         boxes: createDefaultBoxes(30),
                         isLocked: false,
                         isStarted: false,
+                        awaitingAdminOk: false,
                         turnOrder: [],
                         currentTurnIndex: 0,
                         maxRounds: 2,
@@ -1237,6 +1247,7 @@
                     adminPin = data.adminPin || '131313';
                     isLocked = !!data.isLocked;
                     isStarted = !!data.isStarted;
+                    awaitingAdminOk = !!data.awaitingAdminOk;
                     turnOrder = Array.isArray(data.turnOrder) ? data.turnOrder : [];
                     currentTurnIndex = typeof data.currentTurnIndex === 'number' ? data.currentTurnIndex : 0;
                     maxRounds = typeof data.maxRounds === 'number' ? data.maxRounds : 2;
@@ -1351,6 +1362,12 @@
             }
             const banner = document.getElementById('locked-banner');
             if (isLocked) {
+                const bannerSpan = banner.querySelector('span');
+                if (bannerSpan) {
+                    bannerSpan.textContent = awaitingAdminOk
+                        ? 'Menunggu Host/Admin menekan OK untuk melanjutkan giliran berikutnya...'
+                        : 'Permainan sedang dijeda sementara oleh Admin. Tunggu giliran dibuka ya!';
+                }
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
@@ -1538,7 +1555,15 @@
 
             totalTurnsTaken = nextTotalTurns;
             currentTurnIndex = nextTurnIndex;
-            if (shouldFinish) isStarted = false;
+            if (shouldFinish) {
+                isStarted = false;
+                isLocked = false;
+                awaitingAdminOk = false;
+            } else {
+                isLocked = true;
+                awaitingAdminOk = true;
+            }
+            stopTurnTimer();
 
             if (db && currentUser) {
                 try {
@@ -1548,7 +1573,9 @@
                         currentTurnIndex: nextTurnIndex,
                         totalTurnsTaken: nextTotalTurns,
                         isStarted: !shouldFinish,
-                        turnStartedAt: shouldFinish ? 0 : now,
+                        isLocked: !shouldFinish,
+                        awaitingAdminOk: !shouldFinish,
+                        turnStartedAt: 0,
                         updatedAt: now
                     });
                 } catch (err) {
@@ -1557,8 +1584,6 @@
                 }
             } else {
                 playDrumrollThenReveal(updatedBox);
-                if (!shouldFinish) startTurnTimer(now);
-                else stopTurnTimer();
             }
 
             if (updatedBox.category === 'takdir' && updatedBox.title.toLowerCase().includes('tukar nasib')) {
@@ -1566,9 +1591,12 @@
             }
             if (shouldFinish) {
                 showToast('Semua putaran telah selesai! Terima kasih sudah bermain!', 'success');
+            } else {
+                showToast('Kotak terbuka! Menunggu Admin menekan OK untuk melanjutkan giliran.', 'info');
             }
 
             renderAll();
+            updateAdminLockUI();
             renderAdminMonitor();
         };
 
@@ -1605,6 +1633,18 @@
             if (modal) {
                 modal.classList.remove('hidden');
                 modal.classList.add('flex');
+            }
+            const btnAdminOk = document.getElementById('btn-modal-admin-ok');
+            const adminView = document.getElementById('admin-view');
+            const isAdminOpen = adminView && !adminView.classList.contains('hidden');
+            if (btnAdminOk) {
+                if (isAdminOpen && awaitingAdminOk && isStarted) {
+                    btnAdminOk.classList.remove('hidden');
+                    btnAdminOk.classList.add('flex');
+                } else {
+                    btnAdminOk.classList.add('hidden');
+                    btnAdminOk.classList.remove('flex');
+                }
             }
 
             if (box.category === 'hadiah') {
@@ -1777,6 +1817,7 @@
             const btnStart = document.getElementById('btn-start-game');
             const btnNext = document.getElementById('btn-next-turn');
             const btnLock = document.getElementById('btn-toggle-lock');
+            const btnOkNext = document.getElementById('btn-admin-ok-next');
             if (btnStart) {
                 btnStart.innerHTML = isStarted
                     ? '<i data-lucide="square" class="w-4 h-4"></i><span>Stop Game</span>'
@@ -1785,6 +1826,10 @@
             if (btnNext) {
                 if (isStarted) btnNext.classList.remove('hidden');
                 else btnNext.classList.add('hidden');
+            }
+            if (btnOkNext) {
+                if (isStarted && awaitingAdminOk) btnOkNext.classList.remove('hidden');
+                else btnOkNext.classList.add('hidden');
             }
             if (btnLock) {
                 btnLock.innerHTML = isLocked
@@ -2272,6 +2317,7 @@
                 const now = Date.now();
                 isStarted = true;
                 isLocked = false;
+                awaitingAdminOk = false;
                 turnOrder = uniqueNames;
                 currentTurnIndex = 0;
                 totalTurnsTaken = 0;
@@ -2282,6 +2328,7 @@
                             boxes: shuffledBoxes,
                             isStarted: true,
                             isLocked: false,
+                            awaitingAdminOk: false,
                             turnOrder: uniqueNames,
                             currentTurnIndex: 0,
                             totalTurnsTaken: 0,
@@ -2295,36 +2342,68 @@
                     startTurnTimer(now);
                 }
                 renderAll();
-                renderSettingsList();
                 updateAdminLockUI();
                 renderAdminMonitor();
-                showToast(`Game dimulai & kotak diacak! Giliran pertama: ${uniqueNames[0]}`, 'success');
+                showToast(`Game dimulai! Isi kotak diacak & giliran pertama: ${uniqueNames[0]}`, 'success');
             } else {
                 isStarted = false;
+                isLocked = false;
+                awaitingAdminOk = false;
                 stopTurnTimer();
                 if (db && currentUser) {
                     try {
                         await updateDoc(getRoomDocRef(roomCode), {
                             isStarted: false,
+                            isLocked: false,
+                            awaitingAdminOk: false,
                             turnStartedAt: 0,
                             updatedAt: Date.now()
                         });
-                    } catch (e) {}
+                    } catch (e) {
+                        console.warn('Stop game error:', e);
+                    }
                 }
                 renderAll();
                 updateAdminLockUI();
                 renderAdminMonitor();
-                showToast('Game dihentikan.', 'info');
+                showToast('Game dihentikan sementara.', 'info');
             }
+        };
+
+        window.adminApproveNextTurn = async function () {
+            closeRevealModal();
+            const now = Date.now();
+            isLocked = false;
+            awaitingAdminOk = false;
+            if (db && currentUser) {
+                try {
+                    await updateDoc(getRoomDocRef(roomCode), {
+                        isLocked: false,
+                        awaitingAdminOk: false,
+                        turnStartedAt: now,
+                        updatedAt: now
+                    });
+                } catch (e) {}
+            } else if (isStarted && turnDurationSec > 0) {
+                startTurnTimer(now);
+            }
+            renderAll();
+            updateAdminLockUI();
+            renderAdminMonitor();
+            showToast(`Giliran dibuka untuk ${getCurrentTurnPlayer() || 'peserta berikutnya'}!`, 'success');
         };
 
         window.adminNextTurn = async function () {
             if (!isStarted || turnOrder.length === 0) return;
             const now = Date.now();
+            isLocked = false;
+            awaitingAdminOk = false;
             currentTurnIndex = (currentTurnIndex + 1) % turnOrder.length;
             if (db && currentUser) {
                 try {
                     await updateDoc(getRoomDocRef(roomCode), {
+                        isLocked: false,
+                        awaitingAdminOk: false,
                         currentTurnIndex,
                         turnStartedAt: now,
                         updatedAt: now
@@ -2334,16 +2413,19 @@
                 startTurnTimer(now);
             }
             renderAll();
+            updateAdminLockUI();
             renderAdminMonitor();
             showToast(`Giliran berpindah ke ${getCurrentTurnPlayer()}`, 'info');
         };
 
         window.toggleRoomLock = async function () {
             isLocked = !isLocked;
+            if (!isLocked) awaitingAdminOk = false;
             if (db && currentUser) {
                 try {
                     await updateDoc(getRoomDocRef(roomCode), {
                         isLocked,
+                        awaitingAdminOk,
                         updatedAt: Date.now()
                     });
                 } catch (e) {}
