@@ -1067,6 +1067,7 @@
         let turnTimerInterval = null;
 
         let lastRevealTimestamp = 0;
+        let lastRevealBoxId = null;
         let hasLoadedRoomSnapshot = false;
         let soundEnabled = true;
         let audioCtx = null;
@@ -1197,6 +1198,7 @@
             if (unsubscribePlayers) { unsubscribePlayers(); unsubscribePlayers = null; }
             hasLoadedRoomSnapshot = false;
             lastRevealTimestamp = 0;
+            lastRevealBoxId = null;
 
             if (!db || !currentUser) {
                 if (registerAsPlayer && !onlinePlayers.some(p => (p.name || '').toLowerCase() === playerName.toLowerCase())) {
@@ -1263,10 +1265,13 @@
                     if (data.lastReveal && data.lastReveal.timestamp && data.lastReveal.timestamp > lastRevealTimestamp) {
                         const isInitialSnapshot = !hasLoadedRoomSnapshot;
                         lastRevealTimestamp = data.lastReveal.timestamp;
+                        lastRevealBoxId = data.lastReveal.boxId || null;
                         if (!isInitialSnapshot) {
                             const revealedBox = boxes.find(b => b.id === data.lastReveal.boxId);
                             if (revealedBox) playDrumrollThenReveal(revealedBox);
                         }
+                    } else if (data.lastReveal && data.lastReveal.boxId) {
+                        lastRevealBoxId = data.lastReveal.boxId;
                     }
                     hasLoadedRoomSnapshot = true;
 
@@ -1539,6 +1544,7 @@
             }
 
             const now = Date.now();
+            lastRevealBoxId = box.id;
             const updatedBox = {
                 ...box,
                 opened: true,
@@ -1637,8 +1643,9 @@
             const btnAdminOk = document.getElementById('btn-modal-admin-ok');
             const adminView = document.getElementById('admin-view');
             const isAdminOpen = adminView && !adminView.classList.contains('hidden');
+            const isLatestBox = lastRevealBoxId === null || box.id === lastRevealBoxId;
             if (btnAdminOk) {
-                if (isAdminOpen && awaitingAdminOk && isStarted) {
+                if (isAdminOpen && awaitingAdminOk && isStarted && isLatestBox) {
                     btnAdminOk.classList.remove('hidden');
                     btnAdminOk.classList.add('flex');
                 } else {
@@ -1832,9 +1839,14 @@
                 else btnOkNext.classList.add('hidden');
             }
             if (btnLock) {
-                btnLock.innerHTML = isLocked
-                    ? '<i data-lucide="play-circle" class="w-4 h-4"></i><span>Buka Giliran</span>'
-                    : '<i data-lucide="pause-circle" class="w-4 h-4"></i><span>Kunci Giliran</span>';
+                if (isStarted && awaitingAdminOk) {
+                    btnLock.classList.add('hidden');
+                } else {
+                    btnLock.classList.remove('hidden');
+                    btnLock.innerHTML = isLocked
+                        ? '<i data-lucide="play-circle" class="w-4 h-4"></i><span>Buka Giliran</span>'
+                        : '<i data-lucide="pause-circle" class="w-4 h-4"></i><span>Kunci Giliran</span>';
+                }
             }
             lucide.createIcons();
         }
@@ -2529,6 +2541,7 @@
             turnOrder = [];
             currentTurnIndex = 0;
             totalTurnsTaken = 0;
+            lastRevealBoxId = null;
             stopTurnTimer();
             if (db && currentUser) {
                 try {
