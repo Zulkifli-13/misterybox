@@ -1722,14 +1722,19 @@
                         ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">Sudah Pilih</span>'
                         : '<span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-600/40 text-slate-300 text-[11px]">Menunggu</span>');
                 const boxNums = pBoxes.length > 0 ? pBoxes.map(b => `#${b.id}`).join(', ') : '-';
-                const results = pBoxes.length > 0 ? pBoxes.map(b => escapeHtml(b.title)).join(', ') : '-';
+                const results = pBoxes.length > 0
+                    ? `<ul class="space-y-1">${pBoxes.map(b => {
+                        const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
+                        return `<li class="flex items-start gap-1.5 text-xs leading-snug"><span class="shrink-0">${cat.emoji}</span><span><strong class="text-amber-300">#${b.id}</strong> ${escapeHtml(b.title)}</span></li>`;
+                    }).join('')}</ul>`
+                    : '-';
                 return `
-                    <tr class="hover:bg-purple-900/15 transition">
+                    <tr class="hover:bg-purple-900/15 transition align-top">
                         <td class="px-5 py-3 font-bold text-white">${escapeHtml(pName)}</td>
                         <td class="px-5 py-3">${statusBadge}</td>
                         <td class="px-5 py-3 font-extrabold text-cyan-300">${remain}</td>
                         <td class="px-5 py-3 text-amber-300 font-semibold">${boxNums}</td>
-                        <td class="px-5 py-3 text-slate-300 text-xs max-w-[200px] truncate">${results}</td>
+                        <td class="px-5 py-3 text-slate-200 text-xs">${results}</td>
                         <td class="px-5 py-3 text-right">
                             <button type="button" onclick="adminKickPlayer('${escapeHtml(p.id)}', '${escapeHtml(pName)}')" class="px-2.5 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/40 border border-rose-500/40 text-rose-300 text-[11px] font-bold transition">Kick</button>
                         </td>
