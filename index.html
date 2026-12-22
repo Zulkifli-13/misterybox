@@ -436,39 +436,39 @@
     </footer>
 
     <!-- ================= MODAL KOTAK SAYA ================= -->
-    <div id="my-boxes-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
-        <div class="relative w-full max-w-lg rounded-3xl bg-gradient-to-b from-[#1e1344] to-[#110a29] border-2 border-amber-400/50 shadow-2xl p-6 animate-pop-in flex flex-col max-h-[85vh]">
-            <button onclick="closeMyBoxesModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 transition">
+    <div id="my-boxes-modal" class="fixed inset-0 z-[55] hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+        <div class="relative w-full max-w-lg rounded-3xl bg-[#FFE600] border-[3px] border-[#0f0f0f] shadow-[8px_8px_0_#0f0f0f] p-6 animate-pop-in flex flex-col max-h-[85vh]">
+            <button onclick="closeMyBoxesModal()" class="absolute top-4 right-4 p-2 rounded-full bg-white hover:bg-slate-100 border-2 border-[#0f0f0f] text-[#0f0f0f] shadow-[2px_2px_0_#0f0f0f] transition">
                 <i data-lucide="x" class="w-5 h-5"></i>
             </button>
 
             <div class="flex items-center gap-3 mb-4">
-                <div class="w-11 h-11 rounded-2xl bg-amber-500/20 border border-amber-400/40 text-amber-300 flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-[#5E17EB] border-[2.5px] border-[#0f0f0f] shadow-[3px_3px_0_#0f0f0f] text-[#FFE600] flex items-center justify-center shrink-0">
                     <i data-lucide="package-open" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h3 class="text-lg font-bold text-white leading-tight">Kotak Saya</h3>
-                    <p class="text-xs text-slate-400">Daftar kotak yang berhasil kamu buka</p>
+                    <h3 class="font-game text-xl font-bold text-[#0f0f0f] leading-tight">Kotak Saya</h3>
+                    <p class="text-xs text-[#0f0f0f]/80 font-bold">Daftar kotak yang berhasil kamu buka</p>
                 </div>
             </div>
 
-            <div id="my-boxes-empty" class="py-10 text-center text-slate-400">
-                <i data-lucide="gift" class="w-10 h-10 mx-auto mb-2 opacity-30"></i>
-                <p class="text-sm">Kamu belum membuka kotak apa pun.</p>
+            <div id="my-boxes-empty" class="py-10 text-center text-[#0f0f0f]/70">
+                <i data-lucide="gift" class="w-10 h-10 mx-auto mb-2 opacity-40"></i>
+                <p class="text-sm font-bold">Kamu belum membuka kotak apa pun.</p>
             </div>
 
-            <div id="my-boxes-total-bar" class="hidden mb-3 px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-400/40 flex items-center justify-between text-xs sm:text-sm">
-                <span class="text-amber-200 font-semibold flex items-center gap-1.5">
-                    <i data-lucide="wallet" class="w-4 h-4 text-amber-400"></i> Total Hadiahmu:
+            <div id="my-boxes-total-bar" class="hidden mb-3 px-4 py-2.5 rounded-2xl bg-[#7CB518] border-[2.5px] border-[#0f0f0f] shadow-[3px_3px_0_#0f0f0f] flex items-center justify-between text-xs sm:text-sm">
+                <span class="text-[#0f0f0f] font-black flex items-center gap-1.5">
+                    <i data-lucide="wallet" class="w-4 h-4 text-[#0f0f0f]"></i> Total Hadiahmu:
                 </span>
-                <span id="my-boxes-total-rp" class="font-extrabold text-amber-300">Rp0</span>
+                <span id="my-boxes-total-rp" class="font-black text-white drop-shadow-[1px_1px_0_#0f0f0f]">Rp0</span>
             </div>
 
             <div id="my-boxes-list" class="hidden space-y-2.5 overflow-y-auto pr-1 flex-1">
                 <!-- Daftar kotak milik pemain dirender oleh JS -->
             </div>
 
-            <button onclick="closeMyBoxesModal()" class="mt-5 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-sm transition">
+            <button onclick="closeMyBoxesModal()" class="mt-5 w-full py-2.5 rounded-xl bg-[#0f0f0f] hover:bg-slate-800 border-2 border-[#0f0f0f] text-[#FFE600] font-black text-sm shadow-[3px_3px_0_#5E17EB] transition">
                 Tutup
             </button>
         </div>
@@ -1418,9 +1418,9 @@
                         <button type="button" onclick="showRevealModal(boxes[${idx}])" class="mystery-box opened w-full aspect-square rounded-2xl text-left focus:outline-none">
                             <div class="mystery-box-inner w-full h-full rounded-2xl p-3 flex flex-col items-center justify-center text-center gap-1">
                                 <span class="text-2xl sm:text-3xl">${cat.emoji}</span>
-                                <span class="text-[10px] sm:text-xs font-extrabold text-slate-400 uppercase tracking-wider">#${box.id}</span>
-                                <span class="text-[10px] sm:text-xs font-bold text-slate-200 line-clamp-1">${escapeHtml(box.title)}</span>
-                                <span class="text-[9px] sm:text-[10px] text-cyan-300 truncate max-w-full">${escapeHtml(box.openedBy || '-')}</span>
+                                <span class="text-[10px] sm:text-xs font-black text-[#5E17EB] uppercase tracking-wider">#${box.id}</span>
+                                <span class="text-[10px] sm:text-xs font-black text-slate-900 line-clamp-2 leading-tight">${escapeHtml(box.title)}</span>
+                                <span class="mt-0.5 px-2 py-0.5 rounded-full bg-[#FFE600] border border-[#0f0f0f] text-[9px] sm:text-[10px] font-black text-[#0f0f0f] truncate max-w-full">${escapeHtml(box.openedBy || '-')}</span>
                             </div>
                         </button>
                     `;
@@ -1442,9 +1442,9 @@
             document.querySelectorAll('.history-filter-btn').forEach(btn => {
                 const isActive = btn.getAttribute('data-filter') === filter;
                 if (isActive) {
-                    btn.className = 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-purple-600 border-purple-400 text-white';
+                    btn.className = 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-[#ffe600] text-slate-950';
                 } else {
-                    btn.className = 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-bold border transition bg-slate-900/80 border-purple-500/30 text-slate-300 hover:bg-purple-500/20';
+                    btn.className = 'history-filter-btn px-3 py-1.5 rounded-full text-xs font-extrabold border-2 border-black shadow-[2px_2px_0_#0f0f0f] transition bg-white text-slate-900 hover:bg-amber-200';
                 }
             });
             renderHistory();
@@ -1472,21 +1472,29 @@
                 return;
             }
 
+            const neoBadgeMap = {
+                hadiah: 'bg-amber-300 text-slate-950',
+                zonk: 'bg-rose-400 text-white',
+                tantangan: 'bg-purple-400 text-white',
+                takdir: 'bg-cyan-300 text-slate-950'
+            };
+
             emptyEl.classList.add('hidden');
             listEl.classList.remove('hidden');
             listEl.innerHTML = opened.map(b => {
                 const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
+                const badgeStyle = neoBadgeMap[b.category] || neoBadgeMap.hadiah;
                 return `
-                    <div class="p-3 rounded-2xl bg-slate-950/70 border ${cat.cardBorder} flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl ${cat.iconBg} border flex items-center justify-center text-xl shrink-0">
+                    <div class="p-3 rounded-2xl bg-white border-[2.5px] border-[#0f0f0f] shadow-[3px_3px_0_#0f0f0f] flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-[#FFE600] border-2 border-[#0f0f0f] flex items-center justify-center text-xl shrink-0">
                             ${cat.emoji}
                         </div>
                         <div class="min-w-0 flex-1">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-bold text-white truncate">Kotak #${b.id} • ${escapeHtml(b.title)}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${cat.badgeClass} shrink-0">${cat.label}</span>
+                                <span class="text-xs font-black text-slate-900 truncate"><span class="text-[#5E17EB]">Kotak #${b.id}</span> • ${escapeHtml(b.title)}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-black border border-[#0f0f0f] ${badgeStyle} shrink-0">${cat.label}</span>
                             </div>
-                            <p class="text-[11px] text-cyan-300 mt-0.5 truncate">Oleh: <strong>${escapeHtml(b.openedBy || '-')}</strong></p>
+                            <p class="text-[11px] font-semibold text-slate-700 mt-0.5 truncate">Oleh: <strong class="text-[#0f0f0f] font-black">${escapeHtml(b.openedBy || '-')}</strong></p>
                         </div>
                     </div>
                 `;
@@ -1636,11 +1644,11 @@
                     listEl.innerHTML = mine.map(b => {
                         const cat = CATEGORIES[b.category] || CATEGORIES.hadiah;
                         return `
-                            <div class="p-3 rounded-2xl bg-slate-950/70 border ${cat.cardBorder} flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-xl ${cat.iconBg} border flex items-center justify-center text-xl shrink-0">${cat.emoji}</div>
+                            <div class="p-3 rounded-2xl bg-white border-[2.5px] border-[#0f0f0f] shadow-[3px_3px_0_#0f0f0f] flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-[#FFE600] border-2 border-[#0f0f0f] flex items-center justify-center text-xl shrink-0">${cat.emoji}</div>
                                 <div class="min-w-0 flex-1">
-                                    <div class="text-xs font-bold text-white">Kotak #${b.id} • ${escapeHtml(b.title)}</div>
-                                    <div class="text-[11px] text-slate-400 truncate">${escapeHtml(b.desc)}</div>
+                                    <div class="text-xs font-black text-slate-900"><span class="text-[#5E17EB]">Kotak #${b.id}</span> • ${escapeHtml(b.title)}</div>
+                                    <div class="text-[11px] font-semibold text-slate-600 truncate">${escapeHtml(b.desc)}</div>
                                 </div>
                             </div>
                         `;
